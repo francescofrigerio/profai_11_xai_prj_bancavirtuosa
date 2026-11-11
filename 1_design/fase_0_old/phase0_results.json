@@ -1,0 +1,361 @@
+{
+  "quick_run": false,
+  "checks": {
+    "2": {
+      "name": "In-place ReLU patch and Grad-CAM",
+      "status": "PASS",
+      "seconds": 13.99,
+      "lines": [
+        [
+          "INFO",
+          "in-place ReLU modules in torchvision DenseNet121: 120 (plus the functional F.relu(inplace=True) in forward)"
+        ],
+        [
+          "INFO",
+          "FLAG_RELU_INPLACE=True: the models of the other checks use torchvision's in-place ReLUs"
+        ],
+        [
+          "PASS",
+          "patch removes every in-place ReLU and leaves logits unchanged (max diff 0.00e+00)"
+        ],
+        [
+          "PASS",
+          "gradcam on norm5 (signed): in-place model gives the same map (relative diff 0.0e+00)"
+        ],
+        [
+          "PASS",
+          "integrated gradients: in-place model gives the same map (relative diff 1.2e-06)"
+        ],
+        [
+          "PASS",
+          "saliency: in-place model gives the same map (relative diff 2.4e-07)"
+        ],
+        [
+          "PASS",
+          "gradient shap (captum): in-place model gives the same map (relative diff 7.4e-08)"
+        ],
+        [
+          "PASS",
+          "gradient shap (shap): in-place model gives the same map (relative diff 7.1e-08)"
+        ],
+        [
+          "PASS",
+          "Grad-CAM on features.norm5: shape (1, 1, 4, 4) (expected (1,1,4,4)), finite, non-negative: True; 23 ms"
+        ],
+        [
+          "PASS",
+          "Grad-CAM on features.denseblock3: shape (1, 1, 8, 8) (expected (1,1,8,8)), finite, non-negative: True; 28 ms"
+        ]
+      ],
+      "values": {
+        "inplace_relu_modules": 120,
+        "inplace_relu_after_patch": 0,
+        "logits_max_diff": 0.0,
+        "relu_probes": {
+          "gradcam on norm5 (signed)": {
+            "rel_diff_vs_patched": 0.0
+          },
+          "integrated gradients": {
+            "rel_diff_vs_patched": 1.1679892237302943e-06
+          },
+          "saliency": {
+            "rel_diff_vs_patched": 2.3796982490699492e-07
+          },
+          "gradient shap (captum)": {
+            "rel_diff_vs_patched": 7.365881839322569e-08
+          },
+          "gradient shap (shap)": {
+            "rel_diff_vs_patched": 7.139984979202301e-08
+          }
+        },
+        "inplace_safe_for_all": true,
+        "gradcam_seconds_features.norm5": 0.023359368000001268,
+        "gradcam_seconds_features.denseblock3": 0.027985740000019632,
+        "gradcam_seconds": 0.023359368000001268
+      },
+      "traceback": ""
+    },
+    "3": {
+      "name": "LIME and SHAP backends",
+      "status": "REVIEW",
+      "seconds": 53.06,
+      "lines": [
+        [
+          "PASS",
+          "lime/lime: shape (128, 128), finite=True, median 3.2s/img, deterministic=True"
+        ],
+        [
+          "PASS",
+          "lime/captum: shape (128, 128), finite=True, median 1.5s/img, deterministic=True"
+        ],
+        [
+          "INFO",
+          "lime/captum: constant map (expected with a barely trained quick-run model; suspicious on the real checkpoint)"
+        ],
+        [
+          "PASS",
+          "shap/shap: shape (128, 128), finite=True, median 6.6s/img, deterministic=True"
+        ],
+        [
+          "PASS",
+          "shap/captum: shape (128, 128), finite=True, median 0.5s/img, deterministic=True"
+        ],
+        [
+          "REVIEW",
+          "look at phase0_03_backend_maps.png: do the maps of both backends of each technique roughly highlight the digit? (meaningful only if check 6 ran first)"
+        ]
+      ],
+      "values": {
+        "backends": {
+          "lime/lime": {
+            "ok": true,
+            "shape": [
+              128,
+              128
+            ],
+            "finite": true,
+            "seconds_median": 3.2333389969999757,
+            "deterministic": true,
+            "repeat_max_rel_diff": 0.0,
+            "constant_map": false
+          },
+          "lime/captum": {
+            "ok": true,
+            "shape": [
+              128,
+              128
+            ],
+            "finite": true,
+            "seconds_median": 1.5498827789999723,
+            "deterministic": true,
+            "repeat_max_rel_diff": 0.0,
+            "constant_map": true
+          },
+          "shap/shap": {
+            "ok": true,
+            "shape": [
+              128,
+              128
+            ],
+            "finite": true,
+            "seconds_median": 6.582373526000026,
+            "deterministic": true,
+            "repeat_max_rel_diff": 5.737071633281535e-07,
+            "constant_map": false
+          },
+          "shap/captum": {
+            "ok": true,
+            "shape": [
+              128,
+              128
+            ],
+            "finite": true,
+            "seconds_median": 0.47682817600002636,
+            "deterministic": true,
+            "repeat_max_rel_diff": 7.82219162876163e-07,
+            "constant_map": false
+          }
+        }
+      },
+      "traceback": ""
+    },
+    "4": {
+      "name": "Integrated Gradients (completeness, black baseline)",
+      "status": "FAIL",
+      "seconds": 6.21,
+      "lines": [
+        [
+          "PASS",
+          "baseline is black in the original image (max |denormalized| = 3.0e-08); in normalized space it is [-2.118, -2.036, -1.804], NOT zero"
+        ],
+        [
+          "INFO",
+          "IG_STEPS=50: worst completeness error 22.85%, 0.12s/img"
+        ],
+        [
+          "INFO",
+          "IG_STEPS=100: worst completeness error 14.62%, 0.25s/img"
+        ],
+        [
+          "INFO",
+          "IG_STEPS=200: worst completeness error 4.54%, 0.50s/img"
+        ],
+        [
+          "INFO",
+          "IG_STEPS=400: worst completeness error 4.42%, 1.02s/img"
+        ],
+        [
+          "FAIL",
+          "completeness violated at IG_STEPS=50: worst error 22.85%"
+        ],
+        [
+          "INFO",
+          "smallest tested IG_STEPS meeting 5%: 200"
+        ],
+        [
+          "PASS",
+          "attribution is exactly zero wherever the image equals the baseline (background)"
+        ]
+      ],
+      "values": {
+        "normalized_black_per_channel": [
+          -2.1179039478302,
+          -2.0357141494750977,
+          -1.804444432258606
+        ],
+        "ig_sweep": {
+          "50": {
+            "worst_rel_error": 0.22852669436996717,
+            "per_image_rel_error": [
+              0.22852669436996717,
+              0.026440553225315692,
+              0.10813455444588932
+            ],
+            "seconds_median": 0.11956447500006107,
+            "zero_on_background": true
+          },
+          "100": {
+            "worst_rel_error": 0.14617116928752888,
+            "per_image_rel_error": [
+              0.04813785273482161,
+              0.00511708863939604,
+              0.14617116928752888
+            ],
+            "seconds_median": 0.24795536900001025,
+            "zero_on_background": true
+          },
+          "200": {
+            "worst_rel_error": 0.04543544358145069,
+            "per_image_rel_error": [
+              0.04543544358145069,
+              0.01286404983383163,
+              0.02498274772024657
+            ],
+            "seconds_median": 0.49911154699998406,
+            "zero_on_background": true
+          },
+          "400": {
+            "worst_rel_error": 0.04422437977121883,
+            "per_image_rel_error": [
+              0.029668234874211746,
+              0.010641323197299286,
+              0.04422437977121883
+            ],
+            "seconds_median": 1.0173469540000042,
+            "zero_on_background": true
+          }
+        },
+        "ig_rel_error": [
+          0.22852669436996717
+        ],
+        "ig_seconds_per_image": 0.11956447500006107,
+        "ig_steps_proposed": 200
+      },
+      "traceback": ""
+    },
+    "13": {
+      "name": "Saliency (candidate sixth technique)",
+      "status": "WARN",
+      "seconds": 0.65,
+      "lines": [
+        [
+          "PASS",
+          "saliency map: shape (S,S), finite, non-negative (abs=True), not all zero"
+        ],
+        [
+          "PASS",
+          "saliency is deterministic: True"
+        ],
+        [
+          "INFO",
+          "saliency 0.044s/img (one backward pass)"
+        ],
+        [
+          "INFO",
+          "share of the attribution falling inside the digit mask (a random map would give the mask area, 22.4%): saliency 22.7%, integrated gradients 100.0%"
+        ],
+        [
+          "WARN",
+          "saliency concentrates on the digit no more than a random map would (expected to be noisy: a result to explain, not a bug)"
+        ],
+        [
+          "REVIEW",
+          "saliency is the noisiest gradient technique: the 7x7 agreement matrices and the gallery would gain a column/row. Operator decision (errata E22)."
+        ]
+      ],
+      "values": {
+        "saliency_seconds_per_image": 0.044399185999964175,
+        "mass_in_mask_saliency": [
+          0.24912197887897491,
+          0.22998787462711334,
+          0.20225182175636292
+        ],
+        "mass_in_mask_ig": [
+          0.9998247027397156,
+          0.999119222164154,
+          0.9995651245117188
+        ],
+        "mask_area_fraction": [
+          0.2538265306122449,
+          0.26785714285714285,
+          0.14923469387755103
+        ]
+      },
+      "traceback": ""
+    }
+  },
+  "decisions": {},
+  "meta": {
+    "config": {
+      "SEED": 42,
+      "DEVICE": "auto",
+      "IMAGE_SIZE": 28,
+      "DENSENET_SIZE": 128,
+      "NUM_CLASSES": 10,
+      "VAL_SIZE": 6000,
+      "NUM_DEBUG_IMAGES": 10,
+      "BACKBONE_WEIGHTS": "IMAGENET1K_V1",
+      "FREEZE_BACKBONE": true,
+      "MIN_VAL_ACCURACY": 0.95,
+      "NUM_EPOCHS": 5,
+      "BATCH_SIZE": 64,
+      "OPTIMIZER": "adam",
+      "LEARNING_RATE_HEAD": 0.001,
+      "LEARNING_RATE_FULL": 5e-05,
+      "MODEL_MODE": "auto",
+      "CHECKPOINT_PATH": "checkpoints/densenet121_mnist.pt",
+      "FLAG_BATCHNORM_EVAL": true,
+      "FLAG_RELU_INPLACE": true,
+      "GRADCAM_LAYER": "features.norm5",
+      "GRADCAM_ALT_LAYER": "features.denseblock3",
+      "GRADCAM_DEBUG_EPOCHS": "first_last",
+      "LR_PENALTY": "l2",
+      "LR_SOLVER": "lbfgs",
+      "LR_C": 1.0,
+      "LR_MAX_ITER": 1000,
+      "LIME_BACKEND": "lime",
+      "SHAP_BACKEND": "shap",
+      "IG_STEPS": 50,
+      "OCCLUSION_WINDOW": 16,
+      "OCCLUSION_STRIDE": 8,
+      "LIME_NUM_SAMPLES": 1000,
+      "LIME_GRID_CELLS": 8,
+      "SHAP_NUM_BACKGROUND": 50,
+      "SHAP_NUM_SAMPLES": 200,
+      "GALLERY_SIZE": 24,
+      "N_QUANT": 100,
+      "COMPUTE_AGREEMENT": true,
+      "SIGN_MODE": "absolute",
+      "MASK_MODE": "digit",
+      "MASK_THRESHOLD": 0.1,
+      "MASK_DILATION": 1,
+      "TOPK_FRACTION": 0.2,
+      "COMPUTE_FAITHFULNESS": false,
+      "DELETION_STEPS": 10,
+      "RUN_TESTS": false,
+      "OUTPUT_DIR": "outputs"
+    },
+    "quick": false,
+    "started": "2026-10-20 08:46:53"
+  }
+}
