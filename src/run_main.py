@@ -410,6 +410,9 @@ def inspect_2_xai(cfg, x_data = None , y_data = None , idx_val = None , quantile
     print("START SELECTED DIGIT MASK")
     print(selected)
     print("END SELECTED DIGIT MASK")
+    print("START POSITIONS DIGIT MASK")
+    print(positions)
+    print("END POSITIONS DIGIT MASK")
     return selected , positions
     
 def analysis_2_xai(cfg,
@@ -486,9 +489,8 @@ def analysis_2_xai(cfg,
         print(summary_df.to_string(index=False))
     
         # check json map file 
-        is_valid = validate_maps_json_positions(_json_path, trainval_dataset,idx_to_pos_lr)
-        assert(is_valid == True,f"Attenzione!! json file {_json_path} non valido o non coerente")
-        
+        validate_maps_json_positions(_json_path, trainval_dataset,idx_to_pos_lr)
+       
         # Substitude image_index with a index presente into the JSON and csv
         # static selected img after reading json file
         img_idx=56664
@@ -621,10 +623,10 @@ def phase_2_xai( cfg,
     if cfg.FLAG_INSPECT_ACTION:
         selected_images , position_images = inspect_2_xai( cfg, x_data,y_data,idx_val)    
        
-    print(f"selected_img {type(selected_images)}") 
-    print(f"selected_img {len(selected_images)}") 
-    print(f"selected_img {type(position_images)}") 
-    print(f"selected_img {len(position_images)}") 
+        print(f"selected_img {type(selected_images)}") 
+        print(f"selected_img {len(selected_images)}") 
+        print(f"selected_img {type(position_images)}") 
+        print(f"selected_img {len(position_images)}") 
     
     print(f"selected_img {type(idx_val)}") 
     print(f"selected_img {len(idx_val)}") 
