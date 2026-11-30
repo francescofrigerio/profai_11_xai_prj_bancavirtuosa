@@ -148,9 +148,9 @@ class ConfigConstantsDefault:
     # Execution and outputs ONLY on Notebook
     OUTPUT_DIR: str = ROOT_DIR / "outputs"
     INPUT_DIR: str = ROOT_DIR / "inputs"
-
+    
     FILE_TXT_CONTENTS_PHASE2_XAI: str = "contents_phase2_xai.txt" 
-    FILE_TXT_CONTENTS_ANALYSIS_XAI: str = "contents_analysis_xai" 
+    FILE_TXT_CONTENTS_ANALYSIS_XAI: str = "contents_analysis_xai.txt" 
     FILE_TXT_RESULTS_XAI: str = "results_metrics_xai.txt" 
     FILE_TXT_COMPARE_XAI: str = "compare_metrics_xai.txt" 
 
