@@ -39,10 +39,10 @@ from utility import create_and_save_images_lists , require , save_quadrant_balan
 from utility select_thin_thick_examples ,select_thin_thick_from_maps_json , validate_maps_json_positions
 
 from xai.explore_xai import run_exp , make_gradcam_callback
-from xai.compare_xai import run_compare_group_xai
-from xai.compare_xai import run_compare_group_xai_1 , run_compare_group_xai_2
-from xai.outputs_xai import plot_mask_sensitivity , plot_masks_for_image
-from xai.outputs_xai import plot_metrics_all , plot_spearman_vs_iou , inspect_digit_masks
+from xai.generate_xai import run_generate_group_xai
+from xai.generate_xai import run_generate_group_xai_1 , run_generate_group_xai_2
+from xai.generate_xai import plot_mask_sensitivity , plot_masks_for_image
+from xai.generate_xai import plot_metrics_all , plot_spearman_vs_iou , inspect_digit_masks
 
 from xai import build_techniques
 from xai.shap_explainer import make_background
@@ -214,8 +214,8 @@ def compare_2_xai( cfg,
             logger.warning("Gruppo %s vuoto: salto", group)
             continue
 
-        # logger.info("START run_compare_group_xai_1 3 return params")
-        results_1, records_1 , source_row_1 = run_compare_group_xai_1( cfg, 
+        # logger.info("START run_generate_group_xai_1 3 return params")
+        results_1, records_1 , source_row_1 = run_generate_group_xai_1( cfg, 
                                                                           logger, 
                                                                           model, 
                                                                           device,
@@ -228,8 +228,8 @@ def compare_2_xai( cfg,
             all_results_1[group] = results_1
             all_records_1 += records_1
 
-            # logger.info("START run_compare_group_xai_2 3 return params")
-            results_2, records_2 = run_compare_group_xai_2( cfg, 
+            # logger.info("START run_generate_group_xai_2 3 return params")
+            results_2, records_2 = run_generate_group_xai_2( cfg, 
                                                         logger, 
                                                         results_1,
                                                         source_row_1,
@@ -538,33 +538,33 @@ def phase_3_xai(cfg,
                  out_path):
                  
     
-    with PdfPages(Path(cfg.OUTPUT_DIR) / "report_completo.pdf") as pdf_report:
+    with PdfPages(Path(cfg.OUTPUT_DIR) / "summary_report.pdf") as pdf_report:
     # e passerai pdf=pdf, show_plot=False quando vuoi solo il PDF senza intasare Colab.
     
-    if (cfg.SECTION_DISPLAY_ON):
-        section_display_title( "Fase3:Processo Finale XAI - Modello da Training LR", 
+        if (cfg.SECTION_DISPLAY_ON):
+            section_display_title( "Fase3:Processo Finale XAI - Modello da Training LR", 
                                "Confronto tra metriche Xai / LR.",
                                pdf=pdf_report,
                                show_plot=True, 
                                show_text_in_pdf=True
                               )
-        section_display_title( "Fase3:Comparazione Metriche - Immagini da Quadrante", 
+            section_display_title( "Fase3:Comparazione Metriche - Immagini da Quadrante", 
                                "Confronto metriche Xai",
                                pdf=pdf_report,
                                show_plot=True, 
                                show_text_in_pdf=True
                                 )
                                 
-        results_txt = read_text_for_html(inp_path / cfg.FILE_TXT_RESULTS_XAI)
-        section_display_content("Fase3:Confronto Metriche Xai", 
+            results_txt = read_text_for_html(inp_path / cfg.FILE_TXT_RESULTS_XAI)
+            section_display_content("Fase3:Confronto Metriche Xai", 
                                 content_html=results_txt,
                                 pdf=pdf_report,
                                 show_plot=True, 
                                 show_text_in_pdf=True
                                 )
         
-        compare_txt = read_text_for_html(inp_path / cfg.FILE_TXT_COMPARE_XAI)
-        section_display_content("Fase3:Confronto Metriche Xai", 
+            compare_txt = read_text_for_html(inp_path / cfg.FILE_TXT_COMPARE_XAI)
+            section_display_content("Fase3:Confronto Metriche Xai", 
                                 content_html=compare_txt,
                                 pdf=pdf_report,
                                 show_plot=True, 
