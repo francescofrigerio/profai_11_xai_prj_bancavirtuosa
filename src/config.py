@@ -122,7 +122,8 @@ class ConfigConstantsDefault:
     # SAMPLE_GROUP_SELECTION = "both_ok" 
     # SAMPLE_GROUP_SELECTION = "both_ko"    
     
-    ANALYSIS_GROUP_SELECTION = "both_ko"      
+    # ANALYSIS_GROUP_SELECTION = "both_ko"     
+    ANALYSIS_GROUP_SELECTION = "all"  
     # quantitative sample;
 
     # Comparison
@@ -148,7 +149,8 @@ class ConfigConstantsDefault:
     OUTPUT_DIR: str = ROOT_DIR / "outputs"
     INPUT_DIR: str = ROOT_DIR / "inputs"
 
-    FILE_TXT_CONTENTS_XAI: str = "contents_metrics_xai.txt" 
+    FILE_TXT_CONTENTS_PHASE2_XAI: str = "contents_phase2_xai.txt" 
+    FILE_TXT_CONTENTS_ANALYSIS_XAI: str = "contents_analysis_xai" 
     FILE_TXT_RESULTS_XAI: str = "results_metrics_xai.txt" 
     FILE_TXT_COMPARE_XAI: str = "compare_metrics_xai.txt" 
 

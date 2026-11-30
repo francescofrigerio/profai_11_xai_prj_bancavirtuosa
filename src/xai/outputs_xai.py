@@ -436,6 +436,7 @@ def plot_mask_sensitivity( json_path,
                             thresholds=(0.1, 0.2),
                             dilations=(0, 1),
                             save_path=None,
+                            title=""
                         ):
     """
         Detect masks for all JSON images and compare mean selected pixel fractions
@@ -499,7 +500,7 @@ def plot_mask_sensitivity( json_path,
                     label=f"dilation={dilation}",
                 )
 
-        ax.set_title("Sensibilità della frazione di maschera")
+        ax.set_title(f"Sensibilità della frazione di maschera - {title}")
         ax.set_xlabel("Threshold")
         ax.set_ylabel("Frazione media di pixel selezionati")
         ax.set_xticks(list(thresholds))

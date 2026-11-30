@@ -448,8 +448,8 @@ def analysis_2_xai(cfg,
                                                             cfg.IMAGE_SIZE)
                                                  
         idx_position_orig = { int(sample_id): pos
-                        for pos, sample_id in enumerate(np.asarray(idx_to_pos_lr).tolist())
-                     }
+                                for pos, sample_id in enumerate(np.asarray(idx_to_pos_lr).tolist())
+                            }
 
     
     GROUP_SETS_BY_MODE = { "all": GROUPS_RESULT_OK_KO,
@@ -486,6 +486,7 @@ def analysis_2_xai(cfg,
                                                             X_data=X_val_lr,
                                                             cfg=cfg,
                                                             save_path=out_path / f"mask_sensitivity_{group}.png",
+                                                            title=group
                                                         )
     
         print(summary_df.to_string(index=False))
@@ -506,7 +507,7 @@ def analysis_2_xai(cfg,
                                                     X_data=X_val_lr,
                                                     cfg=cfg)
                     
-        print(selected)
+        
         # iterate a dict element
         for digit , examples in (selected.items()):
             # iterate a thickness element
@@ -525,7 +526,7 @@ def analysis_2_xai(cfg,
                                     dilations=(0, 1),
                                     save_path=out_path / f"mask_{group}_digit{digit}_{thickness}_{example_idx}.png",
                                     thickness=thickness
-                                )
+                                    )
 
 
 def compare_2_xai(cfg,
@@ -596,11 +597,11 @@ def phase_2_xai( cfg,
     """
     # EXPLORE AND COMPARE
     if (cfg.SECTION_DISPLAY_ON):
-        section_display_title( "Fase2:Esplorazione Tecniche XAI - Immagini Selezionare da Fase1 - Training", 
-                     "Confronto visivo tra Grad-CAM, Integrated Gradients , Occlusion Map Lime Shap sulla griglia 28x28."
+        # section_display_title( "Fase2:Esplorazione Tecniche XAI - Immagini Selezionare da Fase1 - Training", 
+        #             "Confronto visivo tra Grad-CAM, Integrated Gradients , Occlusion Map Lime Shap sulla griglia 28x28."
                         )
-        content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_XAI)
-        section_display_content("Fase2:Metriche Xai", content_html=content_txt)
+        content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE2_XAI)
+        section_display_content("Fase2:Inizio Elaborazione Xai", content_html=content_txt)
    
     x_data , y_data , idx_val , dataloader_lr = None , None , None , None
                     
@@ -617,6 +618,10 @@ def phase_2_xai( cfg,
     if cfg.FLAG_ANALYSIS_ACTION: # fix to True in prod
         analysis_2_xai(cfg,logger,out_path,x_data,idx_val,dataloader_lr)
 
+    if (cfg.SECTION_DISPLAY_ON):
+        content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_ANALYSIS_XAI)
+        section_display_content("Fase2:Analisi Xai", content_html=content_txt)
+        
     if cfg.FLAG_COMPARE_ACTION: # fix to True in prod
         compare_2_xai(cfg,logger,out_path,x_data,idx_val)
     

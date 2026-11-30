@@ -1,8 +1,11 @@
 L'obiettivo generale di questa fase è confrontare le spiegazioni XAI (Explainable AI) prodotte da diverse tecniche, 
 esaminando due aspetti:
-1. Su cosa si concentrano le spiegazioni? Le mappe evidenziano effettivamente la regione occupata dalla cifra?
-2. Quanto sono fedeli al modello? 
-Se rimuovo i pixel considerati importanti, la probabilità associata alla classe spiegata diminuisce?
+1. Su cosa si concentrano le spiegazioni?  focus ratio
+2. Le mappe evidenziano effettivamente la regione occAupata dalla cifra? Controllo Visivo
+3. Quanto sono fedeli al modello? del_auc , del_gain 
+4. Se rimuovo i pixel considerati importanti, la probabilità associata alla classe spiegata diminuisce? Deletion Summary del_auc
+5. Quanto è migliore la tecnica rispetto a una selezione casuale ? Deletion Summary del_gain
+6. In che misura le diverse tecniche concordano tra loro? agreement_spearman/top_k_iou	      
 
 Domanda a cui rispondono le diverse metriche XAI
 mask_share	Quanta importanza viene attribuita alla cifra?
