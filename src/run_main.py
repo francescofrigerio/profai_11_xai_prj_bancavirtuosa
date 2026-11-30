@@ -435,7 +435,7 @@ def analysis_2_xai(cfg,
     # This check is appropriate if the default value is None. 
     # It's important Don't use `if not X_val_lr with a NumPy array or a tensor, 
     # as it may lead to an ambiguity error.
-    if X_val_lr is None:
+    if X_val_lr is None and idx_val_lr is None:
         datasets_dict , loaders_dict , _ = load_datasets()
         trainval_dataset = datasets_dict["trainval"]
         
@@ -618,18 +618,20 @@ def phase_2_xai( cfg,
                     
     if cfg.FLAG_GENERATE_ACTION:
         x_data,y_data,idx_val , dataset_trainval = generate_2_xai(cfg,logger,out_path,flag_pretrained)
-
+        
+        print(f"idx_val {type(idx_val)}") 
+        print(f"idx_val {len(idx_val)}") 
+    
     selected_images , position_images  = {} , []
     if cfg.FLAG_INSPECT_ACTION:
         selected_images , position_images = inspect_2_xai( cfg, x_data,y_data,idx_val)    
        
         print(f"selected_img {type(selected_images)}") 
         print(f"selected_img {len(selected_images)}") 
-        print(f"selected_img {type(position_images)}") 
-        print(f"selected_img {len(position_images)}") 
+        print(f"selected_pos {type(position_images)}") 
+        print(f"selected_pos {len(position_images)}") 
     
-    print(f"selected_img {type(idx_val)}") 
-    print(f"selected_img {len(idx_val)}") 
+    
     # print(f"selected_img {idx_val}")
     # raise ValueError("Mi fermo per debug")
     
