@@ -537,18 +537,38 @@ def phase_3_xai(cfg,
                  inp_path,
                  out_path):
                  
+    
+    with PdfPages(Path(cfg.OUTPUT_DIR) / "report_completo.pdf") as pdf_report:
+    # e passerai pdf=pdf, show_plot=False quando vuoi solo il PDF senza intasare Colab.
+    
     if (cfg.SECTION_DISPLAY_ON):
         section_display_title( "Fase3:Processo Finale XAI - Modello da Training LR", 
-                     "Confronto tra metriche Xai / LR."
-                        )
+                               "Confronto tra metriche Xai / LR.",
+                               pdf=pdf_report,
+                               show_plot=True, 
+                               show_text_in_pdf=True
+                              )
         section_display_title( "Fase3:Comparazione Metriche - Immagini da Quadrante", 
-                     "Confronto metriche Xai"
-                        )
+                               "Confronto metriche Xai",
+                               pdf=pdf_report,
+                               show_plot=True, 
+                               show_text_in_pdf=True
+                                )
+                                
         results_txt = read_text_for_html(inp_path / cfg.FILE_TXT_RESULTS_XAI)
-        section_display_content("Fase3:Confronto Metriche Xai", content_html=results_txt)
+        section_display_content("Fase3:Confronto Metriche Xai", 
+                                content_html=results_txt,
+                                pdf=pdf_report,
+                                show_plot=True, 
+                                show_text_in_pdf=True
+                                )
         
         compare_txt = read_text_for_html(inp_path / cfg.FILE_TXT_COMPARE_XAI)
-        section_display_content("Fase3:Confronto Metriche Xai", content_html=compare_txt)
+        section_display_content("Fase3:Confronto Metriche Xai", 
+                                content_html=compare_txt,
+                                pdf=pdf_report,
+                                show_plot=True, 
+                                show_text_in_pdf=True)
         
                  
 def phase_2_xai( cfg,

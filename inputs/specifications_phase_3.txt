@@ -1,0 +1,25 @@
+
+Specifiche Tecniche Fase 3 – Report finale
+Il progetto sarà la base di un documento che sarà presentato a Compliance e al comitato rischi.
+Deve essere rigoroso, ma comprensibile anche a chi non ha un background tecnico.
+
+Suddividere il report finale in 3 sezioni principali:
+1) Descrizione del dataset: 
+        origine, struttura e caratteristiche.
+
+2) Descrizione in breve del modello DenseNet121 utilizzato dei risultati del test .
+Come baseline è stato scelto un modello classico di Regressione Logistica della libreria sklearn.
+che possiamo usare come termine di paragone semplice per vedere quanto guadagna in accuratezza 
+la DenseNet rispetto a un modello lineare classico.
+
+3) Analisi delle mappe di salienza: 
+        confrontare le mappe su esempi classificati correttamente e su esempi classificati 
+        in modo errato, per capire da cosa nascono gli errori.
+
+4) Sistema spiegabile: 
+        descrivere un sistema interpretabile per costruzione che potrebbe svolgere la stessa classificazione, 
+        con vantaggi e limiti rispetto alla rete neurale.
+        Un modello interpretabile per costruzione (interpretable by design), 
+        è la Regressione Logistica visto che la struttura matematica del modello è intrinsicamente leggibile e ispezionabile, 
+        senza bisogno di algoritmi esterni di XAI (come Grad-CAM, LIME o SHAP) per capire come arriva alla decisione.
+

@@ -1,0 +1,20 @@
+Specifiche Tecniche Fase 2 – Mappe di salienza
+
+Generare mappe di salienza con più tecniche: Grad-CAM, LIME, SHAP, Integrated Gradients e Occlusion Maps.
+Interessa vedere quali zone dell'immagine pesano di più sulla decisione e quanto le diverse tecniche concordano tra loro.
+
+In dettaglio:
+1) Non generare mappe a caso. 
+Selezionare un piccolo insieme rappresentativo: alcuni esempi corretti per ogni classe e alcuni errori tipici 
+Usare la matrice di confusione per individuare le coppie di classi più problematiche.
+
+2) Mostrare le mappe di Grad-CAM, LIME, SHAP, Integrated Gradients e Occlusion affiancate per le stesse immagini. 
+Grad-CAM guarda gli strati interni della rete; 
+Integrated Gradients misura quanto cambia la previsione passando gradualmente da un'immagine di riferimento (ad esempio tutta nera) a quella reale; 
+Occlusion copre a turno piccole zone dell'immagine e osserva quanto cambia la previsione. 
+Discutere dove concordano e dove no.
+
+Curare i parametri di LIME e SHAP
+Per LIME sceglere una segmentazione in superpixel adatta a immagini piccole come quelle di MNIST; 
+per SHAP sceglere con attenzione l'insieme di immagini di sfondo.(background) 
+Riportare le scelte fatte, perché influenzano molto il 

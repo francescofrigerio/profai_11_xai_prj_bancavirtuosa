@@ -1,0 +1,182 @@
+
+
+Appunti sulla regressione logistica come modello interpretabile per costruzione (interpretable by design model).
+
+ma cambiare la prospettiva con cui la descrivi e la presenti.
+
+Quando la usi come baseline, la tratti come un termine di paragone semplice per vedere quanto guadagna in accuratezza 
+la DenseNet rispetto a un modello lineare classico. Quando invece la descrivi 
+come modello interpretabile per costruzione (intrinsically interpretable / interpretable by design), 
+metti in evidenza che la struttura matematica del modello è di per sé leggibile e ispezionabile, 
+senza bisogno di algoritmi esterni di XAI (come Grad-CAM, LIME o SHAP) per capire 
+come arriva alla decisione. OK messo in specifications 3
+
+1. Differenza tra "Baseline" e "Interpretabile per costruzione"
+
+
+
+Scopo del confronto	            Baseline: 
+                                Verificare il salto di accuratezza (es. ~92.2% vs ~96.8% della DenseNet) e il costo computazionale.	
+
+                                Modello interpretabile per costruzione :
+                                Confrontare trasparenza strutturale vs capacità rappresentativa su un compito ad alto impatto 
+                                come il contesto bancario.
+
+Come si spiega la decisione     Baseline:
+                                Spesso si confrontano le sue mappe con quelle della CNN per capire dove "guardano" i due modelli.
+                                
+                                Modello interpretabile per costruzione :
+                                Si ispezionano direttamente i pesi $w$ e l'intercetta $b$ 
+                                (e il contributo lineare diretto di ciascun pixel o feature alla log-odds / probabilità).
+
+
+Ruolo della XAI post-hoc	    Baseline:
+                                Serve per analizzare entrambi o spiegare la CNN.	
+                                
+                                Modello interpretabile per costruzione :
+                                Non è necessaria per comprendere la logica interna della LR: il modello è la sua spiegazione.
+
+
+Struttura della descrizione del modello interpretabile per costruzione:
+1) Perché è interpretabile per costruzione
+Per ogni classe $c \in \{0,\dots,9\}$, la regressione logistica calcola uno score lineare 
+$z_c = w_c^\top x + b_c$ (e poi una probabilità tramite softma).I
+Il peso $w_{c,j}$ associato al pixel/feature $j$ indica direttamente il segno e l'intensità con cui quel pixel 
+spinge verso o contro la classe $c$: pesi positivi aumentano lo score della cifra $c$, pesi negativi 
+lo riducono (ad esempio penalizzando tratti tipici di altre cifre).
+
+Puoi visualizzare (funzione plot_logistic_graph) direttamente la matrice dei pesi $w_c$ rimodellata a 28 x 28 
+(o calcolare il contributo pixel-per-pixel $w_{c,j} \cdot x_j$ su una specifica immagine): 
+è una mappa esatta della decisione, non un'approssimazione.
+
+2) Contesto finanziario / bancario
+In ambito bancario e finanziario, l'auditability, 
+la verificabilità e la tracciabilità delle decisioni (o dei sistemi di supporto/automazione documentale) 
+sono requisiti sensibili: un modello trasparente consente di verificare subito se la decisione 
+dipende da feature leggibili e attese oppure da correlazioni spurie.
+
+Con il dataset MNIST, la LR mostra come un modello lineare riconosca le cifre tramite pattern globali/medi dei tratti, 
+ma possa andare in difficoltà quando la stessa cifra ha spessori diversi (thin vs thick), inclinazioni o tratti ambigui 
+(come nei quadranti lr_ko_cnn_ok e both_ko).
+
+3) Vantaggi rispetto alla rete neurale (DenseNet)
+
+Trasparenza diretta e deterministica: 
+i parametri e i contributi lineari sono espliciti e immediatamente ispezionabili, 
+senza strati convoluzionali profondi o feature map astratte.
+
+Semplicità, velocità e basso costo computazionale: addestramento rapido, 
+poche risorse necessarie e comportamento più prevedibile e facile da sottoporre a audit.
+
+4) Limiti e Svantaggi rispetto alla rete neurale (DenseNet)
+
+Linearità della frontiera decisionale: non cattura facilmente relazioni spaziali non lineari, 
+traslazioni, rotazioni o variazioni di spessore del tratto 
+(motivo per cui la DenseNet ottiene un'accuratezza superiore).
+
+Sensibilità alle variazioni locali e al rumore: 
+su pixel isolati o tratti sottili/spessi atipici, 
+una somma pesata lineare può essere meno robusta rispetto a rappresentazioni 
+gerarchiche convoluzionali.
+
+Interpretabilità non sempre intuitiva su input grezzi ad alta dimensionalità: 
+anche se i pesi sono matematicamente trasparenti, leggere centinaia di pixel (28x28 = 784 feature) 
+richiede comunque visualizzazioni o aggregazioni per essere comodo da interpretare nella pratica.
+
+5) Conclusione : Il compromesso (trade-off) emerso dai risultati.
+la regressione logistica offre interpretabilità intrinseca ma con minore capacità espressiva (e più errori nei casi complessi), 
+mentre la DenseNet offre maggiore accuratezza ma richiede tecniche XAI e metriche di fedeltà/concordanza/localizzazione 
+(come mask_share, focus_ratio, del_auc, del_gain, Spearman e Top-K IoU) per valutarne l'affidabilità.
+ 
+Bozza di relazione sulla regressione logistica come interpretable by design model.
+
+Modello interpretabile per costruzione(interpretable by design): la Regressione Logistica
+1. Cosa significa "interpretabile per costruzione" (e come si differenzia dal ruolo di baseline)
+Nel progetto la Regressione Logistica svolge due funzioni complementari ma concettualmente distinte:
+
+Come baseline: serve come termine di paragone quantitativo per misurare il guadagno prestazionale della rete neurale DenseNet sul compito di classificazione delle cifre (ad esempio confrontando l'accuratezza complessiva e la distribuzione degli errori nei quattro quadranti both_ok, lr_ko_cnn_ok, lr_ok_cnn_ko, both_ko).
+
+Come modello interpretabile per costruzione (intrinsically interpretable): è un modello la cui struttura matematica è direttamente leggibile e ispezionabile senza ricorrere a metodi esterni di Explainable AI (XAI) post-hoc. Per ciascuna classe 
+??
+c, il modello calcola una combinazione lineare delle feature di input (i pixel dell'immagine 
+28
+×
+28
+28×28):
+
+??
+??
+=
+??
+??
+?
+??
++
+??
+??
+z 
+c
+?
+ =w 
+c
+?
+?
+ x+b 
+c
+?
+ 
+dove ogni peso 
+??
+??
+,
+??
+w 
+c,j
+?
+  indica in modo esplicito il contributo diretto del pixel 
+??
+j verso la classe 
+??
+c (positivo se favorisce la classe, negativo se la penalizza) e il prodotto 
+??
+??
+,
+??
+·
+??
+??
+w 
+c,j
+?
+ ·x 
+j
+?
+  mostra l'apporto puntuale di quel pixel su una specifica immagine.
+
+2. Rilevanza in ambito bancario
+In un contesto bancario — ad esempio nell'automazione e verifica di documenti, moduli, bollettini, assegni o codici numerici acquisiti tramite OCR/scansione — la decisione di un modello non incide solo sulla metrica statistica, ma anche su requisiti di controllo, auditabilità e affidabilità operativa:
+
+Un modello interpretabile per costruzione consente di verificare direttamente su quali regioni o tratti del documento si basa la decisione, riducendo il rischio di affidarsi a correlazioni spurie non desiderate.
+
+Allo stesso tempo, il confronto con i casi di errore (lr_ko_cnn_ok e both_ko) e con le variazioni morfologiche delle cifre (come tratti più sottili thin o più spessi thick) mostra quando un modello puramente lineare non basta e dove una rete convoluzionale profonda diventa necessaria per contenere gli errori di riconoscimento.
+
+3. Vantaggi rispetto alla rete neurale (DenseNet)
+Trasparenza strutturale diretta: i pesi del modello e i contributi lineari sono espliciti e verificabili per costruzione, senza dover interpretare rappresentazioni interne stratificate o mappe approssimate.
+
+Semplicità e tracciabilità: il legame tra input, pesi e punteggio lineare è deterministico e immediato da ispezionare in fase di audit o validazione.
+
+Efficienza computazionale: richiede tempi di addestramento e risorse di calcolo molto ridotti rispetto a una rete neurale convoluzionale profonda come DenseNet.
+
+4. Limiti rispetto alla rete neurale (DenseNet)
+Frontiera decisionale lineare: non modella facilmente relazioni spaziali non lineari complesse, deformazioni, inclinazioni o variazioni marcate di spessore del tratto, risultando meno accurata della DenseNet.
+
+Minore robustezza alle variazioni locali: una somma pesata globale sui pixel può risentire maggiormente di tratti atipici, interruzioni o rumore rispetto alle feature gerarchiche estratte dagli strati convoluzionali.
+
+Leggibilità pratica su input ad alta dimensionalità: anche se il modello è matematicamente trasparente, ispezionare direttamente centinaia di pesi su una griglia 
+28
+×
+28
+28×28 richiede comunque visualizzazioni (come la mappa dei pesi o dei contributi) per essere agevole all'analisi umana.
+
+5. Sintesi del compromesso (trade-off) nel progetto
+Il confronto evidenzia il classico compromesso tra interpretabilità intrinseca e capacità espressiva: la Regressione Logistica offre una logica decisionale direttamente trasparente ma con limiti di accuratezza sui casi più complessi, mentre la DenseNet raggiunge prestazioni superiori ma richiede tecniche XAI e metriche dedicate (localizzazione spaziale come mask_share e focus_ratio, fedeltà tramite curve di deletion del_auc e del_gain, e concordanza tra tecniche come Spearman e Top-K IoU) per valutarne concretamente il comportamento.

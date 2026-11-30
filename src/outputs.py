@@ -6,16 +6,40 @@ import pandas as pd
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from matplotlib.backends.backend_pdf import PdfPages
+from IPython.display import Image, display , HTML
 import seaborn as sns
-from IPython.display import display , HTML
+
 import torch
 
 from sklearn.metrics import confusion_matrix
 from sklearn.metrics import classification_report
 
-from IPython.display import Image, display , HTML
 
-def section_display_title(title, description=""):
+
+def text_to_pdf_page(pdf, title, text, show_plot=False):
+    """
+         Write text into pdf
+    """
+    if pdf is None:
+        return
+    fig, ax = plt.subplots(figsize=(8.5, 11))
+    ax.axis("off")
+    ax.set_title(title, loc="left", fontsize=12, fontweight="bold", pad=12)
+    ax.text( 0.0,0.96,text,
+             transform=ax.transAxes,
+             va="top",
+             ha="left",
+             family="monospace",
+             fontsize=8.5 )
+    try:
+        pdf.savefig(fig, bbox_inches="tight")
+        if show_plot:
+            plt.show()
+        finally:
+            plt.close(fig)
+    
+def section_display_title(title, description="",pdf=None,show_plot=True, show_text_in_pdf=True):
     html = f"""<div style="margin-top: 35px; margin-bottom: 15px; padding: 12px 16px; 
                 border-left: 5px solid #1a73e8; background-color: #f1f3f4; 
                 border-radius: 4px; color: #202124;">
@@ -23,9 +47,12 @@ def section_display_title(title, description=""):
                 <p style="margin: 0; font-size: 14px; color: #5f6368;">{description}</p>
             </div>
             """
-    display(HTML(html))
+    if show_plot:
+        display(HTML(html))
+    if show_text_in_pdf and pdf is not None:
+        text_to_pdf_page(pdf, title=title, text=description, show_plot=show_plot)
 
-def section_display_content(title, content_html=""):
+def section_display_content(title, content_html="",pdf=None,show_plot=True, show_text_in_pdf=True):
     """
          view html content txt 
     """
@@ -70,28 +97,37 @@ def section_display_content(title, content_html=""):
                 </div>
             </div>
     """
-    display(HTML(html))
+    if show_plot:
+        display(HTML(html))
+        
+    if show_text_in_pdf and pdf is not None:
+        text_to_pdf_page(pdf, title=title, text=content_html, show_plot=show_plot)
 
 
 
 
 
-def save_fig(fig, cfg, path: Path) -> None:
+def save_fig(fig, cfg, path: Path , pdf=None, show_plot=True) -> None:
     """
          Colab (IN_NOTEBOOK=True)	
          Codespace (IN_NOTEBOOK=False)
          return None to avoid print(Figure size)
     """
     path.parent.mkdir(parents=True, exist_ok=True)
+    fig.tight_layout()
     fig.savefig(path, dpi=110, bbox_inches="tight")
-    # print(f"Figure saved: {path}")
-
-    if cfg.IN_NOTEBOOK:
-        plt.tight_layout()
-        plt.show()
-    else:
+    
+    try:
+        if cfg.IN_NOTEBOOK:
+            if pdf is not None:
+                pdf.savefig(fig, bbox_inches="tight")
+                
+            if show_plot:
+                plt.show()
+                 
+    finally:
         plt.close(fig)
-
+    
     return None
 
 def imshow(img):
@@ -148,7 +184,10 @@ def plot_predict_info(y_true_,
                       title , 
                       str_train_test,
                       cfg,
-                      suffix_file):
+                      suffix_file,
+                      pdf=None,
+                      show_plot=True,
+                      save_path=None):
     """
          Plot Confusion Matrix Table
          Classification Report
@@ -157,7 +196,8 @@ def plot_predict_info(y_true_,
     """
 
     
-
+    if save_path is None:
+        save_path = Path(cfg.OUTPUT_DIR) / f"confusion_matrix_{suffix_file}_{str_train_test}.png"
     # confusion_matrix
     cm = confusion_matrix(y_true_,y_pred_)
 
@@ -168,7 +208,7 @@ def plot_predict_info(y_true_,
     ax.set_ylabel('True ' + str_train_test)
     ax.set_title(title + str_train_test)
     
-    save_fig(fig,cfg,Path(cfg.OUTPUT_DIR) / f"confusion_matrix_{suffix_file}_{str_train_test}.png")
+    save_fig(fig,cfg,save_path,pdf=pdf, show_plot=show_plot)
 
     # Classification report
     class_labels = list(range(cfg.NUM_CLASSES))
@@ -182,8 +222,13 @@ def plot_predict_info(y_true_,
                                 )
 
     df_report = pd.DataFrame(report).T
-    print(df_report.round(4))
+    report_str = df_report.round(4).to_string()
+    if show_plot:
+        print(report_str)
+        # print(df_report.round(4))
 
+    text_to_pdf_page( pdf,title=f"Report {title} {str_train_test}",text=report_str,show_plot=False)
+  
     # Extraction f1 scores from report
     f1_scores = [ report[str(i)]["f1-score"]
                     for i in class_labels
@@ -214,22 +259,35 @@ def plot_predict_info(y_true_,
 
     # Numeric Value upon the bars
     ax.bar_label(bars, fmt="%.3f", padding=3)
-    save_fig(fig,cfg,Path(cfg.OUTPUT_DIR) / f"f1_score_{suffix_file}_{str_train_test}.png")
+    save_path = Path(cfg.OUTPUT_DIR) / f"f1_score_{suffix_file}_{str_train_test}.png"
+    save_fig(fig,cfg,save_path,pdf=pdf, show_plot=show_plot)
 
-def plot_logistic_graph(model_,cfg , out_dir , c ):
+def plot_logistic_graph(model_,
+                        cfg , 
+                        out_dir , 
+                        c , 
+                        pdf=None, 
+                        show_plot=True, 
+                        save_path=None):
+    """
+        The matrix model_.coef_ has the next shape [10 ,784]:
+        so 10 classes = digits and 784 pixels for every classes
+        Every element is a coefficient w  learned from model.
+        The model use these coefficients to get the score for each classes.
+        
+        The function get the difference between the coefficient for each class
+        and the mean of the coefficients for the same pixel, calculated across all classes.
+        This serves to highlight what distinguishes one class from the others,
+        rather than simply showing the original coefficient.
+        A positive value indicates a coefficient that is higher than the mean across classes for that pixel;
+        a negative value indicates a coefficient that is lower.
+
+    
+    """
     out_dir_path = Path(out_dir)  # Converte la stringa in Path
-
-    # The matrix model_.coef_ has the next shape [10 ,784]:
-    # so 10 classes = digits and 784 pixels for every classes
-    # Every element is a coefficient w  learned from model.
-    # The model use these coefficients to get the score for each classes.
-
-    # È la differenza tra il coefficiente di ciascuna classe
-    # e la media dei coefficienti dello stesso pixel calcolata su tutte le classi.
-    # Per mettere in evidenza ciò che distingue una classe dalle altre,
-    # anziché mostrare semplicemente il coefficiente originale.
-    # Un valore positivo indica un coefficiente superiore alla media delle classi per quel pixel;
-    # un valore negativo indica un coefficiente inferiore.
+    if save_path is None: 
+        save_path = Path(cfg.OUTPUT_DIR) / "phase0_lr_global_maps.png"
+        
     rel = model_.coef_ - model_.coef_.mean(axis=0, keepdims=True)
 
     # 2d-matrix with single graph
@@ -248,16 +306,15 @@ def plot_logistic_graph(model_,cfg , out_dir , c ):
         # .max() trova il valore assoluto più grande tra tutti i pixel di quella classe.
         a = max(np.abs(rel[k]).max(), 1e-12)
 
-        # Con reshape i pixel da 1d-array sono disposti in a 2d matrix,
-        # che può essere rappresentata come un'immagine.
+        # With reshape convert pixels from 1d-array to 2d matrix,
+        # to view the image .
         ax.imshow(rel[k].reshape(cfg.IMAGE_SIZE, cfg.IMAGE_SIZE), cmap="seismic", vmin=-a, vmax=a)
         ax.set_title(f"class {k}")
         ax.axis("off")
 
     fig.suptitle(f"LR global maps (relative coefficients), C={c}")
-    save_fig(fig,cfg,Path(cfg.OUTPUT_DIR) / "phase0_lr_global_maps.png")
-    # save_fig(fig, cfg, out_dir_path)
-
+    save_fig(fig,cfg,save_path,pdf=pdf, show_plot=show_plot)
+    
 def plot_quadrants_info(path , counts_info , logger):
     """
         quadrants plot graph

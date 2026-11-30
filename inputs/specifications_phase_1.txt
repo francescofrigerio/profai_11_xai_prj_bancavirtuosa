@@ -1,0 +1,11 @@
+Fase 1 - Specifiche Tecniche: Modello pre-addestrato
+
+Partire da un modello di classificazione pre-addestrato come DenseNet dalla libreria torchvision.
+Applicare il modello a un dataset di immagini di cifre scritte a mano come MNIST, che riproduce bene il nostro caso d'uso. 
+Tenere conto che il modello nasce su immagini diverse per cui bisogna adattare input e classi d'uscita in modo ragionato.
+
+Tenere conto che DenseNet nasce per immagini a colori più grandi e con molte più classi rispetto alle cifre di MNIST. 
+Adattare le immagini (dimensione e numero di canali) e l'ultimo strato del modello alle 10 classi del dataset Mnist. 
+Riutilizzare una rete già addestrata adattandone solo la parte finale è l'idea del transfer learning. 
+Verificare l'accuratezza su un test set prima di passare alle spiegazioni: 
+Spiegare un modello che non funziona non ha senso.

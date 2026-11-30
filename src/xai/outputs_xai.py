@@ -10,7 +10,9 @@ import seaborn as sns
 import pandas as pd
 
 from matplotlib.figure import Figure
+from matplotlib.backends.backend_pdf import PdfPages
 from IPython.display import Image, display
+
 from utility import img28 , digit_mask
 # from utility select_thin_thick_examples
 from constants import TITLES , MASK_THRESHOLD_LIST
