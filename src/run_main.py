@@ -599,7 +599,7 @@ def phase_2_xai( cfg,
     if (cfg.SECTION_DISPLAY_ON):
         # section_display_title( "Fase2:Esplorazione Tecniche XAI - Immagini Selezionare da Fase1 - Training", 
         #             "Confronto visivo tra Grad-CAM, Integrated Gradients , Occlusion Map Lime Shap sulla griglia 28x28."
-                        )
+        #                )
         content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE2_XAI)
         section_display_content("Fase2:Inizio Elaborazione Xai", content_html=content_txt)
    
