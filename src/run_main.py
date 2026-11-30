@@ -452,11 +452,6 @@ def analysis_2_xai(cfg,
                      }
 
     
-    if (cfg.SECTION_DISPLAY_ON):
-            section_display_title( "Fase2:Analisi XAI -", 
-                                    "Comparazione tra Grad-CAM, Integrated Gradients , Occlusion Map Lime Shap sulla griglia 28x28."
-                                   )
-
     GROUP_SETS_BY_MODE = { "all": GROUPS_RESULT_OK_KO,
                             "both_ok": GROUPS_RESULT_BOTH_OK,
                             "both_ko": GROUPS_RESULT_BOTH_KO,
@@ -479,6 +474,11 @@ def analysis_2_xai(cfg,
         logger.debug(f"start {group}")     
         _json_path = out_path / f"stage2_maps_{group}.json"  
                
+        if (cfg.SECTION_DISPLAY_ON):
+            section_display_title( "Fase2:Analisi XAI -", 
+                                    "Metriche e Grafici del gruppo {group}."
+                                   )
+                                   
         plot_metrics_all(filename=out_path / "xai_metrics_all_2.csv",
                     save_path=out_path / f"xai_cnn_deletion_summary_{group}.png")
                              
@@ -506,7 +506,7 @@ def analysis_2_xai(cfg,
                                                     X_data=X_val_lr,
                                                     cfg=cfg)
                     
-    
+        print(selected)
         # iterate a dict element
         for digit , examples in (selected.items()):
             # iterate a thickness element

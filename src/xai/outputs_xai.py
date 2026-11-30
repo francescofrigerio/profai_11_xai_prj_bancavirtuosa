@@ -593,8 +593,8 @@ def plot_masks_for_image (  json_path,
             overlay = np.ma.masked_where(~mask, mask)
             ax.imshow(overlay, cmap="Reds", alpha=0.45, vmin=0, vmax=1)
 
-            ax.set_title(f"thickness={thickness} threshold={threshold}, dilation={dilation}\n"
-                        f"mask.mean()={mask.mean():.3f}"
+            ax.set_title(f"Immagine {thickness} Parametri threshold={threshold}, dilation={dilation}\n"
+                        f"Maschera Media = {mask.mean():.3f}"
                         )
             ax.axis("off")
 
