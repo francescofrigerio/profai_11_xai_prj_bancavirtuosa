@@ -786,7 +786,7 @@ def validate_maps_json_positions(json_path, dataloader,idx_to_pos_lr=None):
                             f"JSON pos={pos_json}, dataset pos={pos_expected}"
                             )
 
-        _, _, dataset_index = dataloader[pos_expected]
+        _, _, dataset_index = dataset[pos_expected]
         if int(dataset_index) != index:
             raise ValueError(f"Il dataset alla posizione {pos_expected} restituisce "
                             f"index={dataset_index}, atteso {index}"
