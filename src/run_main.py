@@ -615,7 +615,7 @@ def phase_2_xai( cfg,
         content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_XAI)
         section_display_content("Fase2:Metriche Xai", content_html=content_txt)
    
-    x_data , y_data , idx_val , dataset_trainval = None , None , None , None
+    x_data , y_data , idx_val , dataloader_lr = None , None , None , None
                     
     if cfg.FLAG_GENERATE_ACTION:
         x_data,y_data,idx_val , dataloader_lr = generate_2_xai(cfg,logger,out_path,flag_pretrained)

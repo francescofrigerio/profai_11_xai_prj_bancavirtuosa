@@ -344,10 +344,10 @@ def inspect_digit_masks(positions, X_data, cfg):
             axes[row_idx, col_idx].imshow(mask, cmap="gray", vmin=0, vmax=1)
             axes[row_idx, col_idx].axis("off")
 
-        print(f"pos={position}, min={np.min(image):.3f}, "
-              f"max={np.max(image):.3f}, "
-              f"percentili={np.percentile(image, [0, 25, 50, 75, 90, 95, 99, 100])}"
-        )
+        # print(f"pos={position}, min={np.min(image):.3f}, "
+        #       f"max={np.max(image):.3f}, "
+        #       f"percentili={np.percentile(image, [0, 25, 50, 75, 90, 95, 99, 100])}"
+        # )
 
     plt.tight_layout()
     plt.show()
