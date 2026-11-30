@@ -509,7 +509,7 @@ def analysis_2_xai(cfg,
             for thickness in ("thin", "thick"):
                 example = examples[thickness]
                 # ID JSON record , not pos X_data
-                # example_idx = example["index"]
+                example_idx = example["index"]
                 # example_pos = example["pos"]
                 
                 plot_masks_for_image(json_path=_json_path,
