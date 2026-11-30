@@ -492,22 +492,7 @@ def analysis_2_xai(cfg,
         # check json map file 
         validate_maps_json_positions(_json_path, val_loader_lr,idx_position_orig)
        
-        # Substitude image_index with a index presente into the JSON and csv
-        # static selected img after reading json file
-        img_idx=56664
-        flag_single_img = False
-        if flag_single_img:
-    
-            plot_masks_for_image(json_path=_json_path,
-                            image_index=img_idx,
-                            idx_to_pos_lr=idx_to_pos_lr,
-                            X_data=X_val_lr,
-                            cfg=cfg,
-                            masks=masks,
-                            thresholds=(0.1, 0.2),
-                            dilations=(0, 1),
-                            save_path=out_path / f"mask_examples_{img_idx}.png",
-                        )
+        
                         
         
         
@@ -524,11 +509,12 @@ def analysis_2_xai(cfg,
             for thickness in ("thin", "thick"):
                 example = examples[thickness]
                 # ID JSON record , not pos X_data
-                example_idx = example["index"]
+                # example_idx = example["index"]
+                # example_pos = example["pos"]
                 
                 plot_masks_for_image(json_path=_json_path,
-                                image_index=example_idx, 
-                                idx_to_pos_lr=idx_to_pos_lr, 
+                                item=example, 
+                                idx_to_pos=idx_position_orig, 
                                 X_data=X_val_lr,
                                 cfg=cfg,
                                 masks=masks,

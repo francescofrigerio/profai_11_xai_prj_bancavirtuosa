@@ -520,8 +520,8 @@ def plot_mask_sensitivity( json_path,
     return summary_df, masks
     
 def plot_masks_for_image( json_path,
-                        image_index,
-                        idx_to_pos_lr,
+                        item,
+                        idx_to_pos,
                         X_data,
                         cfg,
                         masks,
@@ -534,6 +534,8 @@ def plot_masks_for_image( json_path,
         for every pair of threshold and dilation.
     """
 
+    image_index = int(item["index"])
+    
     data = json.loads(Path(json_path).read_text(encoding="utf-8"))
     images = data.get("images", [])
 
@@ -551,8 +553,8 @@ def plot_masks_for_image( json_path,
     # in the CNN dataset coincides with the position in the LR array. 
     # The JSON position remains useful for verifying the CNN dataset; `
     # idx_to_pos_lr provides the correct position for X_val_lr.
-    position_lr = idx_to_pos_lr[image_index]
-    image = img28(position_lr, X_data, size=cfg.IMAGE_SIZE)
+    position = int(idx_to_pos[image_index])
+    image = img28(position, X_data, size=cfg.IMAGE_SIZE)
     
     if hasattr(image, "detach"):
         image = image.detach().cpu().numpy()
