@@ -765,12 +765,12 @@ def stroke_thickness_score(position, X_data, cfg):
     # of skeleton pixels from border of mask 
     return float(2 * distances[skeleton].mean())
 
-def validate_maps_json_positions(json_path, dataset,idx_to_pos_lr=None):
+def validate_maps_json_positions(json_path, dataloader,idx_to_pos_lr=None):
     """
         Check Alignment between dataset and json maps
     """
     data = json.loads(Path(json_path).read_text(encoding="utf-8"))
-    idx_to_pos_cnn = dataset.idx_dataset_position()
+    idx_to_pos_cnn = dataloader.idx_dataset_position()
 
     for row in data.get("images", []):
         index = int(row["index"])
@@ -785,7 +785,7 @@ def validate_maps_json_positions(json_path, dataset,idx_to_pos_lr=None):
                             f"JSON pos={pos_json}, dataset pos={pos_expected}"
                             )
 
-        _, _, dataset_index = dataset[pos_expected]
+        _, _, dataset_index = dataloader[pos_expected]
         if int(dataset_index) != index:
             raise ValueError(f"Il dataset alla posizione {pos_expected} restituisce "
                             f"index={dataset_index}, atteso {index}"
@@ -809,7 +809,6 @@ def validate_maps_json_positions(json_path, dataset,idx_to_pos_lr=None):
                                 f"JSON/dataset CNN pos={pos_json}, dati LR pos={pos_lr}"
                                 )
                 
-
     return True
     
 

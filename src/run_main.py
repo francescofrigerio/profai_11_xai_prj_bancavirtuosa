@@ -215,7 +215,7 @@ def generate_2_xai( cfg,
             logger.warning("Gruppo %s vuoto: salto", group)
             continue
 
-        # logger.info("START run_generate_group_xai_1 3 return params")
+        logger.debug("START run_generate_group_xai_1 ")
         results_1, records_1 , source_row_1 = run_generate_group_xai_1( cfg, 
                                                                           logger, 
                                                                           model, 
@@ -229,7 +229,7 @@ def generate_2_xai( cfg,
         all_results_1[group] = results_1
         all_records_1 += records_1
 
-        # logger.info("START run_generate_group_xai_2 3 return params")
+        logger.debug("START run_generate_group_xai_2 ")
         results_2, records_2 = run_generate_group_xai_2( cfg, 
                                                         logger, 
                                                         results_1,
@@ -255,7 +255,7 @@ def generate_2_xai( cfg,
             w.writeheader()
             w.writerows(all_records_2)
 
-    return X_val_lr , y_val_lr ,idx_val_lr , dataset_dict["trainval"]
+    return X_val_lr , y_val_lr ,idx_val_lr , val_loader_lr
 
 
 def explore_2_xai( cfg,
@@ -420,7 +420,7 @@ def analysis_2_xai(cfg,
                  out_path,
                  x_data=None,
                  idx_val_lr=None,
-                 dataset=None ):
+                 dataloader=None ):
     """
           X_data = X_val_lr must be the same value of the function compare 2 xai
           In the next version we can modify both to pass argument instead of
@@ -430,14 +430,15 @@ def analysis_2_xai(cfg,
     
     X_val_lr = x_data
     idx_to_pos_lr = idx_val_lr
-    trainval_dataset = dataset
+    # trainval_dataset = dataset
+    val_loader_lr = dataloader 
     # idx_val_lr = None
     # This check is appropriate if the default value is None. 
     # It's important Don't use `if not X_val_lr with a NumPy array or a tensor, 
     # as it may lead to an ambiguity error.
     if X_val_lr is None and idx_val_lr is None:
         datasets_dict , loaders_dict , _ = load_datasets()
-        trainval_dataset = datasets_dict["trainval"]
+        # trainval_dataset = datasets_dict["trainval"]
         
         # Load tensor for train and test baseline
         val_loader_lr = loaders_dict["lr"]["val"]
@@ -489,7 +490,7 @@ def analysis_2_xai(cfg,
         print(summary_df.to_string(index=False))
     
         # check json map file 
-        validate_maps_json_positions(_json_path, trainval_dataset,idx_to_pos_lr)
+        validate_maps_json_positions(_json_path, val_loader_lr,idx_to_pos_lr)
        
         # Substitude image_index with a index presente into the JSON and csv
         # static selected img after reading json file
@@ -617,7 +618,7 @@ def phase_2_xai( cfg,
     x_data , y_data , idx_val , dataset_trainval = None , None , None , None
                     
     if cfg.FLAG_GENERATE_ACTION:
-        x_data,y_data,idx_val , dataset_trainval = generate_2_xai(cfg,logger,out_path,flag_pretrained)
+        x_data,y_data,idx_val , dataloader_lr = generate_2_xai(cfg,logger,out_path,flag_pretrained)
         
         print(f"idx_val {type(idx_val)}") 
         print(f"idx_val {len(idx_val)}") 
@@ -626,17 +627,16 @@ def phase_2_xai( cfg,
     if cfg.FLAG_INSPECT_ACTION:
         selected_images , position_images = inspect_2_xai( cfg, x_data,y_data,idx_val)    
        
-        print(f"selected_img {type(selected_images)}") 
-        print(f"selected_img {len(selected_images)}") 
-        print(f"selected_pos {type(position_images)}") 
-        print(f"selected_pos {len(position_images)}") 
-    
+        # print(f"selected_img {type(selected_images)}") 
+        # print(f"selected_img {len(selected_images)}") 
+        # print(f"selected_pos {type(position_images)}") 
+        # print(f"selected_pos {len(position_images)}") 
     
     # print(f"selected_img {idx_val}")
     # raise ValueError("Mi fermo per debug")
     
     if cfg.FLAG_ANALYSIS_ACTION:
-        analysis_2_xai(cfg,logger,out_path,x_data,idx_val,dataset_trainval)
+        analysis_2_xai(cfg,logger,out_path,x_data,idx_val,dataloader_lr)
 
     if cfg.FLAG_COMPARE_ACTION:
         compare_2_xai(cfg,logger,out_path,x_data,idx_val)
