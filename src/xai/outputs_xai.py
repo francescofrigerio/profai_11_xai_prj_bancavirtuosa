@@ -528,7 +528,8 @@ def plot_masks_for_image (  json_path,
                             masks,
                             thresholds=(0.1, 0.2),
                             dilations=(0, 1),
-                            save_path=None
+                            save_path=None,
+                            thickness=""
                         ):
     """
         This function views the original image with mask overlaps
@@ -592,9 +593,9 @@ def plot_masks_for_image (  json_path,
             overlay = np.ma.masked_where(~mask, mask)
             ax.imshow(overlay, cmap="Reds", alpha=0.45, vmin=0, vmax=1)
 
-            ax.set_title(f"threshold={threshold}, dilation={dilation}\n"
-                    f"mask.mean()={mask.mean():.3f}"
-                    )
+            ax.set_title(f"thickness={thickness} threshold={threshold}, dilation={dilation}\n"
+                        f"mask.mean()={mask.mean():.3f}"
+                        )
             ax.axis("off")
 
         fig.suptitle(f"Maschere per immagine index={image_index}",

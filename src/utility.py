@@ -786,18 +786,12 @@ def validate_maps_json_positions(json_path, dataloader,idx_to_pos_lr=None):
                             f"JSON pos={pos_json}, dataset pos={pos_expected}"
                             )
 
-        # print(f"dataloader {type(dataloader)}")
-        # print(f"dataset {type(dataset)}")
-        # print(f"pos_expected {type(pos_expected)} {pos_expected} {index}")
         _, _, dataset_index = dataset[pos_expected]
         if int(dataset_index) != index:
             raise ValueError(f"Il dataset alla posizione {pos_expected} restituisce "
                             f"index={dataset_index}, atteso {index}"
                             )
                           
-        # if idx_to_pos_lr is None:
-        #    if pos_json not in idx_to_pos_lr:
-        #        raise KeyError(f"index={pos_json} non trovato nei dati LR")
         if idx_to_pos_lr is not None:
             if index not in idx_to_pos_lr:
                 raise KeyError(f"index={index} del JSON non presente nei dati LR")

@@ -206,7 +206,7 @@ def generate_2_xai( cfg,
                         )
 
     active_groups = GROUP_SETS_BY_MODE[selected_mode]
-    logger.info("Selezione gruppi XAI attiva: mode=%s -> %s", selected_mode, list(active_groups.keys()))
+    logger.debug("Selezione gruppi XAI attiva: mode=%s -> %s", selected_mode, list(active_groups.keys()))
     for group in active_groups:
         list_images = load_images_by_class(logger, 
                                            out_path / f"images_{group}.json",
@@ -430,9 +430,8 @@ def analysis_2_xai(cfg,
     
     X_val_lr = x_data
     idx_to_pos_lr = idx_val_lr
-    # trainval_dataset = dataset
     val_loader_lr = dataloader 
-    # idx_val_lr = None
+    
     # This check is appropriate if the default value is None. 
     # It's important Don't use `if not X_val_lr with a NumPy array or a tensor, 
     # as it may lead to an ambiguity error.
@@ -474,8 +473,10 @@ def analysis_2_xai(cfg,
     active_groups = GROUP_SETS_BY_MODE[selected_mode]
     logger.debug("Selezione gruppi XAI attiva: mode=%s -> %s", selected_mode, list(active_groups.keys()))
     
+    
+                                   
     for group in active_groups:
-        logger.info(f"start {group}")     
+        logger.debug(f"start {group}")     
         _json_path = out_path / f"stage2_maps_{group}.json"  
                
         plot_metrics_all(filename=out_path / "xai_metrics_all_2.csv",
@@ -495,7 +496,10 @@ def analysis_2_xai(cfg,
         
                         
         
-        
+        if (cfg.SECTION_DISPLAY_ON):
+            section_display_title( "Fase2:Commento al Grafico Maschera Immagini sottili/spesse -", 
+                                    "Con la modifica dei parametri di default(THRESHOLD=0.1 e DILATION=0) non si ottengono miglioramenti "
+                                   )
         
         # dinamic selected img from current group
         selected = select_thin_thick_from_maps_json(json_path=_json_path,
@@ -510,18 +514,18 @@ def analysis_2_xai(cfg,
                 example = examples[thickness]
                 # ID JSON record , not pos X_data
                 example_idx = example["index"]
-                # example_pos = example["pos"]
                 
                 plot_masks_for_image(json_path=_json_path,
-                                item=example, 
-                                idx_to_pos=idx_position_orig, 
-                                X_data=X_val_lr,
-                                cfg=cfg,
-                                masks=masks,
-                                thresholds=(0.1, 0.2),
-                                dilations=(0, 1),
-                                save_path=out_path / f"mask_{group}_digit{digit}_{thickness}_{example_idx}.png"
-                            )
+                                    item=example, 
+                                    idx_to_pos=idx_position_orig, 
+                                    X_data=X_val_lr,
+                                    cfg=cfg,
+                                    masks=masks,
+                                    thresholds=(0.1, 0.2),
+                                    dilations=(0, 1),
+                                    save_path=out_path / f"mask_{group}_digit{digit}_{thickness}_{example_idx}.png",
+                                    thickness=thickness
+                                )
 
 
 def compare_2_xai(cfg,
@@ -592,39 +596,28 @@ def phase_2_xai( cfg,
     """
     # EXPLORE AND COMPARE
     if (cfg.SECTION_DISPLAY_ON):
-        section_display_title( "Fase2:Esplorazione Tecniche XAI - Immagini da Training LR", 
+        section_display_title( "Fase2:Esplorazione Tecniche XAI - Immagini Selezionare da Fase1 - Training", 
                      "Confronto visivo tra Grad-CAM, Integrated Gradients , Occlusion Map Lime Shap sulla griglia 28x28."
-                        )
-        section_display_title( "Fase2:Comparazione Tecniche XAI - Immagini da Quadrante", 
-                     "Confronto metriche Xai"
                         )
         content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_XAI)
         section_display_content("Fase2:Metriche Xai", content_html=content_txt)
    
     x_data , y_data , idx_val , dataloader_lr = None , None , None , None
                     
-    if cfg.FLAG_GENERATE_ACTION:
+    if cfg.FLAG_GENERATE_ACTION:  #  fix to True in prod
         x_data,y_data,idx_val , dataloader_lr = generate_2_xai(cfg,logger,out_path,flag_pretrained)
         
         print(f"idx_val {type(idx_val)}") 
         print(f"idx_val {len(idx_val)}") 
     
     selected_images , position_images  = {} , []
-    if cfg.FLAG_INSPECT_ACTION:
+    if cfg.FLAG_INSPECT_ACTION: # fix to False in prod
         selected_images , position_images = inspect_2_xai( cfg, x_data,y_data,idx_val)    
        
-        # print(f"selected_img {type(selected_images)}") 
-        # print(f"selected_img {len(selected_images)}") 
-        # print(f"selected_pos {type(position_images)}") 
-        # print(f"selected_pos {len(position_images)}") 
-    
-    # print(f"selected_img {idx_val}")
-    # raise ValueError("Mi fermo per debug")
-    
-    if cfg.FLAG_ANALYSIS_ACTION:
+    if cfg.FLAG_ANALYSIS_ACTION: # fix to True in prod
         analysis_2_xai(cfg,logger,out_path,x_data,idx_val,dataloader_lr)
 
-    if cfg.FLAG_COMPARE_ACTION:
+    if cfg.FLAG_COMPARE_ACTION: # fix to True in prod
         compare_2_xai(cfg,logger,out_path,x_data,idx_val)
     
     
