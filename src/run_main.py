@@ -448,7 +448,7 @@ def analysis_2_xai(cfg,
                                                             cfg.IMAGE_SIZE, 
                                                             cfg.IMAGE_SIZE)
                                                  
-        idx_to_pos = { int(sample_id): pos
+        idx_position_orig = { int(sample_id): pos
                         for pos, sample_id in enumerate(np.asarray(idx_to_pos_lr).tolist())
                      }
 
@@ -490,7 +490,7 @@ def analysis_2_xai(cfg,
         print(summary_df.to_string(index=False))
     
         # check json map file 
-        validate_maps_json_positions(_json_path, val_loader_lr,idx_to_pos_lr)
+        validate_maps_json_positions(_json_path, val_loader_lr,idx_position_orig)
        
         # Substitude image_index with a index presente into the JSON and csv
         # static selected img after reading json file
