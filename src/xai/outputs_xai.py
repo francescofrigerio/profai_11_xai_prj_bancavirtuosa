@@ -519,16 +519,17 @@ def plot_mask_sensitivity( json_path,
     
     return summary_df, masks
     
-def plot_masks_for_image( json_path,
-                        item,
-                        idx_to_pos,
-                        X_data,
-                        cfg,
-                        masks,
-                        thresholds=(0.1, 0.2),
-                        dilations=(0, 1),
-                        save_path=None,
-                    ):
+                                
+def plot_masks_for_image (  json_path,
+                            item,
+                            idx_to_pos,
+                            X_data,
+                            cfg,
+                            masks,
+                            thresholds=(0.1, 0.2),
+                            dilations=(0, 1),
+                            save_path=None
+                        ):
     """
         This function views the original image with mask overlaps
         for every pair of threshold and dilation.
@@ -539,12 +540,12 @@ def plot_masks_for_image( json_path,
     data = json.loads(Path(json_path).read_text(encoding="utf-8"))
     images = data.get("images", [])
 
-    item = next( (row for row in images 
+    item_check = next( (row for row in images 
                             if int(row["index"]) == int(image_index)),
                                 None,
                 )
                 
-    if item is None:
+    if item_check is None:
         raise KeyError(f"Indice immagine {image_index} non trovato in {json_path}")
 
     # position = int(item["pos"])
