@@ -12,6 +12,8 @@ import torch
 import torch.nn.functional as F
 from scipy.ndimage import binary_dilation
 from torchvision.transforms import GaussianBlur
+from scipy.ndimage import distance_transform_edt
+from skimage.morphology import skeletonize
 
 
 from constants import IMAGENET_MEAN_TRANSFORM , IMAGENET_STD_TRANSFORM

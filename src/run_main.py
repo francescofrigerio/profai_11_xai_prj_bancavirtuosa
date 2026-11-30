@@ -20,6 +20,8 @@ import numpy as np
 if not hasattr(np, "trapz"):
     np.trapz = np.trapezoid
 
+from matplotlib.backends.backend_pdf import PdfPages
+
 from baseline import fit_baseline
 from config import CONFIG 
 from constants import GROUPS_RESULT_OK_KO , GROUPS_RESULT_BOTH_OK , GROUPS_RESULT_BOTH_KO
@@ -36,28 +38,27 @@ from outputs import section_display_title , section_display_content
 from training import get_device, get_trained_model , evaluate_model
 
 from utility import create_and_save_images_lists , require , save_quadrant_balance_to_json
-from utility select_thin_thick_examples ,select_thin_thick_from_maps_json , validate_maps_json_positions
+from utility import select_thin_thick_examples ,select_thin_thick_from_maps_json , validate_maps_json_positions
 
 from xai.explore_xai import run_exp , make_gradcam_callback
-from xai.generate_xai import run_generate_group_xai
+
 from xai.generate_xai import run_generate_group_xai_1 , run_generate_group_xai_2
-from xai.generate_xai import plot_mask_sensitivity , plot_masks_for_image
-from xai.generate_xai import plot_metrics_all , plot_spearman_vs_iou , inspect_digit_masks
+from xai.outputs_xai import plot_mask_sensitivity , plot_masks_for_image
+from xai.outputs_xai import plot_metrics_all , plot_spearman_vs_iou , inspect_digit_masks
 
 from xai import build_techniques
 from xai.shap_explainer import make_background
-
 
 # Configuration Warnings 
 warnings.filterwarnings('ignore', category=UserWarning, message=".*pretrained.*")
 warnings.filterwarnings('ignore', category=FutureWarning)
 
-def compare_2_xai( cfg,
+def generate_2_xai( cfg,
                  logger,
                  out_path,
                  flag_pretrained = True ) -> None :
     """
-        Run xai Explainer to compare: 
+        Run xai Explainer to generate xai data: 
         - In this phase the model will be alwais pretrained
 
         - For each XAI technique, it calculates an explanation 
@@ -75,7 +76,7 @@ def compare_2_xai( cfg,
     if warning:
         logger.debug(f"WARNING: {warning}")
     
-    _ , loaders_dict , transform_cnn_dict = load_datasets()
+    dataset_dict , loaders_dict , transform_cnn_dict = load_datasets()
     transform_val_cnn = transform_cnn_dict["val"]
     
     # Load tensor for train and test baseline
@@ -225,11 +226,11 @@ def compare_2_xai( cfg,
                                                                           group,
                                                                           list_images ) 
                                                             
-            all_results_1[group] = results_1
-            all_records_1 += records_1
+        all_results_1[group] = results_1
+        all_records_1 += records_1
 
-            # logger.info("START run_generate_group_xai_2 3 return params")
-            results_2, records_2 = run_generate_group_xai_2( cfg, 
+        # logger.info("START run_generate_group_xai_2 3 return params")
+        results_2, records_2 = run_generate_group_xai_2( cfg, 
                                                         logger, 
                                                         results_1,
                                                         source_row_1,
@@ -239,8 +240,8 @@ def compare_2_xai( cfg,
                                                         ctx_param_dict,
                                                         group )
 
-            all_results_2[group] = results_2
-            all_records_2 += records_2
+        all_results_2[group] = results_2
+        all_records_2 += records_2
     
     if all_records_1:
         with open(out_path / "xai_metrics_all_1.csv", "w", newline="", encoding="utf-8") as f:
@@ -254,7 +255,7 @@ def compare_2_xai( cfg,
             w.writeheader()
             w.writerows(all_records_2)
 
-    return X_val_lr , y_val_lr ,idx_val_lr
+    return X_val_lr , y_val_lr ,idx_val_lr , dataset_dict["trainval"]
 
 
 def explore_2_xai( cfg,
@@ -314,7 +315,6 @@ def explore_2_xai( cfg,
     y_pred_val_lr = lr.predict(X_val_lr)
     
     # from here is different compare to phase 1
-    ÿ st 훱翴  = []
     list_img = load_images_by_class(logger,out_path / cfg.FILE_IMG_CNN_KO, n_images_for_class = cfg.NUM_IMAGES_LOAD_FOR_CLASS)
 
     if len(list_img) == 0 :
@@ -375,7 +375,7 @@ def explore_2_xai( cfg,
 
     return result_ok , result_ko
 
-def inspect_2_xai(cfg, X_data = None , y_data = None , idx_val = None , quantiles=(0.2, 0.8)):
+def inspect_2_xai(cfg, x_data = None , y_data = None , idx_val = None , quantiles=(0.2, 0.8)):
     
     """
         analysis pre compare group to choice Treshold mask
@@ -388,7 +388,7 @@ def inspect_2_xai(cfg, X_data = None , y_data = None , idx_val = None , quantile
     X_val_lr = x_data
     y_val_lr = y_data
     idx_val_lr = idx_val
-    if X_val_lr is None and :
+    if X_val_lr is None and y_val_lr is None and y_val_lr is None :
         _ , loaders_dict , _ = load_datasets()
         
         # Load tensor for train and test baseline
@@ -416,7 +416,8 @@ def analysis_2_xai(cfg,
                  logger,
                  out_path,
                  x_data=None,
-                 idx_val_lr=None ):
+                 idx_val_lr=None,
+                 dataset=None ):
     """
           X_data = X_val_lr must be the same value of the function compare 2 xai
           In the next version we can modify both to pass argument instead of
@@ -425,7 +426,8 @@ def analysis_2_xai(cfg,
 
     
     X_val_lr = x_data
-    idx_to_pos = None
+    idx_to_pos_lr = idx_val_lr
+    trainval_dataset = dataset
     # idx_val_lr = None
     # This check is appropriate if the default value is None. 
     # It's important Don't use `if not X_val_lr with a NumPy array or a tensor, 
@@ -438,7 +440,7 @@ def analysis_2_xai(cfg,
         val_loader_lr = loaders_dict["lr"]["val"]
         
         # Load tensor 
-        X_val_lr , y_val_lr , idx_val_lr = data_to_input_lr(val_loader_lr,1, 
+        X_val_lr , _ , idx_to_pos_lr = data_to_input_lr(val_loader_lr,1, 
                                                             cfg.IMAGE_SIZE, 
                                                             cfg.IMAGE_SIZE)
                                                  
@@ -484,7 +486,7 @@ def analysis_2_xai(cfg,
         print(summary_df.to_string(index=False))
     
         # check json map file 
-        is_valid = validate_maps_json_positions(_json_path, dataset,idx_to_pos)
+        is_valid = validate_maps_json_positions(_json_path, trainval_dataset,idx_to_pos_lr)
         assert(is_valid == True,f"Attenzione!! json file {_json_path} non valido o non coerente")
         
         # Substitude image_index with a index presente into the JSON and csv
@@ -495,7 +497,7 @@ def analysis_2_xai(cfg,
     
             plot_masks_for_image(json_path=_json_path,
                             image_index=img_idx,
-                            idx_to_pos_lr=idx_to_pos,
+                            idx_to_pos_lr=idx_to_pos_lr,
                             X_data=X_val_lr,
                             cfg=cfg,
                             masks=masks,
@@ -522,7 +524,8 @@ def analysis_2_xai(cfg,
                 example_idx = example["index"]
                 
                 plot_masks_for_image(json_path=_json_path,
-                                image_index=example_idx,  
+                                image_index=example_idx, 
+                                idx_to_pos_lr=idx_to_pos_lr, 
                                 X_data=X_val_lr,
                                 cfg=cfg,
                                 masks=masks,
@@ -531,7 +534,24 @@ def analysis_2_xai(cfg,
                                 save_path=out_path / f"mask_{group}_digit{digit}_{thickness}_{example_idx}.png"
                             )
 
-                                   
+
+def compare_2_xai(cfg,
+                 logger,
+                 out_path,
+                 x_data=None,
+                 idx_val_lr=None ):
+    """
+          compare xai techniques
+    """
+
+    if (cfg.SECTION_DISPLAY_ON):
+                section_display_title( "Fase2:Analisi XAI -", 
+                                        "Comparazione tra Grad-CAM, Integrated Gradients , Occlusion Map Lime Shap sulla griglia 28x28."
+                                       )
+                
+    return 
+
+
 def phase_3_xai(cfg,
                  logger,
                  inp_path,
@@ -592,12 +612,13 @@ def phase_2_xai( cfg,
         content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_XAI)
         section_display_content("Fase2:Metriche Xai", content_html=content_txt)
    
-    x_data , y_data , idx_val = None , None , None
+    x_data , y_data , idx_val , dataset_trainval = None , None , None , None
                     
-    if cfg.FLAG_FINAL_REPORT:
-        x_data,y_data,idx_val = compare_2_xai(cfg,logger,out_path,flag_pretrained)
-    
-    if cfg.FLAG_INSPECT_REPORT:
+    if cfg.FLAG_GENERATE_ACTION:
+        x_data,y_data,idx_val , dataset_trainval = generate_2_xai(cfg,logger,out_path,flag_pretrained)
+
+    selected_images , position_images  = {} , []
+    if cfg.FLAG_INSPECT_ACTION:
         selected_images , position_images = inspect_2_xai( cfg, x_data,y_data,idx_val)    
        
     print(f"selected_img {type(selected_images)}") 
@@ -610,8 +631,11 @@ def phase_2_xai( cfg,
     # print(f"selected_img {idx_val}")
     # raise ValueError("Mi fermo per debug")
     
-    if cfg.FLAG_ANALYSIS_REPORT:
-        analysis_2_xai(cfg,logger,out_path,x_data,idx_val)
+    if cfg.FLAG_ANALYSIS_ACTION:
+        analysis_2_xai(cfg,logger,out_path,x_data,idx_val,dataset_trainval)
+
+    if cfg.FLAG_COMPARE_ACTION:
+        compare_2_xai(cfg,logger,out_path,x_data,idx_val)
     
     
 

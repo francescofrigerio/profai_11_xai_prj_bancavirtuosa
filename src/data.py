@@ -19,8 +19,8 @@
      
      2. The validation DataLoader has shuffle=False, so it returns samples in the order specified by val_idx.
     
-     3. The function data_to_input_lr copies images and labels into X_input and y_input—maintaining 
-     the order of the batches—and concatenates the IDs (idx) in that same order.
+     3. The function data_to_input_lr copies images and labels into X_input and y_inputï¿½maintaining 
+     the order of the batches and concatenates the IDs (idx) in that same order.
 
      Consequently, X_val_lr[i], y_val_lr[i], and idx_val_lr[i] all correspond 
      to the same sample. train_idx is not involved in this loading process.
@@ -318,6 +318,3 @@ def get_images_labels(dataset_,flag_data_loader=True,idx_dataset=0,
         # builds a new tensor starting by list
         labels_ = torch.tensor([label])
     return images_, labels_
-
-
-

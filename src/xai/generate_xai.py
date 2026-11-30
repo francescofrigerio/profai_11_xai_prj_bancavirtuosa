@@ -30,9 +30,9 @@ from xai.explain import explain_target , explain_target_1 , explain_target_2 , e
 from xai.metrics_xai import to_valid_float , compute_lr_metrics , signed_diags
 from xai.metrics_xai import spearman_agreement_matrix , compute_topk_iou
 
-from scipy.ndimage import distance_transform_edt
+# from scipy.ndimage import distance_transform_edt
 # install with pip
-from skimage.morphology import skeletonize
+# from skimage.morphology import skeletonize
 
 def run_generate_group_xai(cfg, logger, model, device, techniques, lr, ctx, group, list_images):
     """

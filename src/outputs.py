@@ -36,7 +36,7 @@ def text_to_pdf_page(pdf, title, text, show_plot=False):
         pdf.savefig(fig, bbox_inches="tight")
         if show_plot:
             plt.show()
-        finally:
+    finally:
             plt.close(fig)
     
 def section_display_title(title, description="",pdf=None,show_plot=True, show_text_in_pdf=True):
