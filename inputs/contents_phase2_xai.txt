@@ -1,21 +1,54 @@
-L'obiettivo generale di questa fase è confrontare le spiegazioni XAI (Explainable AI) prodotte da diverse tecniche, 
-esaminando  seguenti aspetti e le relative metriche xai :
-1. Su cosa si concentrano le spiegazioni?  focus ratio
-2. Quanta importanza viene attribuita alla cifra ? mask_share 
-3. Quanto spazio occupa la cifra? mask_frac
-2. Le mappe evidenziano effettivamente la regione occupata dalla cifra? Controllo Visivo
-3. Quanto sono fedeli al modello? del_auc , del_gain 
-4. (fedelta' cnn) Se rimuovo i pixel considerati importanti, la probabilità associata alla classe spiegata diminuisce? del_auc
-5. (fedelta' cnn) Quanto è migliore la tecnica rispetto a una selezione casuale ? del_gain
-6. (accordo/disaccordo) In che misura le diverse tecniche concordano tra loro? agreement_spearman/top_k_iou	      
-
+L'obiettivo generale di questa fase è confrontare le spiegazioni XAI (Explainable AI) 
+prodotte dalle diverse metriche.
 
 Stiamo misurando tre diverse proprietà delle spiegazioni:
-- localizzazione spaziale (mask_share, focus_ratio);
+- Descrizione della mascheera (frac_share)
+- Descrizione localizzazione spaziale dell'importanza (mask_share, focus_ratio);
 - fedeltà al comportamento della CNN (del_auc, del_gain);
 - concordanza tra le tecniche (agreement_spearman iou).
+
+1  Le mappe evidenziano effettivamente la regione occupata dalla cifra? 
+Check Visivo/top_k_ioui(= a sovrapposizione tra regione spiegata e maschera della cifra)
+
+2. Quanta importanza viene attribuita alla cifra ? 
+   rispetto al calcolo : Quale quota dell’importanza totale ricade nella maschera?
+mask_share è la quota assoluta di importanza attribuita alla cifra; 
+
+3. Quanto spazio occupa la cifra? 
+mask_frac = mask.mean()
+
+4. Su cosa si concentrano le spiegazioni?  
+Quanta importanza ricade nella maschera rispetto a quella che ci aspetteremmo in proporzione alla sua area?
+focus ratio (misura i pixels salienti rispetto alla regione considerata rilevante. )
+
+Esempio frac_mask = 0.20 mask_share = 0.60
+focus _ratio si ottiene normalizzando per l'area della maschera:
+focus_ratio = 0.60 / 0.20 = 3
+Il 60% dell’importanza ricade in una regione che occupa il 20% dei pixel: 
+la concentrazione è quindi 3 volte quella di un’attribuzione uniforme sull’immagine.
+
+focus_ratio ≈ 1: importanza proporzionata all’area della maschera;
+focus_ratio > 1: importanza concentrata nella maschera;
+focus_ratio < 1: importanza relativamente meno concentrata nella maschera.
+focus_ratio tiene conto di quanto spazio occupa la cifra.
+
+5. (fedelta' al modello) Quanto la tecnica XAI è fedele al modello? del_auc , del_gain
+Vedere nel report la definizione operativa/formula da cui si apisce subito che un valore più basso indica un risultato più favorevole.
+
+6.1 Se rimuovo i pixel considerati importanti, la probabilità associata alla classe spiegata diminuisce? 
+del_auc L’asse verticale della curva è la probabilità residua e una discesa più rapida corrisponde a un AUC più basso.
+
+6.2 Quanto è migliore la tecnica rispetto a una selezione casuale ? 
+del_gain 
+
+8. (accordo/disaccordo) In che misura le diverse tecniche concordano tra loro? agreement_spearman/top_k_iou	      
+Spearman confronta l’ordinamento/intensità delle mappe; 
+IoU confronta la sovrapposizione delle regioni top-k. 
+Misurano forme di accordo diverse, non quale tecnica sia migliore.
+
 
 Queste metriche non sono intercambiabili.
 Una determinata tecnica potrebbe ottenere buoni risultati in una dimensione, 
 ma prestazioni inferiori in un'altra.
+
 
