@@ -770,7 +770,8 @@ def validate_maps_json_positions(json_path, dataloader,idx_to_pos_lr=None):
         Check Alignment between dataset and json maps
     """
     data = json.loads(Path(json_path).read_text(encoding="utf-8"))
-    idx_to_pos_cnn = dataloader.idx_dataset_position()
+    dataset = dataloader.dataset
+    idx_to_pos_cnn = dataset.idx_dataset_position()
 
     for row in data.get("images", []):
         index = int(row["index"])

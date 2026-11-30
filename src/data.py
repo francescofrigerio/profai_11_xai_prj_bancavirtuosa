@@ -77,6 +77,7 @@ class TransformedDataset(Dataset):
                             for position, original_idx in enumerate(self.original_indices)
                         }
         return idx_position
+        
     def idx_dataset_position(self):
         """
             original idx -> position inside this dataset
