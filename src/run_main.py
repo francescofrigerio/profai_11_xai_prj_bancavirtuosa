@@ -448,7 +448,7 @@ def analysis_2_xai(cfg,
                                                             cfg.IMAGE_SIZE)
                                                  
         idx_to_pos = { int(sample_id): pos
-                        for pos, sample_id in enumerate(idx_val_lr)
+                        for pos, sample_id in enumerate(np.asarray(idx_to_pos_lr).tolist())
                      }
 
     
