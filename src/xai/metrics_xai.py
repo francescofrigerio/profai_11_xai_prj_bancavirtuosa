@@ -545,12 +545,14 @@ def compare_spatial_maps(map_a, map_b, top_fraction=0.10):
         This function accepts xai map and compare what i wish
         for example spearman vs iou. 
         
-        Performs checks for non-finite values ​​and constant maps,
-        since Spearman’s rank correlation is undefined for constant maps, which can cause SciPy to return NaN.
+        Performs checks for non-finite values and constant maps,
+        since Spearman’s rank correlation is undefined for constant maps, 
+        which can cause SciPy to return NaN.
         
         Note: If many cells have zero importance, 
         ties may occur within the top-k set; in such cases, the selection 
-        made by `argpartition` among equal values ​​can make the IoU sensitive to these ties.
+        made by argpartition among equal values can 
+        make the IoU sensitive to these ties.
 
     """
     a = np.asarray(map_a, dtype=float).squeeze()

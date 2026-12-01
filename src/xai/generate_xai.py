@@ -614,8 +614,7 @@ def run_generate_group_xai_1(cfg,
     
     summary_cnn = {"pred_cnn": {}, "true": {}}
     summary_lr = {"pred_lr": {}, "true": {}}
-    ÿ co 翴 = []
-
+    records = []
     if rows:
         # Summary LR on pred_lr 
         # (no ["lr_local_map"], compute_lr_metrics retunr  dict flat)

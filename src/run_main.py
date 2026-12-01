@@ -447,12 +447,11 @@ def analysis_2_xai(cfg,
         X_val_lr , _ , idx_to_pos_lr = data_to_input_lr(val_loader_lr,1, 
                                                             cfg.IMAGE_SIZE, 
                                                             cfg.IMAGE_SIZE)
-                                                 
-        idx_position_orig = { int(sample_id): pos
+                                                    
+    idx_position_orig = { int(sample_id): pos
                                 for pos, sample_id in enumerate(np.asarray(idx_to_pos_lr).tolist())
-                            }
+                        }
 
-    
     GROUP_SETS_BY_MODE = { "all": GROUPS_RESULT_OK_KO,
                             "both_ok": GROUPS_RESULT_BOTH_OK,
                             "both_ko": GROUPS_RESULT_BOTH_KO,
@@ -559,11 +558,10 @@ def compare_2_xai(cfg,
                                                             cfg.IMAGE_SIZE, 
                                                             cfg.IMAGE_SIZE)
                                                  
-        idx_position_orig = { int(sample_id): pos
-                                for pos, sample_id in enumerate(np.asarray(idx_to_pos_lr).tolist())
-                            }
+    # idx_position_orig = { int(sample_id): pos
+    #                             for pos, sample_id in enumerate(np.asarray(idx_to_pos_lr).tolist())
+    #                     }
 
-    
     GROUP_SETS_BY_MODE = { "all": GROUPS_RESULT_OK_KO,
                             "both_ok": GROUPS_RESULT_BOTH_OK,
                             "both_ko": GROUPS_RESULT_BOTH_KO,
@@ -580,7 +578,6 @@ def compare_2_xai(cfg,
     active_groups = GROUP_SETS_BY_MODE[selected_mode]
     logger.debug("Selezione gruppi XAI attiva: mode=%s -> %s", selected_mode, list(active_groups.keys()))
     
-    comparisons = ()
     for group in active_groups:
         logger.debug(f"start {group}")     
         _json_path = out_path / f"stage2_maps_{group}.json"  
@@ -591,17 +588,17 @@ def compare_2_xai(cfg,
                                  )
     
         # compare Integrated Gradients Shap ecc
-        comparisons_maps_cnn = run_comparison_maps_cnn(dataloader, json_path, top_fraction=cfg.TOPK_FRACTION):
+        comparisons_maps_cnn = run_comparison_maps_cnn(cfg,dataloader, out_path)
         
         for comparison in comparisons_maps_cnn:        
-            df_comparisons, fig = plot_spearman_vs_iou( comparison,save_path=out_path / f"spearman_vs_iou_{group}_{comparison["name"]}.png")   
+            plot_spearman_vs_iou( comparison,save_path=out_path / f"spearman_vs_iou_{group}_{comparison["name"]}.png")   
             
             
         # compare cnn and lr 
-        comparisons_cnn_lr = run_comparison_cnn_lr(val_loader_lr,json_path,top_fraction=cfg.TOPK_FRACTION,include_predicted_target=True)
+        comparisons_cnn_lr = run_comparison_cnn_lr(cfg,val_loader_lr,out_path,include_predicted_target=True)
         
         for comparison in comparisons_cnn_lr:        
-            df_comparisons, fig = plot_spearman_vs_iou( comparison,save_path=out_path / f"spearman_vs_iou_{group}_{comparison["name"]}.png")                                          
+            plot_spearman_vs_iou( comparison,save_path=out_path / f"spearman_vs_iou_{group}_{comparison["name"]}.png")                                          
                 
         return 
 

@@ -1,8 +1,12 @@
 """
+     This module implements comparison between techniques
 """
+import json
+import numpy as np
+from pathlib import Path
 
-
-from xai.metrics import compare_spatial_maps
+from xai import TECHNIQUE_NAMES
+from xai.metrics_xai import compare_spatial_maps
 
 
             
@@ -38,12 +42,12 @@ def load_maps_cnn_for_pair(row, technique_a, technique_b, target="pred_cnn"):
             f"{missing}"
         )
 
-    map_a = np.asarray(target_maps[technique_a]["map"], dtype=float)
-    map_b = np.asarray(target_maps[technique_b]["map"], dtype=float)
+    map_a = np.asarray(maps_for_target[technique_a]["map"], dtype=float)
+    map_b = np.asarray(maps_for_target[technique_b]["map"], dtype=float)
     
     return map_a, map_b
     
-def run_comparison_maps_cnn(dataloader, json_path, top_fraction=0.10):
+def run_comparison_maps_cnn(cfg,dataloader, json_path):
     """
         run comparison and return maps  for all techniques  
     """
@@ -93,7 +97,7 @@ def run_comparison_maps_cnn(dataloader, json_path, top_fraction=0.10):
 
                 result = compare_spatial_maps( map_a,
                                                map_b,
-                                               top_fraction=top_fraction,
+                                               top_fraction=cfg.TOPK_FRACTION,
                                              )
 
                 comparisons.append({ "index": index,
@@ -145,7 +149,7 @@ def load_maps_lr_for_target(row, target="true"):
 
     return np.asarray(maps_lr[target], dtype=float)
         
-def run_comparison_cnn_lr( dataloader,json_path,top_fraction=0.10,include_predicted_target=True):
+def run_comparison_cnn_lr( cfg,dataloader,json_path,include_predicted_target=True):
     """
         Compare each cnn map with lr map upon the same sample
         
@@ -216,7 +220,7 @@ def run_comparison_cnn_lr( dataloader,json_path,top_fraction=0.10,include_predic
 
                 result = compare_spatial_maps( map_cnn,
                                                 map_lr,
-                                                top_fraction=top_fraction,
+                                                top_fraction=cfg.TOPK_FRACTION,
                                             )
 
                 comparisons.append({
@@ -233,9 +237,7 @@ def run_comparison_cnn_lr( dataloader,json_path,top_fraction=0.10,include_predic
                 })
                 
     return comparisons
-    
-Per il target true, il confronto è corretto anche quando CNN e LR predicono classi diverse, 
-perché entramb
+
              
         
         
