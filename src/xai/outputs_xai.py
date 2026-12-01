@@ -354,8 +354,8 @@ def inspect_digit_masks(positions, X_data, cfg):
     plt.close(fig) 
 
 
-def plot_metrics_all(filename=None,
-                     save_path=None):
+def plot_metrics_xai_all(filename=None,
+                         save_path=None):
     """
         plot metrics for final report 
     """
@@ -520,7 +520,120 @@ def plot_mask_sensitivity( json_path,
     
     return summary_df, masks
     
-                                
+    
+def plot_mask_sensitivity_all( json_paths_by_group,
+                              X_data,
+                              cfg,
+                              thresholds=(0.1, 0.2),
+                              dilations=(0, 1),
+                              idx_to_pos_lr=None,
+                              save_path=None,
+                              show_plot=False,
+                          ):
+    """
+         Compare la sensitivuty of frac mask between different groups
+    """
+
+    rows = []
+
+    for group, json_path in json_paths_by_group.items():
+        data = json.loads(Path(json_path).read_text(encoding="utf-8"))
+        images = data.get("images", [])
+
+        if not images:
+            raise ValueError(f"Nessuna immagine trovata in {json_path}")
+
+        for item in images:
+            image_index = int(item["index"])
+
+            # Se disponibile, usa l'ID originale per trovare la posizione
+            # effettiva nell'array X_data.
+            if idx_to_pos_lr is not None:
+                if image_index not in idx_to_pos_lr:
+                    raise KeyError(
+                        f"index={image_index} del gruppo {group} "
+                        "non presente in idx_to_pos_lr"
+                    )
+                position = int(idx_to_pos_lr[image_index])
+            else:
+                # Valido solo se hai già verificato che JSON pos e posizione
+                # in X_data coincidano.
+                position = int(item["pos"])
+
+            image = img28(position, X_data, size=cfg.IMAGE_SIZE)
+
+            for threshold in thresholds:
+                for dilation in dilations:
+                    mask = digit_mask(image, threshold, dilation)
+
+                    if hasattr(mask, "detach"):
+                        mask = mask.detach().cpu().numpy()
+
+                    mask = np.asarray(mask).squeeze().astype(bool)
+
+                    rows.append({ "group": group,
+                                "index": image_index,
+                                "threshold": threshold,
+                                "dilation": dilation,
+                                "mask_fraction": float(mask.mean()),
+                            })
+
+    for_image_df = pd.DataFrame(rows)
+
+    summary_df = ( for_image_df
+                  .groupby(["group", "threshold", "dilation"])["mask_fraction"]
+                  .agg(["mean", "std", "count"])
+                  .reset_index()
+              )
+
+    groups = list(json_paths_by_group)
+    ncols = 2
+    nrows = math.ceil(len(groups) / ncols)
+
+    fig, axes = plt.subplots( nrows,
+                              ncols,
+                              figsize=(12, 4.5 * nrows),
+                              squeeze=False,
+                          )
+    axes = axes.ravel()
+
+    for ax, group in zip(axes, groups):
+        group_df = summary_df[summary_df["group"] == group]
+
+        for dilation in dilations:
+            subset = group_df[group_df["dilation"] == dilation]
+
+            ax.errorbar( subset["threshold"],
+                          subset["mean"],
+                          yerr=subset["std"].fillna(0),
+                          marker="o",
+                          capsize=4,
+                          label=f"dilation={dilation}",
+                      )
+
+        ax.set_title(group)
+        ax.set_xlabel("Threshold")
+        ax.set_ylabel("Frazione media di pixel selezionati")
+        ax.set_xticks(list(thresholds))
+        ax.grid(True, alpha=0.3)
+        ax.legend(title="Dilation")
+
+    # Nasconde eventuali pannelli inutilizzati, ad esempio con 3 gruppi.
+    for ax in axes[len(groups):]:
+        ax.set_visible(False)
+
+    fig.suptitle("Sensibilità della frazione di maschera per gruppo")
+    fig.tight_layout()
+
+    if save_path is not None:
+        fig.savefig(save_path, dpi=150, bbox_inches="tight")
+
+    if show_plot:
+        plt.show()
+
+    return summary_df, fig
+
+                            
 def plot_masks_for_image (  json_path,
                             item,
                             idx_to_pos,

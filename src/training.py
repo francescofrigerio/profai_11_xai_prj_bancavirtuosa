@@ -161,7 +161,6 @@ def evaluate_model( model_ ,
 
        return_idx=False avoid to crash old code
     """
-    from tqdm.auto import tqdm
     model_ = model_.to(device_)
 
     model_.eval()

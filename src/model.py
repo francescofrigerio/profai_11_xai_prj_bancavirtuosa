@@ -22,10 +22,15 @@
 """
 from torchvision.models import DenseNet121_Weights, densenet121
 
+import contextlib
+import io
+
 import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+
+
 
 def check_model_params(cfg,logger,model):
     """
@@ -37,9 +42,9 @@ def check_model_params(cfg,logger,model):
     trainable_params = sum(p.numel() for p in model.parameters()
         if p.requires_grad)
 
-    logger.debug(f"[build_densenet] Parametri totali: {total_params:,}")
-    logger.debug(f"[build_densenet] Parametri congelati: {total_params - trainable_params:,}")
-    logger.debug(f"[build_densenet] Parametri addestrabili: {trainable_params:,}")
+    logger.debug(f"Parametri totali: {total_params:,}")
+    logger.debug(f"Parametri congelati: {total_params - trainable_params:,}")
+    logger.debug(f"Parametri addestrabili: {trainable_params:,}")
 
     # for name, param in model.named_parameters():
     #    if param.requires_grad:
@@ -51,7 +56,9 @@ def build_densenet(cfg,logger):
          Build Model , optimizer and define loss Function
     """
     # standard code
-    model = densenet121(weights=DenseNet121_Weights.DEFAULT)
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+        model = densenet121(weights=DenseNet121_Weights.DEFAULT)
 
     # to preserve memory VRAM
     set_batchnorm_eval(model)
