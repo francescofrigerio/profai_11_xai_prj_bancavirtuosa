@@ -43,7 +43,7 @@ from utility import select_thin_thick_examples ,select_thin_thick_from_maps_json
 from xai.explore_xai import run_exp , make_gradcam_callback
 
 from xai.generate_xai import run_generate_group_xai_1 , run_generate_group_xai_2
-from xai.outputs_xai import plot_mask_sensitivity , plot_masks_for_image
+from xai.outputs_xai import plot_mask_sensitivity_all , plot_masks_for_image , plot_mask_metrics_summary
 from xai.outputs_xai import plot_metrics_xai_all , plot_spearman_vs_iou , inspect_digit_masks
 from xai.compare_xai import run_comparison_maps_cnn , run_comparison_cnn_lr
 
@@ -462,15 +462,7 @@ def analysis_2_xai(cfg,
     
     active_groups = GROUP_SETS_BY_MODE[selected_mode]
     logger.debug("Selezione gruppi XAI attiva: mode=%s -> %s", selected_mode, list(active_groups.keys()))
-    
-    if (cfg.SECTION_DISPLAY_ON):
-            section_display_title( "Fase2:Analisi XAI -", 
-                                    "Metriche e Grafici Generali"
-                                 )
-                                   
-    plot_metrics_xai_all(filename=out_path / "xai_metrics_all_2.csv",
-                        save_path=out_path / f"xai_cnn_deletion_summary.png")
-                                   
+                                                                                   
     for group in active_groups:
         logger.debug(f"start {group}")     
         _json_path = out_path / f"stage2_maps_{group}.json"  
@@ -482,14 +474,13 @@ def analysis_2_xai(cfg,
                                  )                           
         
                              
-        summary_df, masks = plot_mask_sensitivity( json_path=_json_path,
-                                                            X_data=X_val_lr,
-                                                            cfg=cfg,
-                                                            save_path=out_path / f"mask_sensitivity_{group}.png",
-                                                            title=group
-                                                        )
-    
-        print(summary_df.to_string(index=False))
+        # summary_df, masks = plot_mask_sensitivity( json_path=_json_path,
+        #                                                     X_data=X_val_lr,
+        #                                                     cfg=cfg,
+        #                                                     save_path=out_path / f"mask_sensitivity_{group}.png",
+        #                                                     title=group
+        #                                                 )
+        # print(summary_df.to_string(index=False))
     
         # check json map file 
         validate_maps_json_positions(_json_path, val_loader_lr,idx_position_orig)
@@ -527,6 +518,40 @@ def analysis_2_xai(cfg,
                                     save_path=out_path / f"mask_{group}_digit{digit}_{thickness}_{example_idx}.png",
                                     thickness=thickness
                                     )
+                                    
+                                    
+    if (cfg.SECTION_DISPLAY_ON):
+            section_display_title( "Fase2:Analisi XAI -", 
+                                    "Metriche e Grafici Globali"
+                                 )   
+                            
+    json_paths_by_group = { group: out_path / f"stage2_maps_{group}.json"
+                                for group in active_groups
+                          }
+                      
+    plot_metrics_xai_all(filename=out_path / "xai_metrics_all_2.csv",
+                        save_path=out_path / f"xai_cnn_deletion_summary.png")
+        
+    plot_mask_sensitivity_all(json_paths_by_group=json_paths_by_group,
+                              X_data=X_val_lr,
+                              cfg=cfg,
+                              thresholds=(0.1, 0.2),
+                              dilations=(0, 1),
+                              idx_to_pos=idx_position_orig,
+                              save_path=out_path / "mask_sensitivity_all_groups.png",
+                              show_plot=True )
+
+   
+    plot_mask_metrics_summary( filename=out_path / "xai_metrics_all_2.csv",
+                               target_name="true",
+                               save_path=out_path / "mask_metrics_summary_true.png",
+                               show_plot=True
+                             )
+    plot_mask_metrics_summary( filename=out_path / "xai_metrics_all_2.csv",
+                               target_name="pred_cnn",
+                               save_path=out_path / "mask_metrics_summary_pred_cnn.png",
+                               show_plot=True
+                             )
 
 
 def compare_2_xai(cfg,

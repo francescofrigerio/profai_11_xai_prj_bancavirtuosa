@@ -1,3 +1,10 @@
+"""
+    This module contains the code for run and test cnn train and test
+"""
+
+import os
+os.environ["TQDM_DISABLE"] = "1"
+
 import random
 import time
 import torch
@@ -12,8 +19,7 @@ from model import enter_train_mode ,  freeze_backbone, make_optimizer , define_l
 from metrics import accuracy
 from utility import sync , set_seed
 
-import os
-os.environ["TQDM_DISABLE"] = "1"
+
 
 def timed(fn, device):
     """
