@@ -45,6 +45,7 @@ from xai.explore_xai import run_exp , make_gradcam_callback
 from xai.generate_xai import run_generate_group_xai_1 , run_generate_group_xai_2
 from xai.outputs_xai import plot_mask_sensitivity , plot_masks_for_image
 from xai.outputs_xai import plot_metrics_all , plot_spearman_vs_iou , inspect_digit_masks
+from xai.compare_xai import run_comparison_maps_cnn , run_comparison_cnn_lr
 
 from xai import build_techniques
 from xai.shap_explainer import make_background
@@ -416,11 +417,11 @@ def inspect_2_xai(cfg, x_data = None , y_data = None , idx_val = None , quantile
     return selected , positions
     
 def analysis_2_xai(cfg,
-                 logger,
-                 out_path,
-                 x_data=None,
-                 idx_val_lr=None,
-                 dataloader=None ):
+                   logger,
+                   out_path,
+                   x_data=None,
+                   idx_val_lr=None,
+                   dataloader=None ):
     """
           X_data = X_val_lr must be the same value of the function compare 2 xai
           In the next version we can modify both to pass argument instead of
@@ -530,20 +531,79 @@ def analysis_2_xai(cfg,
 
 
 def compare_2_xai(cfg,
-                 logger,
-                 out_path,
-                 x_data=None,
-                 idx_val_lr=None ):
+                   logger,
+                   out_path,
+                   x_data=None,
+                   idx_val_lr=None ,
+                   dataloader=None ):
     """
           compare xai techniques
     """
 
-    if (cfg.SECTION_DISPLAY_ON):
-                section_display_title( "Fase2:Analisi XAI -", 
-                                        "Comparazione tra Grad-CAM, Integrated Gradients , Occlusion Map Lime Shap sulla griglia 28x28."
-                                       )
+    X_val_lr = x_data
+    idx_to_pos_lr = idx_val_lr
+    val_loader_lr = dataloader 
+    
+    # This check is appropriate if the default value is None. 
+    # It's important Don't use `if not X_val_lr with a NumPy array or a tensor, 
+    # as it may lead to an ambiguity error.
+    if X_val_lr is None and idx_val_lr is None:
+        datasets_dict , loaders_dict , _ = load_datasets()
+        # trainval_dataset = datasets_dict["trainval"]
+        
+        # Load tensor for train and test baseline
+        val_loader_lr = loaders_dict["lr"]["val"]
+        
+        # Load tensor 
+        X_val_lr , _ , idx_to_pos_lr = data_to_input_lr(val_loader_lr,1, 
+                                                            cfg.IMAGE_SIZE, 
+                                                            cfg.IMAGE_SIZE)
+                                                 
+        idx_position_orig = { int(sample_id): pos
+                                for pos, sample_id in enumerate(np.asarray(idx_to_pos_lr).tolist())
+                            }
+
+    
+    GROUP_SETS_BY_MODE = { "all": GROUPS_RESULT_OK_KO,
+                            "both_ok": GROUPS_RESULT_BOTH_OK,
+                            "both_ko": GROUPS_RESULT_BOTH_KO,
+                            "lr_ok_cnn_ko": GROUPS_RESULT_LR_OK_CNN_KO,
+                            "lr_ko_cnn_ok": GROUPS_RESULT_LR_KO_CNN_OK,
+                         }
+    
+    selected_mode = getattr(cfg, "ANALYSIS_GROUP_SELECTION", "all")
+    if selected_mode not in GROUP_SETS_BY_MODE:
+        raise ValueError(f"Valore non valido per cfg.SAMPLE_GROUP_SELECTION: {selected_mode!r}. "
+                            f"Valori ammessi: {list(GROUP_SETS_BY_MODE.keys())}"
+                        )
+    
+    active_groups = GROUP_SETS_BY_MODE[selected_mode]
+    logger.debug("Selezione gruppi XAI attiva: mode=%s -> %s", selected_mode, list(active_groups.keys()))
+    
+    comparisons = ()
+    for group in active_groups:
+        logger.debug(f"start {group}")     
+        _json_path = out_path / f"stage2_maps_{group}.json"  
+        
+        if (cfg.SECTION_DISPLAY_ON):
+            section_display_title( "Fase2:Compare XAI -", 
+                                    "Comparazione tra Grad-CAM,IG , Occlusion Lime Shap sulla griglia 28x28."
+                                 )
+    
+        # compare Integrated Gradients Shap ecc
+        comparisons_maps_cnn = run_comparison_maps_cnn(dataloader, json_path, top_fraction=cfg.TOPK_FRACTION):
+        
+        for comparison in comparisons_maps_cnn:        
+            df_comparisons, fig = plot_spearman_vs_iou( comparison,save_path=out_path / f"spearman_vs_iou_{group}_{comparison["name"]}.png")   
+            
+            
+        # compare cnn and lr 
+        comparisons_cnn_lr = run_comparison_cnn_lr(val_loader_lr,json_path,top_fraction=cfg.TOPK_FRACTION,include_predicted_target=True)
+        
+        for comparison in comparisons_cnn_lr:        
+            df_comparisons, fig = plot_spearman_vs_iou( comparison,save_path=out_path / f"spearman_vs_iou_{group}_{comparison["name"]}.png")                                          
                 
-    return 
+        return 
 
 
 def phase_3_xai(cfg,
@@ -618,12 +678,17 @@ def phase_2_xai( cfg,
     if cfg.FLAG_ANALYSIS_ACTION: # fix to True in prod
         analysis_2_xai(cfg,logger,out_path,x_data,idx_val,dataloader_lr)
 
-    if (cfg.SECTION_DISPLAY_ON):
-        content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_ANALYSIS_XAI)
-        section_display_content("Fase2:Analisi Xai", content_html=content_txt)
+        if (cfg.SECTION_DISPLAY_ON):
+            content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_ANALYSIS_XAI)
+            section_display_content("Fase2:Analisi Xai", content_html=content_txt)
         
     if cfg.FLAG_COMPARE_ACTION: # fix to True in prod
         compare_2_xai(cfg,logger,out_path,x_data,idx_val)
+        
+        if (cfg.SECTION_DISPLAY_ON):
+            content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_COMPARE_XAI)
+            section_display_content("Fase2:Analisi Xai", content_html=content_txt)
+            
     
     
 

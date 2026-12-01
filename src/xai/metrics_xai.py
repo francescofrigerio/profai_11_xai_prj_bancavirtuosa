@@ -540,8 +540,53 @@ def deletion_metrics_from_maps(score_fn,
     
 
 
-
 def compare_spatial_maps(map_a, map_b, top_fraction=0.10):
+    """
+        This function accepts xai map and compare what i wish
+        for example spearman vs iou. 
+        
+        Performs checks for non-finite values ​​and constant maps,
+        since Spearman’s rank correlation is undefined for constant maps, which can cause SciPy to return NaN.
+        
+        Note: If many cells have zero importance, 
+        ties may occur within the top-k set; in such cases, the selection 
+        made by `argpartition` among equal values ​​can make the IoU sensitive to these ties.
+
+    """
+    a = np.asarray(map_a, dtype=float).squeeze()
+    b = np.asarray(map_b, dtype=float).squeeze()
+
+    if a.shape != b.shape:
+        raise ValueError(f"Mappe con shape diverse: {a.shape} != {b.shape}")
+    if a.ndim != 2:
+        raise ValueError(f"Le mappe devono essere 2D, ricevuta shape {a.shape}")
+    if not np.isfinite(a).all() or not np.isfinite(b).all():
+        raise ValueError("Le mappe contengono valori NaN o infiniti")
+    if not 0 < top_fraction <= 1:
+        raise ValueError("top_fraction deve essere nell'intervallo (0, 1]")
+
+    a_abs = np.abs(a).ravel()
+    b_abs = np.abs(b).ravel()
+
+    if np.ptp(a_abs) == 0 or np.ptp(b_abs) == 0:
+        rho = float("nan")
+    else:
+        rho = float(spearmanr(a_abs, b_abs).statistic)
+
+    k = max(1, math.ceil(top_fraction * a_abs.size))
+    top_a = set(np.argpartition(a_abs, -k)[-k:])
+    top_b = set(np.argpartition(b_abs, -k)[-k:])
+
+    union = top_a | top_b
+    iou_top = len(top_a & top_b) / len(union) if union else 0.0
+
+    return { "spearman_abs": rho,
+             "iou_top": float(iou_top),
+             "top_fraction": top_fraction,
+           }
+
+
+def compare_spatial_maps_old(map_a, map_b, top_fraction=0.10):
     """
         This function accepts xai map and compare what i wish
         for example spearman vs iou. 

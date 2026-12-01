@@ -614,7 +614,7 @@ def run_generate_group_xai_1(cfg,
     
     summary_cnn = {"pred_cnn": {}, "true": {}}
     summary_lr = {"pred_lr": {}, "true": {}}
-    records = []
+    ÿ co 翴 = []
 
     if rows:
         # Summary LR on pred_lr 
@@ -964,7 +964,7 @@ def run_generate_group_xai_2(cfg,
                                                                             encoding="utf-8"
                                                                             )
     
-    (out_path / f"stage2_maps_{group}.json").write_text(json.dumps(results_dest,
+    (out_path / f"stage2_maps_{group}.json").write_text(json.dumps(maps_payload,
                                                                             indent=2, 
                                                                             default=str),
                                                                             encoding="utf-8"
