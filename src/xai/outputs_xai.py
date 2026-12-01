@@ -143,6 +143,12 @@ def format_json_xai_maps_rows( rows,
 
     formatted_images = []
 
+    # add to debug 
+    n_maps = 0
+    maps_bytes = 0
+    shapes = {}
+    # add to debug 
+    
     for row in rows:
         maps_cnn_json = {}
 
@@ -150,6 +156,14 @@ def format_json_xai_maps_rows( rows,
             maps_cnn_json[target_name] = {}
 
             for technique_name, res in techniques_results.items():
+                # add to debug
+                arr = np.asarray(res.map)
+                n_maps += 1
+                maps_bytes += arr.nbytes
+                shapes[tuple(arr.shape)] = shapes.get(tuple(arr.shape), 0) + 1
+                # add to debug
+            
+            
                 maps_cnn_json[target_name][technique_name] = {
                     "map": to_json_value(res.map),
                     "signed": bool(res.signed),
@@ -173,6 +187,9 @@ def format_json_xai_maps_rows( rows,
                   }
 
         formatted_images.append(img_entry)
+
+    # it could be add the number for maps_lr
+    logger.info("Mappe: %d; dimensione array grezzi %.1f MB; shape: %s",n_maps,maps_bytes / (1024 ** 2),shapes )
 
     return { "group": group,
               "label": label,
@@ -546,8 +563,8 @@ def plot_mask_sensitivity_all( json_paths_by_group,
         for item in images:
             image_index = int(item["index"])
 
-            # Se disponibile, usa l'ID originale per trovare la posizione
-            # effettiva nell'array X_data.
+            # If avaialable used original ud to find the real positions
+            # into x-data array
             if idx_to_pos_lr is not None:
                 if image_index not in idx_to_pos_lr:
                     raise KeyError(
@@ -556,8 +573,8 @@ def plot_mask_sensitivity_all( json_paths_by_group,
                     )
                 position = int(idx_to_pos_lr[image_index])
             else:
-                # Valido solo se hai già verificato che JSON pos e posizione
-                # in X_data coincidano.
+                # Valid only if the validation routine has been already running with success
+                # and pos and original pos
                 position = int(item["pos"])
 
             image = img28(position, X_data, size=cfg.IMAGE_SIZE)
@@ -618,7 +635,7 @@ def plot_mask_sensitivity_all( json_paths_by_group,
         ax.grid(True, alpha=0.3)
         ax.legend(title="Dilation")
 
-    # Nasconde eventuali pannelli inutilizzati, ad esempio con 3 gruppi.
+    # hide not used panel for example with 3 groups.
     for ax in axes[len(groups):]:
         ax.set_visible(False)
 
