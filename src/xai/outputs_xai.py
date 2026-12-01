@@ -135,6 +135,7 @@ def format_json_xai_maps_rows( rows,
                               label=None,
                               mask_threshold=0.1,
                               mask_dilation=0,
+                              logger=logger
                           ):
     """
          Create payload JSON light with maps and metadata 
@@ -543,7 +544,7 @@ def plot_mask_sensitivity_all( json_paths_by_group,
                               cfg,
                               thresholds=(0.1, 0.2),
                               dilations=(0, 1),
-                              idx_to_pos_lr=None,
+                              idx_to_pos=None,
                               save_path=None,
                               show_plot=False,
                           ):
@@ -565,13 +566,13 @@ def plot_mask_sensitivity_all( json_paths_by_group,
 
             # If avaialable used original ud to find the real positions
             # into x-data array
-            if idx_to_pos_lr is not None:
-                if image_index not in idx_to_pos_lr:
+            if idx_to_pos is not None:
+                if image_index not in idx_to_pos:
                     raise KeyError(
                         f"index={image_index} del gruppo {group} "
-                        "non presente in idx_to_pos_lr"
+                        "non presente in idx_to_pos"
                     )
-                position = int(idx_to_pos_lr[image_index])
+                position = int(idx_to_pos[image_index])
             else:
                 # Valid only if the validation routine has been already running with success
                 # and pos and original pos
@@ -650,7 +651,94 @@ def plot_mask_sensitivity_all( json_paths_by_group,
 
     return summary_df, fig
 
-                            
+   
+def plot_mask_metrics_summary( filename,
+                                save_path=None,
+                                target_name="true",
+                                show_plot=False
+                                ):
+    """
+        The chart conveys three distinct pieces of information: 
+        - the amount of space occupied by the mask (mask_frac), 
+        - the proportion of importance that falls within the mask (mask_share)
+        - the degree to which that importance is concentrated relative to the area (focus_ratio). 
+        
+        Call separetely target_name="true" by target_name="pred_cnn"
+        it is better to generate a separate chart—setting 
+        rather than combining both targets into a single figure.
+        
+    """
+    df = pd.read_csv(filename)
+
+    required = { "group", "index", "model", "target_name", "technique",
+                  "mask_frac", "mask_share", "focus_ratio",
+              }
+    missing = required - set(df.columns)
+    if missing:
+        raise KeyError(f"Colonne mancanti nel CSV: {sorted(missing)}")
+
+    df = df[(df["model"] == "cnn") &
+            (df["target_name"] == target_name)
+           ].copy()
+
+    if df.empty:
+        raise ValueError(f"Nessun dato CNN trovato per target_name={target_name!r}")
+
+    group_order = ["both_ok", "lr_ko_cnn_ok", "lr_ok_cnn_ko", "both_ko"]
+    tech_order = ["gradcam", "integrated_gradients", "occlusion", "lime", "shap"]
+
+    try:
+        fig, axes = plt.subplots(1, 3, figsize=(19, 5.5))
+
+        # mask_frac è una proprietà della maschera, non della tecnica.
+        mask_frac_df = df.drop_duplicates(subset=["group", "index", "target_name"])
+
+        sns.pointplot(data=mask_frac_df,
+                  x="group",
+                  y="mask_frac",
+                  order=group_order,
+                  errorbar="sd",
+                  capsize=0.1,
+                  ax=axes[0],
+              )
+        axes[0].set_title("Frazione di pixel nella maschera")
+        axes[0].set_xlabel("Gruppo")
+        axes[0].set_ylabel("mask_frac")
+        axes[0].tick_params(axis="x", rotation=20)
+
+        for ax, metric, title in [ (axes[1], "mask_share", "Quota di importanza nella maschera"),
+                                (axes[2], "focus_ratio", "Concentrazione rispetto all'area"),
+                            ]:
+            sns.pointplot(data=df,
+                      x="group",
+                      y=metric,
+                      hue="technique",
+                      order=group_order,
+                      hue_order=tech_order,
+                      errorbar="sd",
+                      capsize=0.1,
+                      ax=ax,
+                  )
+            ax.set_title(title)
+            ax.set_xlabel("Gruppo")
+            ax.set_ylabel(metric)
+            ax.tick_params(axis="x", rotation=20)
+            ax.legend(title="Tecnica")
+
+        fig.suptitle(f"Metriche della maschera e delle spiegazioni — target={target_name}")
+        fig.tight_layout()
+
+        if save_path is not None:
+            fig.savefig(save_path, dpi=150, bbox_inches="tight")
+
+        if show_plot:
+            plt.show()
+
+    finally:
+        plt.close(fig) 
+        
+    
+                             
 def plot_masks_for_image (  json_path,
                             item,
                             idx_to_pos,

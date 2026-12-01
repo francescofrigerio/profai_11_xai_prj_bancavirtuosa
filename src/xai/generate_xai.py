@@ -1,6 +1,9 @@
 """
      This module implement run function with Xai code
 """
+import os
+os.environ["TQDM_DISABLE"] = "1"
+
 from pathlib import Path
 import json
 import time
@@ -957,6 +960,7 @@ def run_generate_group_xai_2(cfg,
                                               label=label,
                                               mask_threshold=cfg.MASK_THRESHOLD,
                                               mask_dilation=cfg.MASK_DILATION,
+                                              logger=logger
                                           )
     
     logger.info("After format_json_xai_maps_rows: %.1f s",time.perf_counter() - t0)
