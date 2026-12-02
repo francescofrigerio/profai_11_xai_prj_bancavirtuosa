@@ -89,8 +89,7 @@ def run_comparison_maps_cnn(cfg,dataloader, json_path , logger ):
             )
 
         for target in ("pred_cnn", "true"):
-            if target == "true" and target in row.get("maps_cnn") or
-               target == "pred_cnn":
+            if ( target == "true" and target in row.get("maps_cnn") ) or target == "pred_cnn":
             
                 for technique_a, technique_b, pair_name in pairs:
                     map_a, map_b = load_maps_cnn_for_pair( logger,
