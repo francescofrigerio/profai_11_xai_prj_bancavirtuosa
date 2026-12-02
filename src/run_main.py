@@ -612,7 +612,9 @@ def compare_2_xai(cfg,
         # compare Integrated Gradients Shap ecc
         comparisons_maps_cnn = run_comparison_maps_cnn(cfg,val_loader_lr, _json_path,logger)
          
-        for comparison in comparisons_maps_cnn:        
+        for comparison in comparisons_maps_cnn:  
+             logger.info(f"start plot_spearman_vs_iou {type(comparison)}")   
+             logger.info(f"start plot_spearman_vs_iou {comparison}")      
              plot_spearman_vs_iou( comparison,save_path=out_path / f"spearman_vs_iou_{group}_{comparison["name"]}.png")   
             
             
