@@ -43,7 +43,8 @@ from utility import select_thin_thick_examples ,select_thin_thick_from_maps_json
 from xai.explore_xai import run_exp , make_gradcam_callback
 
 from xai.generate_xai import run_generate_group_xai_1 , run_generate_group_xai_2
-from xai.outputs_xai import plot_mask_sensitivity_all , plot_masks_for_image , plot_mask_metrics_summary
+from xai.outputs_xai import plot_mask_sensitivity, plot_mask_sensitivity_all 
+from xai.outputs_xai import plot_masks_for_image , plot_mask_metrics_summary
 from xai.outputs_xai import plot_metrics_xai_all , plot_spearman_vs_iou , inspect_digit_masks
 from xai.compare_xai import run_comparison_maps_cnn , run_comparison_cnn_lr
 
