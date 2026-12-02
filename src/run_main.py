@@ -597,7 +597,6 @@ def compare_2_xai(cfg,
         raise ValueError(f"Valore non valido per cfg.SAMPLE_GROUP_SELECTION: {selected_mode!r}. "
                             f"Valori ammessi: {list(GROUP_SETS_BY_MODE.keys())}"
                         )
-    
     active_groups = GROUP_SETS_BY_MODE[selected_mode]
     logger.info("Selezione gruppi XAI attiva: mode=%s -> %s", selected_mode, list(active_groups.keys()))
     
@@ -611,17 +610,17 @@ def compare_2_xai(cfg,
                                  )
     
         # compare Integrated Gradients Shap ecc
-        # comparisons_maps_cnn = run_comparison_maps_cnn(cfg,dataloader, _json_path)
-        # 
-        # for comparison in comparisons_maps_cnn:        
-        #     plot_spearman_vs_iou( comparison,save_path=out_path / f"spearman_vs_iou_{group}_{comparison["name"]}.png")   
+        comparisons_maps_cnn = run_comparison_maps_cnn(cfg,dataloader, _json_path)
+         
+        for comparison in comparisons_maps_cnn:        
+             plot_spearman_vs_iou( comparison,save_path=out_path / f"spearman_vs_iou_{group}_{comparison["name"]}.png")   
             
             
         # compare cnn and lr 
-        # comparisons_cnn_lr = run_comparison_cnn_lr(cfg,val_loader_lr,_json_path,include_predicted_target=True)
-        # 
-        # for comparison in comparisons_cnn_lr:        
-        #     plot_spearman_vs_iou( comparison,save_path=out_path / f"spearman_vs_iou_{group}_{comparison["name"]}.png")                                          
+        comparisons_cnn_lr = run_comparison_cnn_lr(cfg,val_loader_lr,_json_path,include_predicted_target=True)
+         
+        for comparison in comparisons_cnn_lr:        
+             plot_spearman_vs_iou( comparison,save_path=out_path / f"spearman_vs_iou_{group}_{comparison["name"]}.png")                                          
                 
         return 
 
