@@ -45,7 +45,8 @@ from xai.explore_xai import run_exp , make_gradcam_callback
 from xai.generate_xai import run_generate_group_xai_1 , run_generate_group_xai_2
 from xai.outputs_xai import plot_mask_sensitivity, plot_mask_sensitivity_all 
 from xai.outputs_xai import plot_masks_for_image , plot_mask_metrics_summary
-from xai.outputs_xai import plot_metrics_xai_all , plot_spearman_vs_iou , inspect_digit_masks
+from xai.outputs_xai import plot_metrics_xai_all , plot_spearman_vs_iou  
+from xai.outputs_xai import inspect_digit_masks , plot_deletion_curves_all
 from xai.compare_xai import run_comparison_maps_cnn , run_comparison_cnn_lr
 
 from xai import build_techniques
@@ -232,18 +233,25 @@ def generate_2_xai( cfg,
         all_records_1 += records_1
 
         logger.debug("START run_generate_group_xai_2 ")
-        results_2, records_2 = run_generate_group_xai_2( cfg, 
-                                                        logger, 
-                                                        results_1,
-                                                        source_row_1,
-                                                        model, 
-                                                        device,
-                                                        techniques,
-                                                        ctx_param_dict,
-                                                        group )
+        results_2, records_2 , records_del = run_generate_group_xai_2( cfg, 
+                                                                      logger, 
+                                                                      results_1,
+                                                                      source_row_1,
+                                                                      model, 
+                                                                      device,
+                                                                      techniques,
+                                                                      ctx_param_dict,
+                                                                      group )
 
         all_results_2[group] = results_2
         all_records_2 += records_2
+    
+    for target_name in ("pred_cnn", "true"):
+        plot_deletion_curves_all(records=records_del,
+                                target=target_name,
+                                save_path=out_path / f"deletion_curves_all_{target_name}.png",
+                                show_plot=True
+                                )
     
     if all_records_1:
         with open(out_path / "xai_metrics_all_1.csv", "w", newline="", encoding="utf-8") as f:
@@ -611,18 +619,12 @@ def compare_2_xai(cfg,
     
         # compare Integrated Gradients Shap ecc
         comparisons_maps_cnn = run_comparison_maps_cnn(cfg,val_loader_lr, _json_path,logger)
-         
-        for comparison in comparisons_maps_cnn:  
-             logger.info(f"start plot_spearman_vs_iou {type(comparison)}")   
-             logger.info(f"start plot_spearman_vs_iou {comparison}")      
-             plot_spearman_vs_iou( comparison,save_path=out_path / f"spearman_vs_iou_{group}_{comparison["name"]}.png")   
+        plot_spearman_vs_iou( comparisons_maps_cnn,save_path=out_path / f"spearman_vs_iou_{group}_{comparison["name"]}.png")   
             
             
         # compare cnn and lr 
-        comparisons_cnn_lr = run_comparison_cnn_lr(cfg,val_loader_lr,_json_path,logger)
-         
-        for comparison in comparisons_cnn_lr:        
-             plot_spearman_vs_iou( comparison,save_path=out_path / f"spearman_vs_iou_{group}_{comparison["name"]}.png")                                          
+        comparisons_cnn_lr = run_comparison_cnn_lr(cfg,val_loader_lr,_json_path,logger)  
+        plot_spearman_vs_iou( comparisons_cnn_lr,save_path=out_path / f"spearman_vs_iou_{group}_{comparison["name"]}.png")                                          
                 
         return 
 

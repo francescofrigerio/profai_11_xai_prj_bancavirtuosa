@@ -779,6 +779,7 @@ def run_generate_group_xai_2(cfg,
     rows = []
     # true for run other debug 
     not_already_log = False
+    deletion_records = []
     for source_row in source_rows:
         org_idx = source_row["index"]
 
@@ -842,20 +843,39 @@ def run_generate_group_xai_2(cfg,
             result_row["metrics_cnn_del"][target_name] = metrics_del
             result_row["meta_cnn_del"][target_name] = meta_del
                   
-            # For instance, if the CNN predicts 5 and the LR predicts 8, 
-            # you would obtain CNN maps for 5 and 2, and LR maps for 8 and 2. 
-            # You do not calculate a CNN map for 8—that would constitute 
+            # if the CNN predicts 5 and the LR predicts 8, 
+            # we would obtain CNN maps for 5 and 2, and LR maps for 8 and 2. 
+            # we don't calculate a CNN map for 8—that would constitute 
             # an additional analysis of the CNN for a target it did not predict, 
             # rather than an explanation of its actual decision.
-            plot_deletion_curves(metrics_del, 
-                                 meta_del, 
-                                 fractions, 
-                                 out_path / f"deletion_curves_{group}_{org_idx}_{target_name}_cnn.png",
-                                 logger
-                                 )
+            # plot_deletion_curves(metrics_del, 
+            #                      meta_del, 
+            #                      fractions, 
+            #                      out_path / f"deletion_curves_{group}_{org_idx}_{target_name}_cnn.png",
+            #                      logger
+            #                      )
+            record_del = plot_deletion_curves(metrics_del, 
+                                              meta_del, 
+                                              fractions, 
+                                              out_path / f"deletion_curves_{group}_{org_idx}_{target_name}_cnn.png",
+                                              logger,
+                                              group=group,
+                                              target=target_name,
+                                              index=org_idx,
+                                              show_plot=False
+                                              )
+            deletion_records.append(record_del)
 
         rows.append(result_row)
         logger.debug("[%s] idx %d pos %d: deletion CNN completata",group,org_idx,position)
+    
+    
+    # for target_name in ("pred_cnn", "true"):
+    #    plot_deletion_curves_all(records=deletion_records,
+    #                            target=target_name,
+    #                            save_path=out_path / f"deletion_curves_all_{target_name}.png",
+    #                            show_plot=True
+    #                            )
         
     # creates records for the CSV;
     records_dest = []
@@ -982,7 +1002,7 @@ def run_generate_group_xai_2(cfg,
     
     logger.info("After json.dump maps_payload: %.1f s; file size %.1f MB",time.perf_counter() - t_dump,maps_path.stat().st_size / (1024 ** 2))
                                                                             
-    return results_dest , records_dest 
+    return results_dest , records_dest , deletion_records
 
 
 

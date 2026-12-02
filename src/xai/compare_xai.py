@@ -92,7 +92,7 @@ def run_comparison_maps_cnn(cfg,dataloader, json_path , logger ):
             if ( target == "true" and target in row.get("maps_cnn") ) or target == "pred_cnn":
                 logger.debug(f" start target {target} ")
                 for technique_a, technique_b, pair_name in pairs:
-                    logger.info(f" start load_maps_cnn_for_pair {technique_a} {technique_b} ")
+                    logger.debug(f" start load_maps_cnn_for_pair {technique_a} {technique_b} ")
                     map_a, map_b = load_maps_cnn_for_pair( logger,
                                                       row,
                                                       technique_a,
@@ -128,7 +128,7 @@ def run_comparison_maps_cnn(cfg,dataloader, json_path , logger ):
                                     **result,
                                 })
 
-    logger.info(f" end run comparisons maps cnn ")
+    logger.debug(f" end run comparisons maps cnn ")
     return comparisons
     
     
@@ -174,13 +174,15 @@ def run_comparison_cnn_lr( cfg,dataloader,json_path,logger):
     """
         Compare each cnn map with lr map upon the same sample
         
-        For the true target, the comparison is valid even when the CNN and LR models 
-        predict different classes, because both maps explain the same actual class. 
-        In contrast, in the JSON example where pred_cnn=5 and pred_lr=8, 
-        comparing pred_cnn with pred_lr would mean comparing explanations
-        for different classes. For this reason, the code only includes 
-        the prediction-based comparison when the two predictions match.
+        Comparing the CNN and LR models against the true target is only possible 
+        if both have the true map—that is, when both have made an error.
+        So only for both_ko group.
         
+        Comparing the predicted targets is only possible if pred_cnn == pred_lr, 
+        because otherwise the two models are accounting for different classes.
+        For this reason, the code only includes 
+        the prediction-based comparison when the two predictions match.
+
     """
 
     data = json.loads(Path(json_path).read_text(encoding="utf-8"))
@@ -220,26 +222,58 @@ def run_comparison_cnn_lr( cfg,dataloader,json_path,logger):
                 f"Il dataset alla posizione {pos_expected} restituisce "
                 f"index={dataset_index}, atteso {index}"
             )
+  
+        maps_cnn = row.get("maps_cnn") or {}
+        maps_lr = row.get("maps_lr") or {}
 
+        target_specs = []
+        
+        
+        
+        # The predicted maps are directly comparable only if the two
+        # models have predicted the same class correct or not correct and the map exist.
+        # so if the two predicted classes match.
+        if int(row["pred_cnn"]) == int(row["pred_lr"]):
+            # this second check should be alwais true
+            if "pred_cnn" in maps_cnn and "pred_lr" in maps_lr:
+                # This tuple says : compare the maps for the predicted classes, 
+                target_specs.append(("pred_cnn", "pred_lr", "predicted"))
+            else:
+                logger.debug("Salto target predicted per index=%s: "
+                            "manca la mappa predetta in CNN o LR",index)
+        
         # The true target is the same for both CNN and LR.
         # So this is a valid direct comparison.
-        target_specs = [("true", "true", "true")]
-
-        # The predicted maps are directly comparable only if the two
-        # models have predicted the same class.
-        # if include_predicted_target and int(row["pred_cnn"]) == int(row["pred_lr"]):
-        if int(row["pred_cnn"]) == int(row["pred_lr"]):
-            target_specs.append(("pred_cnn", "pred_lr", "predicted"))
-
+        # The target true is valid  only if both model has save it map.
+        # so only for both_ko group
+        if "true" in maps_cnn and "true" in maps_lr:
+            # key CNN, key LR, compare label
+            # This tuple says: compare the CNN map for true with the LR map for true. 
+            target_specs.append(("true", "true", "true"))
+        else:
+            logger.debug("Salto target true per index=%s: "
+                        "manca la mappa true in CNN o LR",index)
+            
         for target_cnn, target_lr, target_label in target_specs:
             map_lr = load_maps_lr_for_target(row, target=target_lr)
-
+            # maps already on 28x28
+            # map_lr = resize_map_to_28(map_lr)
+        
             for technique_cnn in cnn_techniques:
                 map_cnn = load_maps_cnn_for_technique(row,
                                                       technique=technique_cnn,
                                                       target=target_cnn,
                                                   )
+                # convert maps xai to 28x28
+                map_cnn = resize_map_to_28(map_cnn)
 
+                map_cnn = resize_map_to_28(map_cnn)
+
+                if map_cnn.shape != map_lr.shape:
+                    raise ValueError(f"Shape ancora diverse dopo il resize: "
+                                     f"CNN={map_cnn.shape}, LR={map_lr.shape}"
+                                    )
+    
                 result = compare_spatial_maps( map_cnn,
                                                 map_lr,
                                                 top_fraction=cfg.TOPK_FRACTION,

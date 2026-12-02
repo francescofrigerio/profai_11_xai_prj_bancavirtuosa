@@ -295,27 +295,17 @@ def plot_maps_grid(rows, target_key, names, cfg, X_data, title, path, logger, ma
         plt.close(fig)
 
 
-def plot_deletion_curves(metrics, meta, fractions, path,logger):
+def plot_deletion_curves_old(metrics, meta, fractions, path,logger):
     """
         plot deletion curves 
     """
 
     fig, ax = plt.subplots(figsize=(8, 5))
 
-    ax.plot(
-        fractions,
-        meta["del_curve_random"],
-        linestyle="--",
-        label="Random baseline"
-    )
+    ax.plot(fractions,meta["del_curve_random"],linestyle="--",label="Random baseline")
 
     for name, values in metrics.items():
-        ax.plot(
-            fractions,
-            values["del_curve"],
-            marker="o",
-            label=name
-        )
+        ax.plot(fractions,values["del_curve"],marker="o",label=name)
 
     ax.set_xlabel("Percentuale di pixel rimossi")
     ax.set_ylabel("Probabilità della classe target")
@@ -334,6 +324,166 @@ def plot_deletion_curves(metrics, meta, fractions, path,logger):
         # fig.clear()
         plt.close(fig)
 
+# def plot_deletion_curves_old(metrics, meta, fractions, path,logger):
+def plot_deletion_curves( metrics, meta, fractions, path=None, logger=None, group=None,target=None,index=None,show_plot=False):
+    """
+        This function prepares a curve data for a sample and view it under flag condition.
+    """
+
+    fractions = _as_numpy_1d(fractions)
+    random_curve = _as_numpy_1d(meta["del_curve_random"])
+
+    if len(fractions) != len(random_curve):
+        raise ValueError("fractions e del_curve_random hanno lunghezze diverse")
+
+    curves = {}
+    for name, values in metrics.items():
+        curve = _as_numpy_1d(values["del_curve"])
+        if len(curve) != len(fractions):
+            raise ValueError(
+                f"La curva di {name} ha {len(curve)} punti, "
+                f"ma fractions ne ha {len(fractions)}"
+            )
+        curves[name] = curve
+
+    record = { "group": group,
+              "target": target,
+              "index": index,
+              "fractions": fractions,
+              "random_curve": random_curve,
+              "curves": curves,
+          }
+
+    # Il grafico individuale è facoltativo; per l'aggregato lascia show_plot=False
+    # e non passare path.
+    if path is not None or show_plot:
+        fig, ax = plt.subplots(figsize=(8, 5))
+        try:
+            ax.plot(
+                fractions,
+                random_curve,
+                linestyle="--",
+                color="black",
+                label="Random baseline",
+            )
+
+            for name, curve in curves.items():
+                ax.plot(fractions, curve, marker="o", label=name)
+
+            title = "Deletion curves"
+            if group is not None or target is not None or index is not None:
+                title += f" — gruppo={group}, target={target}, index={index}"
+
+            ax.set_xlabel("Frazione di pixel rimossi")
+            ax.set_ylabel("Probabilità della classe target")
+            ax.set_title(title)
+            ax.legend()
+            ax.grid(True, alpha=0.3)
+            fig.tight_layout()
+
+            if path is not None:
+                fig.savefig(path, dpi=150, bbox_inches="tight")
+            if show_plot:
+                plt.show()
+        finally:
+            plt.close(fig)
+
+    return record
+
+
+def plot_deletion_curves_all( records,target,save_path=None,
+                                group_order=("both_ok", "lr_ko_cnn_ok", "lr_ok_cnn_ko", "both_ko"),
+                                show_plot=False):
+    """
+        This function aggregates and views the deletion for group and target.
+        It creates a panel for each group for the selected target. 
+        For each technique, show the average curve across the images, 
+        along with the area representing one standard deviation; 
+        the random baseline is also aggregated.
+    """
+
+    selected = [ r for r in records
+                    if r["target"] == target
+                ]
+    if not selected: raise ValueError(f"Nessuna curva trovata per target={target!r}")
+
+    groups_present = {r["group"] for r in selected}
+    groups = [g for g in group_order if g in groups_present]
+    groups.extend(g for g in groups_present if g not in groups)
+
+    ncols = 2
+    nrows = math.ceil(len(groups) / ncols)
+    fig, axes = plt.subplots( nrows,
+                              ncols,
+                              figsize=(13, 5 * nrows),
+                              squeeze=False,
+                          )
+    axes = axes.ravel()
+
+    try:
+        for ax, group in zip(axes, groups):
+            group_records = [r for r in selected if r["group"] == group]
+            fractions = group_records[0]["fractions"]
+
+            for record in group_records[1:]:
+                if not np.allclose(record["fractions"], fractions):
+                    raise ValueError(f"Frazioni di deletion diverse nel gruppo {group}")
+
+            random_curves = np.stack([r["random_curve"] for r in group_records])
+            random_mean = random_curves.mean(axis=0)
+            random_std = random_curves.std(axis=0)
+
+            ax.plot( fractions,
+                    random_mean,
+                    linestyle="--",
+                    color="black",
+                    label="Random baseline",
+                )
+            
+            ax.fill_between( fractions,
+                          random_mean - random_std,
+                          random_mean + random_std,
+                          color="black",
+                          alpha=0.10,
+                      )
+
+            techniques = sorted({ technique
+                                  for r in group_records
+                                    for technique in r["curves"]
+                              })
+
+            for technique in techniques:
+                technique_records = [ r for r in group_records
+                                            if technique in r["curves"]
+                                    ]
+                curves = np.stack([ r["curves"][technique]
+                                        for r in technique_records
+                                ])
+                mean = curves.mean(axis=0)
+                std = curves.std(axis=0)
+
+                ax.plot(fractions, mean, marker="o", label=technique)
+                ax.fill_between( fractions,mean - std,mean + std,alpha=0.15)
+
+            ax.set_title(f"{group} — target={target}")
+            ax.set_xlabel("Frazione di pixel rimossi")
+            ax.set_ylabel("Probabilità media della classe target")
+            ax.grid(True, alpha=0.3)
+            ax.legend()
+
+        for ax in axes[len(groups):]:
+            ax.set_visible(False)
+
+        fig.tight_layout()
+        if save_path is not None:
+            fig.savefig(save_path, dpi=150, bbox_inches="tight")
+        if show_plot:
+            plt.show()
+
+        return fig
+    finally:
+        plt.close(fig)
+        
 
 def inspect_digit_masks(positions, X_data, cfg):
     """
