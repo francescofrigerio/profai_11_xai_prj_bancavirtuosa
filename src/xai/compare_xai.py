@@ -89,35 +89,38 @@ def run_comparison_maps_cnn(cfg,dataloader, json_path , logger ):
             )
 
         for target in ("pred_cnn", "true"):
-            for technique_a, technique_b, pair_name in pairs:
-                map_a, map_b = load_maps_cnn_for_pair( logger,
+            if target == "true" and target in row.get("maps_cnn") or
+               target == "pred_cnn":
+            
+                for technique_a, technique_b, pair_name in pairs:
+                    map_a, map_b = load_maps_cnn_for_pair( logger,
                                                       row,
                                                       technique_a,
                                                       technique_b,
                                                       target=target
                                                       )
 
-                logger.info(f" start compare_spatial_maps {technique_a} {technique_b} ")
+                    logger.info(f" start compare_spatial_maps {technique_a} {technique_b} ")
                 
-                # Grad-CAM: from 4×4 to 28×28 using bilinear interpolation;
-                # Integrated Gradients and SHAP: from 128×128 to 28×28, 
-                # The Grad-CAM map remains inherently very coarse. 
-                # This is because interpolation merely creates a compatible grid, 
-                # rather than a more precise explanation.
-                # Reducing everything to a 4×4 grid would result in the loss of a significant 
-                # amount of spatial information from IG, SHAP ecc, 
-                # and the IoU would become highly sensitive to just a few pixels/cells.
-                if ( technique_a == "gradcam" ):
-                    map_a = resize_map_to_28(map_a)
-                    map_b = resize_map_to_28(map_b)
+                    # Grad-CAM: from 4×4 to 28×28 using bilinear interpolation;
+                    # Integrated Gradients and SHAP: from 128×128 to 28×28, 
+                    # The Grad-CAM map remains inherently very coarse. 
+                    # This is because interpolation merely creates a compatible grid, 
+                    # rather than a more precise explanation.
+                    # Reducing everything to a 4×4 grid would result in the loss of a significant 
+                    # amount of spatial information from IG, SHAP ecc, 
+                    # and the IoU would become highly sensitive to just a few pixels/cells.
+                    if ( technique_a == "gradcam" ):
+                        map_a = resize_map_to_28(map_a)
+                        map_b = resize_map_to_28(map_b)
                 
-                result = compare_spatial_maps( map_a,
+                    result = compare_spatial_maps( map_a,
                                                map_b,
                                                top_fraction=cfg.TOPK_FRACTION,
                                              )
-                logger.info(f" end compare_spatial_maps {technique_a} {technique_b} ")
+                    logger.info(f" end compare_spatial_maps {technique_a} {technique_b} ")
 
-                comparisons.append({ "index": index,
+                    comparisons.append({ "index": index,
                                     "target": target,
                                     "pair": f"{technique_a} vs {technique_b}",
                                     "name": pair_name,
