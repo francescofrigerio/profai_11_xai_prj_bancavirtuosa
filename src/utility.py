@@ -487,12 +487,12 @@ def map_to_28_old(m, size=CONFIG.IMAGE_SIZE):
     t = torch.as_tensor(np.asarray(m), dtype=torch.float32)[None, None]
     return F.interpolate(t, size=(size, size), mode="area")[0, 0].numpy()
 
-def resize_map_to_28(img_array):
+def resize_map_to_28(map_img_array):
     """
          For img_array (4x4 GradCam) -> 28x28
          For img_array (128x128 Shape Ig) -> 28x28
     """
-    t = torch.as_tensor(map_array, dtype=torch.float32)
+    t = torch.as_tensor(map_img_array, dtype=torch.float32)
 
     # shape: batch, channels, high, width
     if t.ndim == 2:
