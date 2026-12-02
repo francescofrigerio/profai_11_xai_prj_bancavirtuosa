@@ -39,7 +39,7 @@ def text_to_pdf_page(pdf, title, text, show_plot=False):
     finally:
             plt.close(fig)
     
-def section_display_title(title, description="",pdf=None,show_plot=True, show_text_in_pdf=True):
+def section_display_title(title, description="",pdf=None,show_plot=True, show_text_in_pdf=False):
     html = f"""<div style="margin-top: 35px; margin-bottom: 15px; padding: 12px 16px; 
                 border-left: 5px solid #1a73e8; background-color: #f1f3f4; 
                 border-radius: 4px; color: #202124;">
@@ -52,7 +52,7 @@ def section_display_title(title, description="",pdf=None,show_plot=True, show_te
     if show_text_in_pdf and pdf is not None:
         text_to_pdf_page(pdf, title=title, text=description, show_plot=show_plot)
 
-def section_display_content(title, content_html="",pdf=None,show_plot=True, show_text_in_pdf=True):
+def section_display_content(title, content_html="",pdf=None,show_plot=True, show_text_in_pdf=False):
     """
          view html content txt 
     """
