@@ -96,7 +96,7 @@ def run_comparison_maps_cnn(cfg,dataloader, json_path , logger ):
                                                       target=target
                                                       )
 
-                logger(f" start compare_spatial_maps {technique_a} {technique_b} ")
+                logger.info(f" start compare_spatial_maps {technique_a} {technique_b} ")
                 result = compare_spatial_maps( map_a,
                                                map_b,
                                                top_fraction=cfg.TOPK_FRACTION,
