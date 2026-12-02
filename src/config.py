@@ -173,9 +173,9 @@ class ConfigConstantsDefault:
     RELU_MAX_REF_DIFF = 1e-3
 
     IN_NOTEBOOK = "ipykernel" in sys.modules
-    FLAG_GENERATE_ACTION: bool = True
+    FLAG_GENERATE_ACTION: bool = False
     FLAG_INSPECT_ACTION: bool = False
-    FLAG_ANALYSIS_ACTION: bool = False
+    FLAG_ANALYSIS_ACTION: bool = True
     FLAG_COMPARE_ACTION: bool = False
 
     THRESHOLDS = { 
