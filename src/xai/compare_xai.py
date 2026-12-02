@@ -11,7 +11,7 @@ from xai.metrics_xai import compare_spatial_maps
 
             
             
-def load_maps_cnn_for_pair(row, technique_a, technique_b, target="pred_cnn"):
+def load_maps_cnn_for_pair(row, technique_a, technique_b, target="pred_cnn",logger):
     """
         This function loads the 2 cnn maps of same sample and target
     """
@@ -47,7 +47,7 @@ def load_maps_cnn_for_pair(row, technique_a, technique_b, target="pred_cnn"):
     
     return map_a, map_b
     
-def run_comparison_maps_cnn(cfg,dataloader, json_path):
+def run_comparison_maps_cnn(cfg,dataloader, json_path , logger ):
     """
         run comparison and return maps  for all techniques  
     """
@@ -93,12 +93,15 @@ def run_comparison_maps_cnn(cfg,dataloader, json_path):
                                                       technique_a,
                                                       technique_b,
                                                       target=target,
-                                                  )
+                                                      logger
+                                                      )
 
+                logger(f" start compare_spatial_maps {technique_a} {technique_b} ")
                 result = compare_spatial_maps( map_a,
                                                map_b,
                                                top_fraction=cfg.TOPK_FRACTION,
                                              )
+                logger(f" end compare_spatial_maps {technique_a} {technique_b} ")
 
                 comparisons.append({ "index": index,
                                     "target": target,
@@ -149,7 +152,7 @@ def load_maps_lr_for_target(row, target="true"):
 
     return np.asarray(maps_lr[target], dtype=float)
         
-def run_comparison_cnn_lr( cfg,dataloader,json_path,include_predicted_target=True):
+def run_comparison_cnn_lr( cfg,dataloader,json_path,logger):
     """
         Compare each cnn map with lr map upon the same sample
         
@@ -206,7 +209,8 @@ def run_comparison_cnn_lr( cfg,dataloader,json_path,include_predicted_target=Tru
 
         # The predicted maps are directly comparable only if the two
         # models have predicted the same class.
-        if include_predicted_target and int(row["pred_cnn"]) == int(row["pred_lr"]):
+        # if include_predicted_target and int(row["pred_cnn"]) == int(row["pred_lr"]):
+        if int(row["pred_cnn"]) == int(row["pred_lr"]):
             target_specs.append(("pred_cnn", "pred_lr", "predicted"))
 
         for target_cnn, target_lr, target_label in target_specs:
