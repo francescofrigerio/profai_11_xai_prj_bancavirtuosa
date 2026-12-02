@@ -1,0 +1,394 @@
+[
+    {
+        "class": 2,
+        "id_dataset": 22612,
+        "y_true": 2,
+        "y_pred": 5,
+        "y_pred_lr": 2
+    },
+    {
+        "class": 2,
+        "id_dataset": 7259,
+        "y_true": 2,
+        "y_pred": 7,
+        "y_pred_lr": 2
+    },
+    {
+        "class": 2,
+        "id_dataset": 30831,
+        "y_true": 2,
+        "y_pred": 5,
+        "y_pred_lr": 2
+    },
+    {
+        "class": 2,
+        "id_dataset": 24751,
+        "y_true": 2,
+        "y_pred": 8,
+        "y_pred_lr": 2
+    },
+    {
+        "class": 2,
+        "id_dataset": 30997,
+        "y_true": 2,
+        "y_pred": 3,
+        "y_pred_lr": 2
+    },
+    {
+        "class": 2,
+        "id_dataset": 21324,
+        "y_true": 2,
+        "y_pred": 5,
+        "y_pred_lr": 2
+    },
+    {
+        "class": 2,
+        "id_dataset": 20710,
+        "y_true": 2,
+        "y_pred": 5,
+        "y_pred_lr": 2
+    },
+    {
+        "class": 2,
+        "id_dataset": 55657,
+        "y_true": 2,
+        "y_pred": 7,
+        "y_pred_lr": 2
+    },
+    {
+        "class": 2,
+        "id_dataset": 555,
+        "y_true": 2,
+        "y_pred": 6,
+        "y_pred_lr": 2
+    },
+    {
+        "class": 2,
+        "id_dataset": 4144,
+        "y_true": 2,
+        "y_pred": 7,
+        "y_pred_lr": 2
+    },
+    {
+        "class": 2,
+        "id_dataset": 48811,
+        "y_true": 2,
+        "y_pred": 5,
+        "y_pred_lr": 2
+    },
+    {
+        "class": 2,
+        "id_dataset": 20832,
+        "y_true": 2,
+        "y_pred": 5,
+        "y_pred_lr": 2
+    },
+    {
+        "class": 2,
+        "id_dataset": 18224,
+        "y_true": 2,
+        "y_pred": 5,
+        "y_pred_lr": 2
+    },
+    {
+        "class": 2,
+        "id_dataset": 28958,
+        "y_true": 2,
+        "y_pred": 3,
+        "y_pred_lr": 2
+    },
+    {
+        "class": 2,
+        "id_dataset": 47164,
+        "y_true": 2,
+        "y_pred": 1,
+        "y_pred_lr": 2
+    },
+    {
+        "class": 2,
+        "id_dataset": 27233,
+        "y_true": 2,
+        "y_pred": 5,
+        "y_pred_lr": 2
+    },
+    {
+        "class": 2,
+        "id_dataset": 8480,
+        "y_true": 2,
+        "y_pred": 1,
+        "y_pred_lr": 2
+    },
+    {
+        "class": 2,
+        "id_dataset": 49775,
+        "y_true": 2,
+        "y_pred": 1,
+        "y_pred_lr": 2
+    },
+    {
+        "class": 2,
+        "id_dataset": 30865,
+        "y_true": 2,
+        "y_pred": 5,
+        "y_pred_lr": 2
+    },
+    {
+        "class": 2,
+        "id_dataset": 8154,
+        "y_true": 2,
+        "y_pred": 6,
+        "y_pred_lr": 2
+    },
+    {
+        "class": 3,
+        "id_dataset": 47628,
+        "y_true": 3,
+        "y_pred": 5,
+        "y_pred_lr": 3
+    },
+    {
+        "class": 3,
+        "id_dataset": 26208,
+        "y_true": 3,
+        "y_pred": 5,
+        "y_pred_lr": 3
+    },
+    {
+        "class": 3,
+        "id_dataset": 18240,
+        "y_true": 3,
+        "y_pred": 5,
+        "y_pred_lr": 3
+    },
+    {
+        "class": 3,
+        "id_dataset": 14476,
+        "y_true": 3,
+        "y_pred": 7,
+        "y_pred_lr": 3
+    },
+    {
+        "class": 3,
+        "id_dataset": 25955,
+        "y_true": 3,
+        "y_pred": 5,
+        "y_pred_lr": 3
+    },
+    {
+        "class": 3,
+        "id_dataset": 25861,
+        "y_true": 3,
+        "y_pred": 5,
+        "y_pred_lr": 3
+    },
+    {
+        "class": 3,
+        "id_dataset": 54481,
+        "y_true": 3,
+        "y_pred": 5,
+        "y_pred_lr": 3
+    },
+    {
+        "class": 5,
+        "id_dataset": 15362,
+        "y_true": 5,
+        "y_pred": 3,
+        "y_pred_lr": 5
+    },
+    {
+        "class": 5,
+        "id_dataset": 51822,
+        "y_true": 5,
+        "y_pred": 3,
+        "y_pred_lr": 5
+    },
+    {
+        "class": 5,
+        "id_dataset": 46813,
+        "y_true": 5,
+        "y_pred": 8,
+        "y_pred_lr": 5
+    },
+    {
+        "class": 5,
+        "id_dataset": 48094,
+        "y_true": 5,
+        "y_pred": 3,
+        "y_pred_lr": 5
+    },
+    {
+        "class": 5,
+        "id_dataset": 29712,
+        "y_true": 5,
+        "y_pred": 7,
+        "y_pred_lr": 5
+    },
+    {
+        "class": 5,
+        "id_dataset": 45919,
+        "y_true": 5,
+        "y_pred": 3,
+        "y_pred_lr": 5
+    },
+    {
+        "class": 5,
+        "id_dataset": 35214,
+        "y_true": 5,
+        "y_pred": 3,
+        "y_pred_lr": 5
+    },
+    {
+        "class": 5,
+        "id_dataset": 46608,
+        "y_true": 5,
+        "y_pred": 3,
+        "y_pred_lr": 5
+    },
+    {
+        "class": 5,
+        "id_dataset": 53306,
+        "y_true": 5,
+        "y_pred": 3,
+        "y_pred_lr": 5
+    },
+    {
+        "class": 5,
+        "id_dataset": 24820,
+        "y_true": 5,
+        "y_pred": 2,
+        "y_pred_lr": 5
+    },
+    {
+        "class": 5,
+        "id_dataset": 37558,
+        "y_true": 5,
+        "y_pred": 8,
+        "y_pred_lr": 5
+    },
+    {
+        "class": 8,
+        "id_dataset": 32456,
+        "y_true": 8,
+        "y_pred": 9,
+        "y_pred_lr": 8
+    },
+    {
+        "class": 8,
+        "id_dataset": 4692,
+        "y_true": 8,
+        "y_pred": 3,
+        "y_pred_lr": 8
+    },
+    {
+        "class": 8,
+        "id_dataset": 31414,
+        "y_true": 8,
+        "y_pred": 3,
+        "y_pred_lr": 8
+    },
+    {
+        "class": 8,
+        "id_dataset": 34758,
+        "y_true": 8,
+        "y_pred": 7,
+        "y_pred_lr": 8
+    },
+    {
+        "class": 8,
+        "id_dataset": 8701,
+        "y_true": 8,
+        "y_pred": 5,
+        "y_pred_lr": 8
+    },
+    {
+        "class": 8,
+        "id_dataset": 10217,
+        "y_true": 8,
+        "y_pred": 3,
+        "y_pred_lr": 8
+    },
+    {
+        "class": 8,
+        "id_dataset": 14896,
+        "y_true": 8,
+        "y_pred": 2,
+        "y_pred_lr": 8
+    },
+    {
+        "class": 8,
+        "id_dataset": 45026,
+        "y_true": 8,
+        "y_pred": 7,
+        "y_pred_lr": 8
+    },
+    {
+        "class": 8,
+        "id_dataset": 2781,
+        "y_true": 8,
+        "y_pred": 3,
+        "y_pred_lr": 8
+    },
+    {
+        "class": 8,
+        "id_dataset": 13498,
+        "y_true": 8,
+        "y_pred": 3,
+        "y_pred_lr": 8
+    },
+    {
+        "class": 8,
+        "id_dataset": 8661,
+        "y_true": 8,
+        "y_pred": 3,
+        "y_pred_lr": 8
+    },
+    {
+        "class": 8,
+        "id_dataset": 7909,
+        "y_true": 8,
+        "y_pred": 4,
+        "y_pred_lr": 8
+    },
+    {
+        "class": 8,
+        "id_dataset": 54950,
+        "y_true": 8,
+        "y_pred": 2,
+        "y_pred_lr": 8
+    },
+    {
+        "class": 8,
+        "id_dataset": 43504,
+        "y_true": 8,
+        "y_pred": 3,
+        "y_pred_lr": 8
+    },
+    {
+        "class": 8,
+        "id_dataset": 42832,
+        "y_true": 8,
+        "y_pred": 3,
+        "y_pred_lr": 8
+    },
+    {
+        "class": 8,
+        "id_dataset": 39864,
+        "y_true": 8,
+        "y_pred": 3,
+        "y_pred_lr": 8
+    },
+    {
+        "class": 8,
+        "id_dataset": 3619,
+        "y_true": 8,
+        "y_pred": 3,
+        "y_pred_lr": 8
+    },
+    {
+        "class": 8,
+        "id_dataset": 55790,
+        "y_true": 8,
+        "y_pred": 2,
+        "y_pred_lr": 8
+    }
+]
