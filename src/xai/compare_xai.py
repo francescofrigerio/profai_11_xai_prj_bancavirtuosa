@@ -7,6 +7,7 @@ from pathlib import Path
 
 from xai import TECHNIQUE_NAMES
 from xai.metrics_xai import compare_spatial_maps
+from utility import resize_map_to_28
 
 
             
@@ -97,6 +98,19 @@ def run_comparison_maps_cnn(cfg,dataloader, json_path , logger ):
                                                       )
 
                 logger.info(f" start compare_spatial_maps {technique_a} {technique_b} ")
+                
+                # Grad-CAM: from 4×4 to 28×28 using bilinear interpolation;
+                # Integrated Gradients and SHAP: from 128×128 to 28×28, 
+                # The Grad-CAM map remains inherently very coarse. 
+                # This is because interpolation merely creates a compatible grid, 
+                # rather than a more precise explanation.
+                # Reducing everything to a 4×4 grid would result in the loss of a significant 
+                # amount of spatial information from IG, SHAP ecc, 
+                # and the IoU would become highly sensitive to just a few pixels/cells.
+                if ( technique_a == "gradcam" ):
+                    map_a = resize_map_to_28(map_a)
+                    map_b = resize_map_to_28(map_b)
+                
                 result = compare_spatial_maps( map_a,
                                                map_b,
                                                top_fraction=cfg.TOPK_FRACTION,

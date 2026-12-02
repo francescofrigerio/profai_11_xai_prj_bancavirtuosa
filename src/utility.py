@@ -487,6 +487,21 @@ def map_to_28_old(m, size=CONFIG.IMAGE_SIZE):
     t = torch.as_tensor(np.asarray(m), dtype=torch.float32)[None, None]
     return F.interpolate(t, size=(size, size), mode="area")[0, 0].numpy()
 
+def resize_map_to_28(img_array):
+    """
+         For img_array (4x4 GradCam) -> 28x28
+         For img_array (128x128 Shape Ig) -> 28x28
+    """
+    t = torch.as_tensor(map_array, dtype=torch.float32)
+
+    # shape: batch, channels, high, width
+    if t.ndim == 2:
+        t = t[None, None, :, :]
+    elif t.ndim == 3:
+        t = t[None, :, :, :]
+
+    return F.interpolate( t,size=(28, 28),mode="bilinear",align_corners=False)[0, 0].cpu().numpy()
+    
 def to_grid28(map2d, size, side=CONFIG.IMAGE_SIZE):
     """
         This Function convert XAI 2dmap  (4x4, 8x8, 128x128) -> size x size, 
