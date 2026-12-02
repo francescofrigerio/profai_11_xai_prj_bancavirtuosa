@@ -539,7 +539,7 @@ def plot_mask_sensitivity( json_path,
 
     # return summary_df, masks, fig  
     finally:
-        if fig is not None
+        if fig is not None:
             plt.close(fig) 
     
     return masks
