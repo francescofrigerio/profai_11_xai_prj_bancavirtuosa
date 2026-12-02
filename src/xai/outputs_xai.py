@@ -13,6 +13,7 @@ from matplotlib.figure import Figure
 from matplotlib.backends.backend_pdf import PdfPages
 from IPython.display import Image, display
 
+from logger import LOGGER
 from utility import img28 , digit_mask
 # from utility select_thin_thick_examples
 from constants import TITLES , MASK_THRESHOLD_LIST
@@ -135,7 +136,7 @@ def format_json_xai_maps_rows( rows,
                               label=None,
                               mask_threshold=0.1,
                               mask_dilation=0,
-                              logger=logger
+                              logger=LOGGER
                           ):
     """
          Create payload JSON light with maps and metadata 
