@@ -462,7 +462,8 @@ def analysis_2_xai(cfg,
     
     active_groups = GROUP_SETS_BY_MODE[selected_mode]
     logger.debug("Selezione gruppi XAI attiva: mode=%s -> %s", selected_mode, list(active_groups.keys()))
-                                                                                   
+    
+    masks = {}                                                                               
     for group in active_groups:
         logger.debug(f"start {group}")     
         _json_path = out_path / f"stage2_maps_{group}.json"  
@@ -474,14 +475,13 @@ def analysis_2_xai(cfg,
                                  )                           
         
                              
-        # summary_df, masks = plot_mask_sensitivity( json_path=_json_path,
-        #                                                     X_data=X_val_lr,
-        #                                                     cfg=cfg,
-        #                                                     save_path=out_path / f"mask_sensitivity_{group}.png",
-        #                                                     title=group
-        #                                                 )
-        # print(summary_df.to_string(index=False))
-    
+        masks = plot_mask_sensitivity( json_path=_json_path,
+                                       X_data=X_val_lr,
+                                       cfg=cfg,
+                                       save_path=out_path / f"mask_sensitivity_{group}.png",
+                                       title=group,
+                                       show_plot=False
+                                   )
         # check json map file 
         validate_maps_json_positions(_json_path, val_loader_lr,idx_position_orig)
        
