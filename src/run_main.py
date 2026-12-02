@@ -657,8 +657,8 @@ def phase_3_xai(cfg,
                                 show_text_in_pdf=True
                                 )
         
-            compare_txt = read_text_for_html(inp_path / cfg.FILE_TXT_COMPARE_XAI)
-            section_display_content("Fase3:Confronto Metriche Xai", 
+            compare_txt = read_text_for_html(inp_path / cfg.FILE_TXT_REPORT_XAI)
+            section_display_content("Fase3:Report Finale Xai - Disponibile pdf al link github", 
                                 content_html=compare_txt,
                                 pdf=pdf_report,
                                 show_plot=True, 
@@ -704,6 +704,7 @@ def phase_2_xai( cfg,
         logger.info("End Compare Xai ")
         
         if (cfg.SECTION_DISPLAY_ON):
+            logger.info(f"Before read file {cfg.FILE_TXT_COMPARE_XAI}")
             content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_COMPARE_XAI)
             section_display_content("Fase2:Analisi Xai", content_html=content_txt)
             
