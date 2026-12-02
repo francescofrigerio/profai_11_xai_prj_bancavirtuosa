@@ -584,10 +584,7 @@ def compare_2_xai(cfg,
                                                             cfg.IMAGE_SIZE, 
                                                             cfg.IMAGE_SIZE)
                                                  
-    # idx_position_orig = { int(sample_id): pos
-    #                             for pos, sample_id in enumerate(np.asarray(idx_to_pos_lr).tolist())
-    #                     }
-
+    
     GROUP_SETS_BY_MODE = { "all": GROUPS_RESULT_OK_KO,
                             "both_ok": GROUPS_RESULT_BOTH_OK,
                             "both_ko": GROUPS_RESULT_BOTH_KO,
@@ -602,7 +599,7 @@ def compare_2_xai(cfg,
                         )
     
     active_groups = GROUP_SETS_BY_MODE[selected_mode]
-    logger.debug("Selezione gruppi XAI attiva: mode=%s -> %s", selected_mode, list(active_groups.keys()))
+    logger.info("Selezione gruppi XAI attiva: mode=%s -> %s", selected_mode, list(active_groups.keys()))
     
     for group in active_groups:
         logger.debug(f"start {group}")     
@@ -614,17 +611,17 @@ def compare_2_xai(cfg,
                                  )
     
         # compare Integrated Gradients Shap ecc
-        comparisons_maps_cnn = run_comparison_maps_cnn(cfg,dataloader, out_path)
-        
-        for comparison in comparisons_maps_cnn:        
-            plot_spearman_vs_iou( comparison,save_path=out_path / f"spearman_vs_iou_{group}_{comparison["name"]}.png")   
+        # comparisons_maps_cnn = run_comparison_maps_cnn(cfg,dataloader, _json_path)
+        # 
+        # for comparison in comparisons_maps_cnn:        
+        #     plot_spearman_vs_iou( comparison,save_path=out_path / f"spearman_vs_iou_{group}_{comparison["name"]}.png")   
             
             
         # compare cnn and lr 
-        comparisons_cnn_lr = run_comparison_cnn_lr(cfg,val_loader_lr,out_path,include_predicted_target=True)
-        
-        for comparison in comparisons_cnn_lr:        
-            plot_spearman_vs_iou( comparison,save_path=out_path / f"spearman_vs_iou_{group}_{comparison["name"]}.png")                                          
+        # comparisons_cnn_lr = run_comparison_cnn_lr(cfg,val_loader_lr,_json_path,include_predicted_target=True)
+        # 
+        # for comparison in comparisons_cnn_lr:        
+        #     plot_spearman_vs_iou( comparison,save_path=out_path / f"spearman_vs_iou_{group}_{comparison["name"]}.png")                                          
                 
         return 
 
@@ -675,14 +672,13 @@ def phase_2_xai( cfg,
                  flag_pretrained = True ) -> None :
     """
          This function runs phase_2 as two steps
-         1 - explore and debug images with Xai ( not valid for decision)
-         2 - compare images with Xai (valid for decision)
+         1 - generate and debug images with Xai ( not valid for decision)
+         2 - inspect images for thickness image ( not valid for decision)
+         3 - analysy compare metrics for group (valid for decision)
+         4 - compare images with Xai (valid for decision)
     """
     # EXPLORE AND COMPARE
     if (cfg.SECTION_DISPLAY_ON):
-        # section_display_title( "Fase2:Esplorazione Tecniche XAI - Immagini Selezionare da Fase1 - Training", 
-        #             "Confronto visivo tra Grad-CAM, Integrated Gradients , Occlusion Map Lime Shap sulla griglia 28x28."
-        #                )
         content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE2_XAI)
         section_display_content("Fase2:Inizio Elaborazione Xai", content_html=content_txt)
    
@@ -691,9 +687,6 @@ def phase_2_xai( cfg,
     if cfg.FLAG_GENERATE_ACTION:  #  fix to True in prod
         x_data,y_data,idx_val , dataloader_lr = generate_2_xai(cfg,logger,out_path,flag_pretrained)
         
-        print(f"idx_val {type(idx_val)}") 
-        print(f"idx_val {len(idx_val)}") 
-    
     selected_images , position_images  = {} , []
     if cfg.FLAG_INSPECT_ACTION: # fix to False in prod
         selected_images , position_images = inspect_2_xai( cfg, x_data,y_data,idx_val)    
@@ -706,7 +699,9 @@ def phase_2_xai( cfg,
             section_display_content("Fase2:Analisi Xai", content_html=content_txt)
         
     if cfg.FLAG_COMPARE_ACTION: # fix to True in prod
+        logger.info("Start Compare Xai ")
         compare_2_xai(cfg,logger,out_path,x_data,idx_val)
+        logger.info("End Compare Xai ")
         
         if (cfg.SECTION_DISPLAY_ON):
             content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_COMPARE_XAI)

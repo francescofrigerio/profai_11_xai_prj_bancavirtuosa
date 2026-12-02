@@ -152,7 +152,7 @@ class ConfigConstantsDefault:
     FILE_TXT_CONTENTS_PHASE2_XAI: str = "contents_phase2_xai.txt" 
     FILE_TXT_CONTENTS_ANALYSIS_XAI: str = "contents_analysis_xai.txt" 
     FILE_TXT_RESULTS_XAI: str = "results_metrics_xai.txt" 
-    FILE_TXT_COMPARE_XAI: str = "compare_metrics_xai.txt" 
+    FILE_TXT_COMPARE_XAI: str = "contents_compare_xai.txt" 
 
     # found and confirmed by visual control
     CHECK_CLASSES: tuple[int, ...] = (2, 3, 5, 8)
