@@ -11,7 +11,7 @@ from xai.metrics_xai import compare_spatial_maps
 
             
             
-def load_maps_cnn_for_pair(row, technique_a, technique_b, target="pred_cnn",logger):
+def load_maps_cnn_for_pair(logger,row, technique_a, technique_b, target="pred_cnn"):
     """
         This function loads the 2 cnn maps of same sample and target
     """
@@ -89,11 +89,11 @@ def run_comparison_maps_cnn(cfg,dataloader, json_path , logger ):
 
         for target in ("pred_cnn", "true"):
             for technique_a, technique_b, pair_name in pairs:
-                map_a, map_b = load_maps_cnn_for_pair( row,
+                map_a, map_b = load_maps_cnn_for_pair( logger,
+                                                      row,
                                                       technique_a,
                                                       technique_b,
-                                                      target=target,
-                                                      logger
+                                                      target=target
                                                       )
 
                 logger(f" start compare_spatial_maps {technique_a} {technique_b} ")
