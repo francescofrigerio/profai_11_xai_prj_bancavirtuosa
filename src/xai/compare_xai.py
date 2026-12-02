@@ -127,6 +127,7 @@ def run_comparison_maps_cnn(cfg,dataloader, json_path , logger ):
                                     **result,
                                 })
 
+    logger.info(f" end run comparisons maps cnn ")
     return comparisons
     
     
