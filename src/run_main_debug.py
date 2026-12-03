@@ -22,7 +22,7 @@ from utility import  load_images_by_class
 
 from logger import LOGGER
 from metrics import accuracy, confusion, macro_f1, quadrants
-from outputs import plot_predict_info 
+from outputs import plot_predict_info , plot_logistic_graph
 from training import get_device, get_trained_model 
 
 from utility import create_and_save_images_lists  
@@ -231,7 +231,7 @@ def phase_1_train(cfg,
     logger.debug(f"Val Accuracy (Logistic Regression): {val_accuracy_lr}")
     logger.debug(f"Test Accuracy (Logistic Regression): {test_accuracy_lr}")
 
-    # plot_logistic_graph(lr.get_model(), CONFIG, CONFIG.OUTPUT_DIR, c=CONFIG.LR_C)
+    plot_logistic_graph(lr.get_model(), CONFIG, CONFIG.OUTPUT_DIR, c=CONFIG.LR_C)
     plot_predict_info(y_test_lr, 
                       y_pred_test_lr,
                       "CLASSIFIER LR ON MNIST DATASET " , 

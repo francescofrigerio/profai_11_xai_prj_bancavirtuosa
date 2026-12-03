@@ -1,3 +1,6 @@
+"""
+      this module implements comparison beetween many xai technique
+"""
 import json
 import numpy as np
 from pathlib import Path
@@ -99,12 +102,12 @@ def run_comparison_maps_cnn(cfg,dataloader, json_path , logger ):
 
                     logger.debug(f" start compare_spatial_maps {technique_a} {technique_b} ")
                 
-                    # Grad-CAM: from 4×4 to 28×28 using bilinear interpolation;
-                    # Integrated Gradients and SHAP: from 128×128 to 28×28, 
+                    # Grad-CAM: from 4x4 to 28x28 using bilinear interpolation;
+                    # Integrated Gradients and SHAP: from 128x128 to 28x28, 
                     # The Grad-CAM map remains inherently very coarse. 
                     # This is because interpolation merely creates a compatible grid, 
                     # rather than a more precise explanation.
-                    # Reducing everything to a 4×4 grid would result in the loss of a significant 
+                    # Reducing everything to a 4x4 grid would result in the loss of a significant 
                     # amount of spatial information from IG, SHAP ecc, 
                     # and the IoU would become highly sensitive to just a few pixels/cells.
                     if ( technique_a == "gradcam" ):
@@ -172,7 +175,7 @@ def run_comparison_cnn_lr( cfg,dataloader,json_path,logger):
         Compare each cnn map with lr map upon the same sample
         
         Comparing the CNN and LR models against the true target is only possible 
-        if both have the true map—that is, when both have made an error.
+        if both have the true mapï¿½that is, when both have made an error.
         So only for both_ko group.
         
         Comparing the predicted targets is only possible if pred_cnn == pred_lr, 
