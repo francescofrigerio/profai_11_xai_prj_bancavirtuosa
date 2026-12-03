@@ -55,6 +55,11 @@ def require(condition: bool, message: str) -> None:
 def to_numpy(x):
     return torch.as_tensor(x).detach().cpu().numpy()
 
+def to_numpy_1d(values):
+    if hasattr(values, "detach"):
+        values = values.detach().cpu().numpy()
+    return np.asarray(values, dtype=float).reshape(-1)
+    
 def save_quadrant_to_json( cfg,
                            logger, 
                            y_true, 

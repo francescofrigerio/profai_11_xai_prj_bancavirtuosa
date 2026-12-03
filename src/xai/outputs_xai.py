@@ -14,7 +14,7 @@ from matplotlib.backends.backend_pdf import PdfPages
 from IPython.display import Image, display
 
 from logger import LOGGER
-from utility import img28 , digit_mask
+from utility import img28 , digit_mask , to_numpy_1d
 # from utility select_thin_thick_examples
 from constants import TITLES , MASK_THRESHOLD_LIST
 import torch
@@ -330,15 +330,15 @@ def plot_deletion_curves( metrics, meta, fractions, path=None, logger=None, grou
         This function prepares a curve data for a sample and view it under flag condition.
     """
 
-    fractions = _as_numpy_1d(fractions)
-    random_curve = _as_numpy_1d(meta["del_curve_random"])
+    fractions = to_numpy_1d(fractions)
+    random_curve = to_numpy_1d(meta["del_curve_random"])
 
     if len(fractions) != len(random_curve):
         raise ValueError("fractions e del_curve_random hanno lunghezze diverse")
 
     curves = {}
     for name, values in metrics.items():
-        curve = _as_numpy_1d(values["del_curve"])
+        curve = to_numpy_1d(values["del_curve"])
         if len(curve) != len(fractions):
             raise ValueError(
                 f"La curva di {name} ha {len(curve)} punti, "
