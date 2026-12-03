@@ -1,0 +1,165 @@
+import json
+import numpy as np
+from pathlib import Path
+
+from xai import TECHNIQUE_NAMES
+from xai.metrics_xai import compare_spatial_maps
+from utility import resize_map_to_28
+
+
+            
+            
+def load_maps_cnn_for_pair(logger,row, technique_a, technique_b, target="pred_cnn"):
+    """
+        This function loads the 2 cnn maps of same sample and target
+    """
+
+    for technique in (technique_a, technique_b):
+        if technique not in TECHNIQUE_NAMES:
+            raise KeyError(f"Technique={technique!r} non valida")
+
+    maps_cnn = row.get("maps_cnn")
+    if maps_cnn is None:
+        raise KeyError(f"Il record index={row.get('index')} non contiene 'maps_cnn'. "
+                        "Controlla il JSON completo e il percorso in cui si trovano le mappe."
+                        )
+
+    if target not in maps_cnn:
+        raise KeyError( f"Target={target!r} non presente in maps_cnn "
+                        f"per index={row.get('index')}"
+                      )
+
+    maps_for_target = maps_cnn[target]
+    missing = [ technique
+                for technique in (technique_a, technique_b)
+                if technique not in maps_for_target
+            ]
+    if missing:
+        raise KeyError(
+            f"Mappe mancanti per index={row.get('index')}, target={target!r}: "
+            f"{missing}"
+        )
+
+    map_a = np.asarray(maps_for_target[technique_a]["map"], dtype=float)
+    map_b = np.asarray(maps_for_target[technique_b]["map"], dtype=float)
+    
+    return map_a, map_b
+    
+def run_comparison_maps_cnn(cfg,dataloader, json_path , logger ):
+    data = json.loads(Path(json_path).read_text(encoding="utf-8"))
+
+    dataset = dataloader.dataset
+    idx_to_pos_cnn = dataset.idx_dataset_position()
+
+    pairs = [ ("integrated_gradients", "shap", "ig_shap"),
+              ("occlusion", "lime", "occlusion_lime"),
+              ("gradcam", "shap", "gradcam_shap"),
+              ("gradcam", "occlusion", "gradcam_occlusion"),
+              ("gradcam", "lime", "gradcam_lime"),
+              ("gradcam", "integrated_gradients", "gradcam_ig"),
+          ]
+
+    comparisons = []
+
+    for row in data.get("images", []):
+        index = int(row["index"])
+        pos_json = int(row["pos"])
+
+        if index not in idx_to_pos_cnn:
+            raise KeyError(f"index={index} del JSON non presente nel dataset")
+
+        pos_expected = int(idx_to_pos_cnn[index])
+        if pos_json != pos_expected:
+            raise ValueError(
+                f"Posizione non coerente per index={index}: "
+                f"JSON pos={pos_json}, dataset pos={pos_expected}"
+            )
+
+        _, _, dataset_index = dataset[pos_expected]
+        if int(dataset_index) != index:
+            raise ValueError(
+                f"Il dataset alla posizione {pos_expected} restituisce "
+                f"index={dataset_index}, atteso {index}"
+            )
+
+        for target in ("pred_cnn", "true"):
+            if ( target == "true" and target in row.get("maps_cnn") ) or target == "pred_cnn":
+                logger.debug(f" start target {target} ")
+                for technique_a, technique_b, pair_name in pairs:
+                    logger.debug(f" start load_maps_cnn_for_pair {technique_a} {technique_b} ")
+                    map_a, map_b = load_maps_cnn_for_pair( logger,
+                                                      row,
+                                                      technique_a,
+                                                      technique_b,
+                                                      target=target
+                                                      )
+
+                    logger.debug(f" start compare_spatial_maps {technique_a} {technique_b} ")
+                
+                    # Grad-CAM: from 4×4 to 28×28 using bilinear interpolation;
+                    # Integrated Gradients and SHAP: from 128×128 to 28×28, 
+                    if ( technique_a == "gradcam" ):
+                        map_a = resize_map_to_28(map_a)
+                        map_b = resize_map_to_28(map_b)
+                
+                    result = compare_spatial_maps( map_a,
+                                               map_b,
+                                               top_fraction=cfg.TOPK_FRACTION,
+                                             )
+                    logger.debug(f" end compare_spatial_maps {technique_a} {technique_b} ")
+
+                    comparisons.append({ "index": index,
+                                    "target": target,
+                                    "pair": f"{technique_a} vs {technique_b}",
+                                    "name": pair_name,
+                                    # shortcut to copy the contents of result
+                                    **result,
+                                })
+
+    return comparisons
+    
+    
+def load_maps_cnn_for_technique(row, technique, target="true"):
+    """
+        Load a cnn map for a single xaitechnique , sample and target 
+    """
+
+    maps_cnn = row.get("maps_cnn")
+    if maps_cnn is None:
+        raise KeyError(f"Il record index={row.get('index')} non contiene 'maps_cnn'")
+
+    if target not in maps_cnn:
+        raise KeyError(f"Target={target!r} non presente in maps_cnn "
+                        f"per index={row.get('index')}"
+                        )
+
+    maps_for_target = maps_cnn[target]
+    if technique not in maps_for_target:
+        raise KeyError(f"Tecnica={technique!r} non presente per target={target!r}, "
+                    f"index={row.get('index')}"
+                    )
+
+    return np.asarray(maps_for_target[technique]["map"], dtype=float)
+    
+def load_maps_lr_for_target(row, target="true"):
+    """
+        Load the lr map for sample and target current
+    """
+
+    maps_lr = row.get("maps_lr")
+    if maps_lr is None:
+        raise KeyError(f"Il record index={row.get('index')} non contiene 'maps_lr'")
+
+    if target not in maps_lr:
+        raise KeyError(f"Target={target!r} non presente in maps_lr "
+                       f"per index={row.get('index')}"
+                      )
+
+    return np.asarray(maps_lr[target], dtype=float)
+        
+
+             
+        
+        
+        
+                            

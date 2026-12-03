@@ -1,6 +1,3 @@
-"""
-     This module implements comparison between techniques
-"""
 import json
 import numpy as np
 from pathlib import Path
