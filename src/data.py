@@ -1,9 +1,9 @@
 """
      Here we load dataset and dataloader
      
-     Here we define the main load function (load_dataset)
+     The function load_dataset implements this utility.
      
-     This function return datataset_dict , loaders_dict transorm_dict 
+     The load_dataset function return datataset_dict , loaders_dict transorm_dict 
      for train val test data.
      
      So in the project we can access anywhere to train , val and test data

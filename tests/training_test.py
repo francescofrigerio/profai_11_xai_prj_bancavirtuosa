@@ -138,7 +138,7 @@ def test_load_checkpoint_weights_only(cfg=CONFIG, logger=LOGGER):
 
 
 
-def test_model_evaluation(cfg=CONFIG, logger=LOGGER, test_loader, device_):
+def test_model_evaluation(test_loader, device_,cfg=CONFIG, logger=LOGGER):
     """
         Verifica l'esecuzione della pipeline di valutazione e la coerenza degli output.
     """
