@@ -701,9 +701,7 @@ def phase_2_xai( cfg,
             section_display_content("Fase2:Analisi Xai", content_html=content_txt)
         
     if cfg.FLAG_COMPARE_ACTION: # fix to True in prod
-        logger.info("Start Compare Xai ")
         compare_2_xai(cfg,logger,out_path,x_data,idx_val)
-        logger.info("End Compare Xai ")
         
         if (cfg.SECTION_DISPLAY_ON):
             logger.info(f"Before read file {cfg.FILE_TXT_COMPARE_XAI}")

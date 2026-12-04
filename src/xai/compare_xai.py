@@ -90,7 +90,7 @@ def run_comparison_maps_cnn(cfg,dataloader, json_path , logger ):
 
         for target in ("pred_cnn", "true"):
             if ( target == "true" and target in row.get("maps_cnn") ) or target == "pred_cnn":
-                logger.debug(f" start target {target} ")
+                # logger.debug(f" start target {target} ")
                 for technique_a, technique_b, pair_name in pairs:
                     logger.debug(f" start load_maps_cnn_for_pair {technique_a} {technique_b} ")
                     map_a, map_b = load_maps_cnn_for_pair( logger,
@@ -100,7 +100,7 @@ def run_comparison_maps_cnn(cfg,dataloader, json_path , logger ):
                                                       target=target
                                                       )
 
-                    logger.debug(f" start compare_spatial_maps {technique_a} {technique_b} ")
+                    # logger.debug(f" start compare_spatial_maps {technique_a} {technique_b} ")
                 
                     # Grad-CAM: from 4x4 to 28x28 using bilinear interpolation;
                     # Integrated Gradients and SHAP: from 128x128 to 28x28, 
@@ -118,7 +118,7 @@ def run_comparison_maps_cnn(cfg,dataloader, json_path , logger ):
                                                map_b,
                                                top_fraction=cfg.TOPK_FRACTION,
                                              )
-                    logger.debug(f" end compare_spatial_maps {technique_a} {technique_b} ")
+                    # logger.debug(f" end compare_spatial_maps {technique_a} {technique_b} ")
 
                     comparisons.append({ "index": index,
                                     "target": target,
@@ -128,7 +128,7 @@ def run_comparison_maps_cnn(cfg,dataloader, json_path , logger ):
                                     **result,
                                 })
 
-    logger.debug(f" end run comparisons maps cnn ")
+    logger.debug(f" end run comparisons maps cnn {len(comparisons)} ")
     return comparisons
     
     
@@ -189,12 +189,6 @@ def run_comparison_cnn_lr( cfg,dataloader,json_path,logger):
     dataset = dataloader.dataset
     idx_to_pos = dataset.idx_dataset_position()
 
-    # cnn_techniques = ("gradcam",
-    #                 "integrated_gradients",
-    #                 "occlusion",
-    #                 "lime",
-    #                 "shap",
-    #             )
     cnn_techniques = list(TECHNIQUE_NAMES) 
     
     if cfg.SALIENCY_DISABLE:
@@ -255,6 +249,7 @@ def run_comparison_cnn_lr( cfg,dataloader,json_path,logger):
                         "manca la mappa true in CNN o LR",index)
             
         for target_cnn, target_lr, target_label in target_specs:
+            logger.debug(f" start target {target_cnn} {target_lr} {target_label} ")
             map_lr = load_maps_lr_for_target(row, target=target_lr)
             # maps already on 28x28
             # map_lr = resize_map_to_28(map_lr)
@@ -274,10 +269,13 @@ def run_comparison_cnn_lr( cfg,dataloader,json_path,logger):
                                      f"CNN={map_cnn.shape}, LR={map_lr.shape}"
                                     )
     
+                logger.debug(f" before compare_spatial_maps {target_cnn} {target_lr} {target_label} ")
+                
                 result = compare_spatial_maps( map_cnn,
                                                 map_lr,
                                                 top_fraction=cfg.TOPK_FRACTION,
                                             )
+                logger.debug(f" after compare_spatial_maps {target_cnn} {target_lr} {target_label} ")
 
                 comparisons.append({
                      "index": index,
@@ -291,7 +289,8 @@ def run_comparison_cnn_lr( cfg,dataloader,json_path,logger):
                      # shortcut to copy the contents of result
                      **result,
                 })
-                
+      
+    logger.debug(f" end run_comparison_cnn_lr {len(comparisons} ")          
     return comparisons
 
              
