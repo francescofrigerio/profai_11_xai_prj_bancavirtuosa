@@ -997,7 +997,6 @@ def plot_spearman_vs_iou(title,comparisons, save_path=None):
         Every dict have to keep:
         index, pair, spearman_abs, iou_top
     """
-    print(f"plot_spearman_vs_iou start {save_path}  ")
     df = pd.DataFrame(comparisons)
 
     required = {"index", "pair", "spearman_abs", "iou_top"}
@@ -1035,11 +1034,11 @@ def plot_spearman_vs_iou(title,comparisons, save_path=None):
         fig.tight_layout()
 
         if save_path is not None:
-            fig.savefig(save_path / ".png" , dpi=150, bbox_inches="tight")
+            fig.savefig(f"{save_path}.png" , dpi=150, bbox_inches="tight")
+            df.to_csv(f"{save_path}.csv", index=False, encoding="utf-8")
 
         plt.show()
         # print(df)
-        df.to_csv(save_path / ".csv", index=False, encoding="utf-8")
         
     finally:
         plt.close(fig) 
