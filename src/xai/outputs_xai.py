@@ -533,9 +533,6 @@ def plot_metrics_xai_all(filename=None,
 
     # filter valid row on deletion (exclude lr_local_map with NaN)
     # for CNN model
-    # print(f"Start {filename}")
-    print(df.head())
-    # print(f"End {filename}")
     valid = df.dropna(subset=["del_auc", "del_gain", "del_auc_random"]).copy()
     cnn_df = valid[valid["model"] == "cnn"].copy()
 
@@ -583,7 +580,7 @@ def plot_metrics_xai_all(filename=None,
     
         if save_path is not None:
             # fig.savefig("xai_cnn_deletion_summary.png", dpi=150, bbox_inches="tight")
-            fig.savefig(save_path, dpi=150, bbox_inches="tight")
+            fig.savefig(f"{save_path}.png", dpi=150, bbox_inches="tight")
         
         plt.show()
     
@@ -596,7 +593,9 @@ def plot_metrics_xai_all(filename=None,
                             ["mask_share", "focus_ratio", "del_auc", "del_gain", "agreement_spearman_mean"]
                         ].agg(["count", "mean", "std", "median"])
             )
-    print(summary.to_string())
+
+    if save_path is not None:
+        df.to_csv(f"{save_path}.csv", index=False, encoding="utf-8")
     
     
 def plot_mask_sensitivity( json_path,

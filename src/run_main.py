@@ -476,13 +476,6 @@ def analysis_2_xai(cfg,
     for group in active_groups:
         logger.debug(f"start {group}")     
         _json_path = out_path / f"stage2_maps_{group}.json"  
-               
-        
-        if (cfg.SECTION_DISPLAY_ON):
-            section_display_title( "Fase2:Analisi XAI -", 
-                                    "Metriche e Grafici del gruppo {group}."
-                                 )                           
-        
                              
         masks = plot_mask_sensitivity( json_path=_json_path,
                                        X_data=X_val_lr,
@@ -494,20 +487,15 @@ def analysis_2_xai(cfg,
         # check json map file 
         validate_maps_json_positions(_json_path, val_loader_lr,idx_position_orig)
        
-        
-                        
-        
-        if (cfg.SECTION_DISPLAY_ON):
-            section_display_title( "Fase2:Commento al Grafico Maschera Immagini sottili/spesse -", 
-                                    "Con la modifica dei parametri di default(THRESHOLD=0.1 e DILATION=0) non si ottengono miglioramenti "
-                                   )
-        
         # dinamic selected img from current group
         selected = select_thin_thick_from_maps_json(json_path=_json_path,
                                                     X_data=X_val_lr,
                                                     cfg=cfg)
                     
-        
+        if (cfg.SECTION_DISPLAY_ON):
+            section_display_title( "Fase2:Analisi XAI -", 
+                                    "Metriche e Grafici di dettaglio"
+                                 )   
         # iterate a dict element
         for digit , examples in (selected.items()):
             # iterate a thickness element
@@ -543,7 +531,7 @@ def analysis_2_xai(cfg,
                           }
                       
     plot_metrics_xai_all(filename=out_path / "xai_metrics_all_2.csv",
-                        save_path=out_path / f"xai_cnn_deletion_summary.png")
+                        save_path=out_path / f"xai_cnn_deletion_summary")
         
     plot_mask_sensitivity_all(json_paths_by_group=json_paths_by_group,
                               X_data=X_val_lr,
