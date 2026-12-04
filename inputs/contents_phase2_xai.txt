@@ -1,6 +1,28 @@
 L'obiettivo generale di fase 2 è generare le mpappe delle spiegazioni XAI (Explainable AI) 
 prodotte dalle diverse metriche.
 
+SPIEGAZIONE TRAMITE XAI
+Le metriche sono state calcolare
+selezionando un sottoinsieme di immagini con i seguenti criteri
+per guadagnare in efficienza ed efficacia:
+- Sono state selezionate in fase di training le cifre dove sono emerse
+metriche di classificazione peggiori 
+sia per la regressione lineare sia per il modello CNN quindi le cifre 3 , 2 , 5 , 8.
+
+- Sono state selezionate immagini in cui la classe reale è diversa da quella predetta dalla CNN o dalla LR. 
+e i grafici sono coerenti con la selezione dei campioni.
+Quindi la classe predetta viene sempre spiegata mentre
+la classe True viene spiegata solo quando il modello CNN o LR sbagliano
+in modo da avere una spiegazione in + in caso di errore da parte dei modelli.
+
+Spiegando la classe predetta chiediamo alla tecnica di spiegare perché la CNN ha assegnato quella classe
+a prescindere dalla correttezza della classificazione.
+
+Spiegando la classe reale solo in caso di errore chiediamo alla tecnica di spiegare l'evidenza a favore della classe corretta.
+Quando la CNN classifica correttamente, 
+classe predetta e classe reale coincidono sarebbe solo un inutile duplicato della spiegazione.
+
+METRICHE GENERATE
 Attraverso le mappa possiamo misurare 4 diverse proprietà delle spiegazioni:
 - Descrizione della mascheera (frac_share)
 - Localizzazione spaziale dell'importanza (mask_share, focus_ratio)
@@ -42,16 +64,123 @@ quindi una maggiore fedelta' rispetto alla CNN.
 - Metrica del_gain: Quanto è migliore la tecnica rispetto a una selezione casuale ? 
 
 8. (Accordo/Disaccordo) In che misura le diverse tecniche concordano tra loro? 
+Le metriche Spearman e IoU sono complementari: 
+Spearman considera l'ordinamento dei valori 
+su tutta l'immagine, mentre IoU considera soltanto la sovrapposizione delle regioni più importanti.
 
 - Metrica Spearman: confronta l’ordinamento/intensità delle mappe; 
+ 
+Misura quanto due mappe hanno un andamento spaziale simile, 
+considerando i valori assoluti delle attribuzioni.
+- vicino a +1: le due mappe tendono ad assegnare importanza alta e bassa agli stessi pixel;
+- vicino a 0: non emerge una relazione monotona significativa;
+- vicino a -1: dove una mappa assegna importanza alta, l'altra tende ad assegnarne poca. 
+Viene applicato il valore assoluto al coefficiente di Spearman per cui non può mai essere negativo.
 
 - Metrica IoU: confronta la sovrapposizione delle regioni top-k. 
-Misurano forme di accordo diverse, non quale tecnica sia migliore.
+Misura quanto si sovrappongono le regioni più importanti delle due mappe.
 
+Con il parametro top_fraction=0.1 viene confrontato il 10% dei pixel più importanti di ciascuna mappa.
+- IoU = 0: nessuna sovrapposizione.
+- IoU vicino a 1: le due mappe selezionano quasi gli stessi pixel.
 
 Conclusione:
+Misurano forme di accordo diverse, non quale tecnica sia migliore.
 Queste metriche non sono intercambiabili.
 Una determinata tecnica potrebbe ottenere buoni risultati in una dimensione, 
 ma prestazioni inferiori in un'altra.
 
+Confronti a Coppie
+IG SHAP
+33388	0.691	0.691
 
+Il dato è interessante per due motivi:
+1. La correlazione è sempre positiva e relativamente elevata negli esempi riportati.
+2. Il valore cambia poco quando passi da pred_cnn a true.
+Anche l'IoU è generalmente superiore a quello di molte altre coppie, con valori che arrivano oltre 0.30.
+
+Interpretazione: Integrated Gradients e SHAP sembrano condividere una rappresentazione spaziale dell'importanza abbastanza simile, e questa somiglianza appare relativamente stabile rispetto alla classe che chiedi di spiegare.
+
+Non significa che producano mappe identiche, ma che sono la coppia con l'accordo più consistente tra quelle
+ che hai confrontato.
+ 
+ LIME    GRAD CAM che coincidoevanp nel grafico spaziale
+ 52932	0.096	-0.091
+ 
+ La correlazione è spesso vicina a zero, talvolta negativa.
+
+Anche l'IoU è generalmente basso: in diversi casi è zero o molto vicino a zero.
+
+Quindi dobbiamo distinguere due concetti:
+- Grad-CAM e LIME hanno un comportamento simile rispetto alla maschera della cifra: entrambe mostrano una concentrazione relativamente bassa.
+- Grad-CAM e LIME non necessariamente individuano gli stessi pixel importanti.
+È una distinzione fondamentale. Due tecniche possono avere statistiche aggregate simili senza fornire spiegazioni spazialmente simili.
+
+OCCLUSIONE LIME
+Occlusion e LIME: accordo generalmente debole
+Anche la coppia occlusion vs lime presenta correlazioni spesso basse e IoU variabile.
+39184	0.049	-0.169
+52932	0.055	0.268
+
+Non emerge un accordo stabile.
+Questo è coerente con l'idea che le due tecniche possano identificare regioni differenti, 
+anche quando entrambe sono sensibili alla presenza della cifra.
+
+
+Grad-CAM Occlusion, 
+In alcune immagini la correlazione è elevata:
+- Immagine 53910: 0.603 per pred_cnn, 0.771 per true.
+- Immagine 8693: 0.840 per pred_cnn, ma -0.154 per true.
+- Immagine 31596: 0.542 per pred_cnn, 0.644 per true.
+Quindi la somiglianza non è stabile: dipende anche dall'immagine e dalla classe che chiedi di spiegare.
+
+Un comportamento simile emerge per gradcam vs shap e gradcam vs integrated_gradients.
+
+Coppia	Spearman        pred_cnn	Spearman true
+Grad-CAM vs SHAP	    0.777	    -0.167
+Grad-CAM vs Occlusion	0.840	    -0.154
+Grad-CAM vs IG	        0.733	    -0.077
+
+È un caso particolarmente interessante: le mappe di Grad-CAM risultano molto più correlate con quelle 
+delle altre tecniche quando si spiega la classe predetta dalla CNN, 
+mentre la correlazione diminuisce drasticamente, diventando negativa, quando si spiega la classe reale.
+
+Questo suggerisce che la somiglianza tra spiegazioni può dipendere fortemente dal target scelto
+Non è un comportamento da generalizzare da una sola immagine, ma è un esempio utile da approfondire.
+
+Quindi confronti ogni volta il 10% dei pixel più importanti.
+
+Se due insiemi di pixel fossero selezionati indipendentemente e casualmente, con entrambi grandi il 10% dell'immagine, 
+l'IoU attesa sarebbe circa:
+Iou circa= 0.1 * 0.1 / 0.1 + 0.1 - 0.1 * 0.1 = 0.053
+
+quindi
+Questo è un riferimento teorico, non un test statistico.
+
+Di conseguenza:
+- IoU pari a 0.25–0.35 indica una sovrapposizione interessante;
+- IoU intorno a 0.10 indica una sovrapposizione modesta;
+- IoU vicino a 0 indica che le regioni più importanti sono quasi disgiunte.
+Attenzione: una correlazione Spearman elevata non implica necessariamente IoU elevato. Due mappe possono avere un andamento complessivamente simile, ma selezionare pixel diversi nel loro 10% più importante.
+
+
+A questo punto possiamo costruire una lettura complessiva.
+Coppia / tecnica	Risultato dai grafici delle maschere	Risultato dal CSV
+Grad-CAM e LIME	Concentrazione simile	Mappe generalmente poco correlate
+IG e SHAP	Entrambe concentrate nella cifra	Accordo spaziale relativamente consistente
+Occlusion e LIME	Concentrazione differente	Accordo generalmente debole
+Grad-CAM e Occlusion	Concentrazione differente	Accordo variabile tra immagini e target
+Grad-CAM e IG	Concentrazione differente	Accordo variabile, talvolta elevato
+
+La conclusione più interessante è che la localizzazione rispetto alla cifra e la somiglianza tra tecniche sono due proprietà indipendenti.
+
+Una tecnica può concentrarsi molto sulla cifra senza necessariamente concordare con un'altra tecnica 
+che mostra la stessa concentrazione.
+
+Un'analisi ulteriore molto utile sarebbe calcolare, 
+per ogni coppia e separatamente per pred_cnn e true, 
+media, mediana, deviazione standard e intervallo interquartile di Spearman e IoU. 
+quando calcolo Spearman e Iou sulle maps in fase 3.
+
+Questo ti permetterebbe di verificare se le tendenze che vediamo nei singoli esempi 
+sono effettivamente presenti sull'intero campione.
