@@ -1,3 +1,4 @@
+CONFRONTI XAI
 Verifiche Confronti a Coppia            Ipotesi
 -----------------------------------------------------------------------------------------------
 IG vs SHAP                              Affinità tra SHAP e Integrated Gradients

@@ -1,4 +1,4 @@
-
+DOMANDE A CUI DEVE RISPONDERE L'ANALISI:
 1) Le mappe evidenziano effettivamente la regione occupata dalla cifra? Controllo Visivo
 
 6) Se rimuovo i pixel considerati importanti, la probabilità associata alla classe spiegata diminuisce ? del_auc

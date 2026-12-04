@@ -1034,10 +1034,12 @@ def plot_spearman_vs_iou(title,comparisons, save_path=None):
         fig.tight_layout()
 
         if save_path is not None:
-            fig.savefig(save_path, dpi=150, bbox_inches="tight")
+            fig.savefig(save_path / ".png" , dpi=150, bbox_inches="tight")
 
         plt.show()
-        print(df)
+        # print(df)
+        df.to_csv(save_path / ".csv", index=False, encoding="utf-8")
+        
     finally:
         plt.close(fig) 
     
