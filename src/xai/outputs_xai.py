@@ -1000,7 +1000,7 @@ def plot_spearman_vs_iou(title,comparisons, save_path=None):
     df = pd.DataFrame(comparisons)
 
     required = {"index", "pair", "spearman_abs", "iou_top"}
-    print(f"df col {set(df.columns)} {group}")
+    print(f"df col {set(df.columns)}")
     missing = required - set(df.columns)
     if missing:
         raise ValueError(f"Campi mancanti in comparisons: {sorted(missing)}")
