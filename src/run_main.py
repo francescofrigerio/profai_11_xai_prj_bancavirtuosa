@@ -58,8 +58,7 @@ warnings.filterwarnings('ignore', category=FutureWarning)
 
 def generate_2_xai( cfg,
                  logger,
-                 out_path,
-                 flag_pretrained = True ) -> None :
+                 out_path ) -> None :
     """
         Run xai Explainer to generate xai data: 
         - In this phase the model will be alwais pretrained
@@ -127,7 +126,7 @@ def generate_2_xai( cfg,
         raise ValueError("list_img non può essere vuota")
 
     callback = None
-    if ( cfg.PLOT_DEBUG_ON ):
+    if cfg.PLOT_DEBUG_ON:
         callback = make_gradcam_callback(cfg,val_loader_cnn, device, out_path , list_img , logger)
                                       
     # Cnn DenseNet
@@ -137,7 +136,7 @@ def generate_2_xai( cfg,
                                             val_loader_cnn,
                                             test_loader_cnn, 
                                             device,
-                                            pretrained=flag_pretrained,
+                                            pretrained=True,
                                             epoch_callback=callback)
 
     _ ,  y_pred_cnn_val , y_true_cnn_val, idx_val_cnn = evaluate_model(model, 
@@ -160,7 +159,7 @@ def generate_2_xai( cfg,
                                                     cfg.CHECK_CLASSES, 
                                                     out_path )
     
-    if ( cfg.PLOT_DEBUG_ON ):
+    if cfg.PLOT_DEBUG_ON:
         plot_quadrants_balance_info(out_path / "quadrants_distribution.png", 
                                     quadrants_info, 
                                     logger)
@@ -492,7 +491,7 @@ def analysis_2_xai(cfg,
                                                     X_data=X_val_lr,
                                                     cfg=cfg)
                     
-        if (cfg.SECTION_DISPLAY_ON):
+        if cfg.SECTION_DISPLAY_ON:
             section_display_title( "Fase2:Analisi XAI -", 
                                     "Metriche e Grafici di dettaglio"
                                  )   
@@ -521,7 +520,7 @@ def analysis_2_xai(cfg,
                                     )
                                     
                                     
-    if (cfg.SECTION_DISPLAY_ON):
+    if cfg.SECTION_DISPLAY_ON:
             section_display_title( "Fase2:Analisi XAI -", 
                                     "Metriche e Grafici Globali"
                                  )   
@@ -623,12 +622,22 @@ def compare_2_xai(cfg,
                 
     return 
 
+def phase_4_xai( cfg,
+                 logger,
+                 inp_path,
+                 out_path ) -> None :
+    """
+         This function runs phase_2 as two steps
+         1 - analysy compare metrics for group (valid for decision)
+         2 - compare images with Xai (valid for decision)
+    """
+
+
 
 def phase_3_xai( cfg,
                  logger,
                  inp_path,
-                 out_path,
-                 flag_pretrained = True ) -> None :
+                 out_path ) -> None :
     """
          This function runs phase_2 as two steps
          1 - analysy compare metrics for group (valid for decision)
@@ -638,7 +647,7 @@ def phase_3_xai( cfg,
     with PdfPages(Path(cfg.OUTPUT_DIR) / "summary_report.pdf") as pdf_report:
     # e passerai pdf=pdf, show_plot=False quando vuoi solo il PDF senza intasare Colab.
     # EXPLORE AND COMPARE
-        if (cfg.SECTION_DISPLAY_ON):
+        if cfg.SECTION_DISPLAY_ON:
             content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE3_XAI)
             section_display_content("Fase2:Inizio Analisi e Comparazione Xai", 
                                     content_html=content_txt,
@@ -651,7 +660,7 @@ def phase_3_xai( cfg,
                      
         if cfg.FLAG_PHASE3_ANALYSIS_ACTION: # fix to True in prod
     
-            if (cfg.SECTION_DISPLAY_ON):
+            if cfg.SECTION_DISPLAY_ON:
                 content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_ANALYSIS_XAI_1)
                 section_display_content("Fase3:Analisi Xai", 
                                         content_html=content_txt,
@@ -662,7 +671,7 @@ def phase_3_xai( cfg,
             
             analysis_2_xai(cfg,logger,out_path,x_data,idx_val,dataloader_lr)
 
-            if (cfg.SECTION_DISPLAY_ON):
+            if cfg.SECTION_DISPLAY_ON:
                 content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_ANALYSIS_XAI_2)
                 section_display_content("Fase3:Analisi Xai", 
                                         content_html=content_txt,
@@ -673,7 +682,7 @@ def phase_3_xai( cfg,
         
         if cfg.FLAG_PHASE2_COMPARE_ACTION: # fix to True in prod
         
-            if (cfg.SECTION_DISPLAY_ON):
+            if cfg.SECTION_DISPLAY_ON:
                 content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_COMPARE_XAI_1)
                 section_display_content("Fase3:Confronti Xai", 
                                         content_html=content_txt,
@@ -685,7 +694,7 @@ def phase_3_xai( cfg,
             compare_2_xai(cfg,logger,out_path,x_data,idx_val)
         
         
-            if (cfg.SECTION_DISPLAY_ON):
+            if cfg.SECTION_DISPLAY_ON:
                 content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_COMPARE_XAI_2)
                 section_display_content("Fase2:Confronti Xai", 
                                         content_html=content_txt,
@@ -703,8 +712,7 @@ def phase_3_xai( cfg,
 def phase_2_xai( cfg,
                  logger,
                  inp_path,
-                 out_path,
-                 flag_pretrained = True ) -> None :
+                 out_path ) -> None :
     """
          This function runs phase_2 as two steps
          1 - generate and debug images with Xai ( not valid for decision)
@@ -713,14 +721,14 @@ def phase_2_xai( cfg,
          4 - compare images with Xai (valid for decision)
     """
     # EXPLORE AND COMPARE
-    if (cfg.SECTION_DISPLAY_ON):
+    if cfg.SECTION_DISPLAY_ON:
         content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE2_XAI)
         section_display_content("Fase2:Inizio Elaborazione Xai", content_html=content_txt)
    
     x_data , y_data , idx_val , dataloader_lr = None , None , None , None
                     
     if cfg.FLAG_PHASE2_GENERATE_ACTION:  #  fix to True in prod
-        x_data,y_data,idx_val , dataloader_lr = generate_2_xai(cfg,logger,out_path,flag_pretrained)
+        x_data,y_data,idx_val , dataloader_lr = generate_2_xai(cfg,logger,out_path)
         
     selected_images , position_images  = {} , []
     if cfg.FLAG_PHASE2_INSPECT_ACTION: # fix to False in prod
@@ -732,26 +740,26 @@ def phase_2_xai( cfg,
     # start delete after here code phase3
     if cfg.FLAG_PHASE2_ANALYSIS_ACTION: # fix to False in prod
     
-        if (cfg.SECTION_DISPLAY_ON):
+        if cfg.SECTION_DISPLAY_ON:
             content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_ANALYSIS_XAI_1)
             section_display_content("Fase2:Analisi Xai", content_html=content_txt)
             
         analysis_2_xai(cfg,logger,out_path,x_data,idx_val,dataloader_lr)
 
-        if (cfg.SECTION_DISPLAY_ON):
+        if cfg.SECTION_DISPLAY_ON:
             content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_ANALYSIS_XAI_2)
             section_display_content("Fase2:Analisi Xai", content_html=content_txt)
         
     if cfg.FLAG_PHASE2_COMPARE_ACTION: # fix to False in prod
         
-        if (cfg.SECTION_DISPLAY_ON):
+        if cfg.SECTION_DISPLAY_ON:
             content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_COMPARE_XAI_1)
             section_display_content("Fase2:Confronti Xai", content_html=content_txt)
             
         compare_2_xai(cfg,logger,out_path,x_data,idx_val)
         
         
-        if (cfg.SECTION_DISPLAY_ON):
+        if cfg.SECTION_DISPLAY_ON:
             content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_COMPARE_XAI_2)
             section_display_content("Fase2:Confronti Xai", content_html=content_txt)
     # end delete after here code phase3
@@ -770,6 +778,11 @@ def phase_1_train(cfg,
     """
 
     metrics = {}
+
+    if cfg.SECTION_DISPLAY_ON:
+                section_display_title( "Fase2:Training CNN - Eseguire solo con GPU", 
+                                       "Training/Test Debug GradCam , Metriche , Matrice di Confusione , Grafico a Barre F1_SCORE per Classi")
+                
     t_start = time.time()
     
     logger.debug(f"Output dir: {cfg.OUTPUT_DIR}")
@@ -821,7 +834,7 @@ def phase_1_train(cfg,
     logger.debug(f"Val Accuracy (Logistic Regression): {val_accuracy_lr}")
     logger.debug(f"Test Accuracy (Logistic Regression): {test_accuracy_lr}")
 
-    if ( cfg.PLOT_DEBUG_ON ):
+    if cfg.PLOT_DEBUG_ON:
         plot_predict_info(y_test_lr, 
                             y_pred_test_lr,
                             "CLASSIFIER LR ON MNIST DATASET " , 
@@ -851,7 +864,7 @@ def phase_1_train(cfg,
         raise ValueError("list_img non può essere vuota")
 
     callback = None
-    if ( cfg.PLOT_DEBUG_ON ):
+    if cfg.PLOT_DEBUG_ON:
         callback = make_gradcam_callback(cfg,
                                          val_loader_cnn, 
                                          device, 
@@ -888,7 +901,7 @@ def phase_1_train(cfg,
        
 
     # alwais with test data
-    if ( cfg.PLOT_DEBUG_ON ):
+    if cfg.PLOT_DEBUG_ON:
         plot_predict_info(info_cnn["y_true"], 
                         info_cnn["y_pred"],
                         "CLASSIFIER CNN ON MNIST DATASET " , 
@@ -1003,11 +1016,7 @@ def main(cfg=CONFIG, logger=LOGGER):
 
     logger.debug("Start Check Fase 1")
     # Esecuzione condizionale o sequenziale basata sulla fase
-    if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_1 ):
-        if (cfg.SECTION_DISPLAY_ON):
-            section_display_title( "Fase2:Training CNN - Eseguire solo con GPU", 
-                                   "Debug GradCam , Metriche , Matrice di Confusione , Grafico a Barre F1_SCORE per Classi")
-                                   
+    if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_1 ):                          
         phase_1_train(cfg, logger, out, flag_pretrained)
       
     if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_2 ):
