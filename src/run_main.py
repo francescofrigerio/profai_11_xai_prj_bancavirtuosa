@@ -618,8 +618,6 @@ def compare_2_xai(cfg,
         _json_path = out_path / f"stage2_maps_{group}.json"  
         logger.info(f"start {_json_path}")
         
-        
-                                 )
         # compare Integrated Gradients Shap ecc
         comparisons_maps_cnn = run_comparison_maps_cnn(cfg,val_loader_lr, _json_path,logger)
         if len(comparisons_maps_cnn):
