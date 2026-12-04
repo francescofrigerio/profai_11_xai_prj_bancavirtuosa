@@ -227,10 +227,13 @@ def run_comparison_cnn_lr( cfg,dataloader,json_path,logger):
         # The predicted maps are directly comparable only if the two
         # models have predicted the same class correct or not correct and the map exist.
         # so if the two predicted classes match.
+        logger.debug("test Valori uguali pred_cnn e pred_lr {row["pred_cnn"]} {row["pred_lr"]} ")
         if int(row["pred_cnn"]) == int(row["pred_lr"]):
+            
             # this second check should be alwais true
             if "pred_cnn" in maps_cnn and "pred_lr" in maps_lr:
                 # This tuple says : compare the maps for the predicted classes, 
+                logger.debug("Trovati pred_cnn e pred_lr ")
                 target_specs.append(("pred_cnn", "pred_lr", "predicted"))
             else:
                 logger.debug("Salto target predicted per index=%s: "
@@ -248,6 +251,8 @@ def run_comparison_cnn_lr( cfg,dataloader,json_path,logger):
             logger.debug("Salto target true per index=%s: "
                         "manca la mappa true in CNN o LR",index)
             
+        logger.debug("finale target_specs =%s: ",target_specs)
+                        
         for target_cnn, target_lr, target_label in target_specs:
             logger.debug(f" start target {target_cnn} {target_lr} {target_label} ")
             map_lr = load_maps_lr_for_target(row, target=target_lr)
