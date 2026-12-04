@@ -618,8 +618,8 @@ def compare_2_xai(cfg,
                                  )
         # compare Integrated Gradients Shap ecc
         comparisons_maps_cnn = run_comparison_maps_cnn(cfg,val_loader_lr, _json_path,logger)
-        if len(comparisons_maps_cnn):
-            plot_spearman_vs_iou( f"{group} - ACCORDO TRA MAPPE (Spearman e IoU top-k)", comparisons_maps_cnn,save_path=out_path / f"spearman_vs_iou_{group}_maps_cnn.png")   
+        # if len(comparisons_maps_cnn):
+        plot_spearman_vs_iou( f"{group} - ACCORDO TRA MAPPE (Spearman e IoU top-k)", comparisons_maps_cnn,save_path=out_path / f"spearman_vs_iou_{group}_maps_cnn.png")   
             
         # compare cnn and lr 
         comparisons_cnn_lr = run_comparison_cnn_lr(cfg,val_loader_lr,_json_path,logger)  

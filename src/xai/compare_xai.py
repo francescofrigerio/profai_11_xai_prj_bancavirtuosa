@@ -227,7 +227,9 @@ def run_comparison_cnn_lr( cfg,dataloader,json_path,logger):
         # The predicted maps are directly comparable only if the two
         # models have predicted the same class correct or not correct and the map exist.
         # so if the two predicted classes match.
-        logger.debug("test Valori uguali pred_cnn e pred_lr {row["pred_cnn"]} {row["pred_lr"]} ")
+        logger.debug("test Valori uguali pred_cnn e pred_lr=%s: "
+                     "test Valori uguali pred_cnn e pred_lr=%s:",row["pred_cnn"],row["pred_lr"])
+                            
         if int(row["pred_cnn"]) == int(row["pred_lr"]):
             
             # this second check should be alwais true
