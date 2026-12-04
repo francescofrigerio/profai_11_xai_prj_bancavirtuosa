@@ -176,10 +176,10 @@ class ConfigConstantsDefault:
     RELU_MAX_REF_DIFF = 1e-3
 
     IN_NOTEBOOK = "ipykernel" in sys.modules
-    FLAG_GENERATE_ACTION: bool = False
-    FLAG_INSPECT_ACTION: bool = False
-    FLAG_ANALYSIS_ACTION: bool = False
-    FLAG_COMPARE_ACTION: bool = True
+    FLAG_PHASE2_GENERATE_ACTION: bool = False
+    FLAG_PHASE2_INSPECT_ACTION: bool = False
+    FLAG_PHASE2_ANALYSIS_ACTION: bool = True
+    FLAG_PHASE2_COMPARE_ACTION: bool = True
 
     THRESHOLDS = { 
                    "backend_max_seconds_per_image": 15.0,    # LIME / SHAP backend accepted if <= (T4)

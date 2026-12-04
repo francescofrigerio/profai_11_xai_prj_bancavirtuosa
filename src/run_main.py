@@ -689,11 +689,11 @@ def phase_2_xai( cfg,
    
     x_data , y_data , idx_val , dataloader_lr = None , None , None , None
                     
-    if cfg.FLAG_GENERATE_ACTION:  #  fix to True in prod
+    if cfg.FLAG_PHASE2_GENERATE_ACTION:  #  fix to True in prod
         x_data,y_data,idx_val , dataloader_lr = generate_2_xai(cfg,logger,out_path,flag_pretrained)
         
     selected_images , position_images  = {} , []
-    if cfg.FLAG_INSPECT_ACTION: # fix to False in prod
+    if cfg.FLAG_PHASE2_INSPECT_ACTION: # fix to False in prod
 
         if (cfg.SECTION_DISPLAY_ON):
             content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_ANALYSIS_XAI_1)
@@ -701,14 +701,14 @@ def phase_2_xai( cfg,
         
         selected_images , position_images = inspect_2_xai( cfg, x_data,y_data,idx_val)    
        
-    if cfg.FLAG_ANALYSIS_ACTION: # fix to True in prod
+    if cfg.FLAG_PHASE2_ANALYSIS_ACTION: # fix to True in prod
         analysis_2_xai(cfg,logger,out_path,x_data,idx_val,dataloader_lr)
 
         if (cfg.SECTION_DISPLAY_ON):
             content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_ANALYSIS_XAI_2)
             section_display_content("Fase2:Analisi Xai", content_html=content_txt)
         
-    if cfg.FLAG_COMPARE_ACTION: # fix to True in prod
+    if cfg.FLAG_PHASE2_COMPARE_ACTION: # fix to True in prod
         
         if (cfg.SECTION_DISPLAY_ON):
             content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_COMPARE_XAI_1)
