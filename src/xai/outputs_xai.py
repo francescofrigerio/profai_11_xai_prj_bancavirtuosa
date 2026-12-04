@@ -967,8 +967,8 @@ def plot_masks_for_image (  json_path,
             overlay = np.ma.masked_where(~mask, mask)
             ax.imshow(overlay, cmap="Reds", alpha=0.45, vmin=0, vmax=1)
 
-            ax.set_title(f"Immagine {thickness} Parametri threshold={threshold}, dilation={dilation}\n"
-                        f"Maschera Media = {mask.mean():.3f}"
+            ax.set_title(f"Img {thickness} thres={threshold}, dil={dilation}\n"
+                         f"Media Maschera = {mask.mean():.3f}"
                         )
             ax.axis("off")
 
@@ -997,6 +997,7 @@ def plot_spearman_vs_iou(title,comparisons, save_path=None):
         Every dict have to keep:
         index, pair, spearman_abs, iou_top
     """
+    print(f"plot_spearman_vs_iou start {save_path}  ")
     df = pd.DataFrame(comparisons)
 
     required = {"index", "pair", "spearman_abs", "iou_top"}

@@ -178,7 +178,7 @@ class ConfigConstantsDefault:
     IN_NOTEBOOK = "ipykernel" in sys.modules
     FLAG_PHASE2_GENERATE_ACTION: bool = False
     FLAG_PHASE2_INSPECT_ACTION: bool = False
-    FLAG_PHASE2_ANALYSIS_ACTION: bool = True
+    FLAG_PHASE2_ANALYSIS_ACTION: bool = False
     FLAG_PHASE2_COMPARE_ACTION: bool = True
 
     THRESHOLDS = { 

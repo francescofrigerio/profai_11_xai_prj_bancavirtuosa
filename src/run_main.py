@@ -516,6 +516,10 @@ def analysis_2_xai(cfg,
                 # ID JSON record , not pos X_data
                 example_idx = example["index"]
                 
+                if thickness == "thin":
+                    thickness_desc = "sottile"
+                else: 
+                    thickness_desc = "spessa"
                 plot_masks_for_image(json_path=_json_path,
                                     item=example, 
                                     idx_to_pos=idx_position_orig, 
@@ -525,7 +529,7 @@ def analysis_2_xai(cfg,
                                     thresholds=(0.1, 0.2),
                                     dilations=(0, 1),
                                     save_path=out_path / f"mask_{group}_digit{digit}_{thickness}_{example_idx}.png",
-                                    thickness=thickness
+                                    thickness=thickness_desc
                                     )
                                     
                                     
@@ -622,6 +626,7 @@ def compare_2_xai(cfg,
         # compare cnn and lr 
         comparisons_cnn_lr = run_comparison_cnn_lr(cfg,val_loader_lr,_json_path,logger)  
         if len(comparisons_cnn_lr):
+            logger.info(f"start plot on  {_json_path}")
             plot_spearman_vs_iou( f"{group} - ACCORDO LR CNN (Spearman e IoU top-k)", 
                                   comparisons_cnn_lr,
                                   save_path=out_path / f"spearman_vs_iou_{group}_cnn_lr" )   
