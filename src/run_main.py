@@ -616,11 +616,9 @@ def compare_2_xai(cfg,
             section_display_title( "Fase2:Compare XAI -", 
                                     "Comparazione tra Grad-CAM,IG , Occlusion Lime Shap sulla griglia 28x28."
                                  )
-    
         # compare Integrated Gradients Shap ecc
         comparisons_maps_cnn = run_comparison_maps_cnn(cfg,val_loader_lr, _json_path,logger)
         plot_spearman_vs_iou( group, comparisons_maps_cnn,save_path=out_path / f"spearman_vs_iou_{group}_maps_cnn.png")   
-            
             
         # compare cnn and lr 
         comparisons_cnn_lr = run_comparison_cnn_lr(cfg,val_loader_lr,_json_path,logger)  
