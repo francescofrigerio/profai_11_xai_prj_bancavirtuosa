@@ -290,7 +290,7 @@ def run_comparison_cnn_lr( cfg,dataloader,json_path,logger):
                      **result,
                 })
       
-    logger.debug(f" end run_comparison_cnn_lr {len(comparisons} ")          
+    logger.debug(f" end run_comparison_cnn_lr {len(comparisons)} ")          
     return comparisons
 
              
