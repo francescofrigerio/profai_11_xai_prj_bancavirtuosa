@@ -14,4 +14,6 @@ logging.basicConfig(
 # Here Create Object logger with trace level INFO
 LOGGER = logging.getLogger("AiAppLogger")
 LOGGER.setLevel(logging.INFO)
-#LOGGER.setLevel(logging.DEBUG)
+flag_debug = True
+if flag_debug:
+    LOGGER.setLevel(logging.DEBUG)

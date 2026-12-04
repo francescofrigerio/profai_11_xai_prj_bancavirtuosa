@@ -608,9 +608,9 @@ def compare_2_xai(cfg,
     active_groups = GROUP_SETS_BY_MODE[selected_mode]
     logger.info("Selezione gruppi XAI attiva: mode=%s -> %s", selected_mode, list(active_groups.keys()))
     
-    for group in active_groups:
-        logger.info(f"start {group}")     
+    for group in active_groups:     
         _json_path = out_path / f"stage2_maps_{group}.json"  
+        logger.info(f"start {_json_path}")
         
         if (cfg.SECTION_DISPLAY_ON):
             section_display_title( "Fase2:Compare XAI -", 
@@ -618,12 +618,12 @@ def compare_2_xai(cfg,
                                  )
         # compare Integrated Gradients Shap ecc
         comparisons_maps_cnn = run_comparison_maps_cnn(cfg,val_loader_lr, _json_path,logger)
-        plot_spearman_vs_iou( group, comparisons_maps_cnn,save_path=out_path / f"spearman_vs_iou_{group}_maps_cnn.png")   
+        plot_spearman_vs_iou( f"{group} - ACCORDO TRA MAPPE (Spearman e IoU top-k)", comparisons_maps_cnn,save_path=out_path / f"spearman_vs_iou_{group}_maps_cnn.png")   
             
         # compare cnn and lr 
         comparisons_cnn_lr = run_comparison_cnn_lr(cfg,val_loader_lr,_json_path,logger)  
-        plot_spearman_vs_iou( group , comparisons_cnn_lr,save_path=out_path / f"spearman_vs_iou_{group}_cnn_lr.png" )                                          
-        logger.info(f"end {group}") 
+        plot_spearman_vs_iou( f"{group} - ACCORDO LR CNN (Spearman e IoU top-k)", comparisons_cnn_lr,save_path=out_path / f"spearman_vs_iou_{group}_cnn_lr.png" )                                          
+        logger.info(f"end {_json_path}") 
                 
     return 
 
