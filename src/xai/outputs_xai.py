@@ -986,7 +986,7 @@ def plot_masks_for_image (  json_path,
         plt.close(fig) 
 
 
-def plot_spearman_vs_iou(comparisons, save_path=None):
+def plot_spearman_vs_iou(group,comparisons, save_path=None):
     """
         The graph relates two different aspects of the agreement between maps. 
         Spearman measures the similarity in the ranking of importance across the entire map; 
@@ -1014,15 +1014,15 @@ def plot_spearman_vs_iou(comparisons, save_path=None):
         fig, ax = plt.subplots(figsize=(8, 6))
 
         sns.scatterplot( data=df,
-                    x="spearman_abs",
-                    y="iou_top",
-                    hue="pair",
-                    alpha=0.8,
-                    s=70,
-                    ax=ax,
-                )
+                        x="spearman_abs",
+                        y="iou_top",
+                        hue="pair",
+                        alpha=0.8,
+                        s=70,
+                        ax=ax,
+                    )
 
-        ax.set_title("Accordo tra mappe: Spearman e IoU top-k")
+        ax.set_title(f"Gruppo {group} - Accordo tra mappe: Spearman e IoU top-k")
         ax.set_xlabel("Spearman tra magnitudini delle mappe")
         ax.set_ylabel("IoU tra pixel top-k")
         ax.set_xlim(-1, 1)

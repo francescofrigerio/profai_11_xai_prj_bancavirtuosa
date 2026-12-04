@@ -609,7 +609,7 @@ def compare_2_xai(cfg,
     logger.info("Selezione gruppi XAI attiva: mode=%s -> %s", selected_mode, list(active_groups.keys()))
     
     for group in active_groups:
-        logger.debug(f"start {group}")     
+        logger.info(f"start {group}")     
         _json_path = out_path / f"stage2_maps_{group}.json"  
         
         if (cfg.SECTION_DISPLAY_ON):
@@ -619,14 +619,15 @@ def compare_2_xai(cfg,
     
         # compare Integrated Gradients Shap ecc
         comparisons_maps_cnn = run_comparison_maps_cnn(cfg,val_loader_lr, _json_path,logger)
-        plot_spearman_vs_iou( comparisons_maps_cnn,save_path=out_path / f"spearman_vs_iou_{group}_maps_cnn.png")   
+        plot_spearman_vs_iou( group, comparisons_maps_cnn,save_path=out_path / f"spearman_vs_iou_{group}_maps_cnn.png")   
             
             
         # compare cnn and lr 
         comparisons_cnn_lr = run_comparison_cnn_lr(cfg,val_loader_lr,_json_path,logger)  
-        plot_spearman_vs_iou( comparisons_cnn_lr,save_path=out_path / f"spearman_vs_iou_{group}_cnn_lr.png")                                          
+        plot_spearman_vs_iou( group , comparisons_cnn_lr,save_path=out_path / f"spearman_vs_iou_{group}_cnn_lr.png" )                                          
+        logger.info(f"end {group}") 
                 
-        return 
+    return 
 
 
 def phase_3_xai(cfg,
