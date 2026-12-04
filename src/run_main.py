@@ -616,7 +616,7 @@ def compare_2_xai(cfg,
                                     "Comparazione tra LR CNN sulla griglia 28x28. "  )                           
     for group in active_groups:     
         _json_path = out_path / f"stage2_maps_{group}.json"  
-        logger.info(f"start {_json_path}")
+        logger.debug(f"start {_json_path}")
         
         # compare Integrated Gradients Shap ecc
         comparisons_maps_cnn = run_comparison_maps_cnn(cfg,val_loader_lr, _json_path,logger)
@@ -627,7 +627,7 @@ def compare_2_xai(cfg,
         comparisons_cnn_lr = run_comparison_cnn_lr(cfg,val_loader_lr,_json_path,logger)  
         if len(comparisons_cnn_lr):
             plot_spearman_vs_iou( f"{group} - ACCORDO LR CNN (Spearman e IoU top-k)", comparisons_cnn_lr,save_path=out_path / f"spearman_vs_iou_{group}_cnn_lr.png" )                                          
-        logger.info(f"end {_json_path}") 
+        logger.debug(f"end {_json_path}") 
                 
     return 
 
