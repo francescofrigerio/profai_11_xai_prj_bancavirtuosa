@@ -624,45 +624,82 @@ def compare_2_xai(cfg,
     return 
 
 
-def phase_3_xai(cfg,
+def phase_3_xai( cfg,
                  logger,
                  inp_path,
-                 out_path):
-                 
-    
+                 out_path,
+                 flag_pretrained = True ) -> None :
+    """
+         This function runs phase_2 as two steps
+         1 - analysy compare metrics for group (valid for decision)
+         2 - compare images with Xai (valid for decision)
+    """
+
     with PdfPages(Path(cfg.OUTPUT_DIR) / "summary_report.pdf") as pdf_report:
     # e passerai pdf=pdf, show_plot=False quando vuoi solo il PDF senza intasare Colab.
-    
+    # EXPLORE AND COMPARE
         if (cfg.SECTION_DISPLAY_ON):
-            section_display_title( "Fase3:Processo Finale XAI - Modello da Training LR", 
-                               "Confronto tra metriche Xai / LR.",
-                               pdf=pdf_report,
-                               show_plot=True, 
-                               show_text_in_pdf=True
-                              )
-            section_display_title( "Fase3:Comparazione Metriche - Immagini da Quadrante", 
-                               "Confronto metriche Xai",
-                               pdf=pdf_report,
-                               show_plot=True, 
-                               show_text_in_pdf=True
-                                )
-                                
-            results_txt = read_text_for_html(inp_path / cfg.FILE_TXT_RESULTS_XAI)
-            section_display_content("Fase3:Confronto Metriche Xai", 
-                                content_html=results_txt,
-                                pdf=pdf_report,
-                                show_plot=True, 
-                                show_text_in_pdf=True
-                                )
+            content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE3_XAI)
+            section_display_content("Fase2:Inizio Analisi e Comparazione Xai", 
+                                    content_html=content_txt,
+                                    pdf=pdf_report,
+                                    show_plot=True, 
+                                    show_text_in_pdf=True
+                                    )
+   
+        x_data , y_data , idx_val , dataloader_lr = None , None , None , None
+                     
+        if cfg.FLAG_PHASE3_ANALYSIS_ACTION: # fix to True in prod
+    
+            if (cfg.SECTION_DISPLAY_ON):
+                content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_ANALYSIS_XAI_1)
+                section_display_content("Fase3:Analisi Xai", 
+                                        content_html=content_txt,
+                                        pdf=pdf_report,
+                                        show_plot=True, 
+                                        show_text_in_pdf=True
+                                        )
+            
+            analysis_2_xai(cfg,logger,out_path,x_data,idx_val,dataloader_lr)
+
+            if (cfg.SECTION_DISPLAY_ON):
+                content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_ANALYSIS_XAI_2)
+                section_display_content("Fase3:Analisi Xai", 
+                                        content_html=content_txt,
+                                        pdf=pdf_report,
+                                        show_plot=True, 
+                                        show_text_in_pdf=True
+                                        )
         
-            compare_txt = read_text_for_html(inp_path / cfg.FILE_TXT_REPORT_XAI)
-            section_display_content("Fase3:Report Finale Xai - Disponibile pdf al link github", 
-                                content_html=compare_txt,
-                                pdf=pdf_report,
-                                show_plot=True, 
-                                show_text_in_pdf=True)
+        if cfg.FLAG_PHASE2_COMPARE_ACTION: # fix to True in prod
         
-                 
+            if (cfg.SECTION_DISPLAY_ON):
+                content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_COMPARE_XAI_1)
+                section_display_content("Fase3:Confronti Xai", 
+                                        content_html=content_txt,
+                                        pdf=pdf_report,
+                                        show_plot=True, 
+                                        show_text_in_pdf=True
+                                        )
+            
+            compare_2_xai(cfg,logger,out_path,x_data,idx_val)
+        
+        
+            if (cfg.SECTION_DISPLAY_ON):
+                content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_COMPARE_XAI_2)
+                section_display_content("Fase2:Confronti Xai", 
+                                        content_html=content_txt,
+                                        pdf=pdf_report,
+                                        show_plot=True, 
+                                        show_text_in_pdf=True
+                                        )
+  
+  
+  
+  
+  
+  
+               
 def phase_2_xai( cfg,
                  logger,
                  inp_path,
@@ -688,20 +725,24 @@ def phase_2_xai( cfg,
     selected_images , position_images  = {} , []
     if cfg.FLAG_PHASE2_INSPECT_ACTION: # fix to False in prod
 
-        if (cfg.SECTION_DISPLAY_ON):
-            content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_ANALYSIS_XAI_1)
-            section_display_content("Fase2:Analisi Xai", content_html=content_txt)
+        
         
         selected_images , position_images = inspect_2_xai( cfg, x_data,y_data,idx_val)    
        
-    if cfg.FLAG_PHASE2_ANALYSIS_ACTION: # fix to True in prod
+    # start delete after here code phase3
+    if cfg.FLAG_PHASE2_ANALYSIS_ACTION: # fix to False in prod
+    
+        if (cfg.SECTION_DISPLAY_ON):
+            content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_ANALYSIS_XAI_1)
+            section_display_content("Fase2:Analisi Xai", content_html=content_txt)
+            
         analysis_2_xai(cfg,logger,out_path,x_data,idx_val,dataloader_lr)
 
         if (cfg.SECTION_DISPLAY_ON):
             content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_ANALYSIS_XAI_2)
             section_display_content("Fase2:Analisi Xai", content_html=content_txt)
         
-    if cfg.FLAG_PHASE2_COMPARE_ACTION: # fix to True in prod
+    if cfg.FLAG_PHASE2_COMPARE_ACTION: # fix to False in prod
         
         if (cfg.SECTION_DISPLAY_ON):
             content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_COMPARE_XAI_1)
@@ -713,12 +754,9 @@ def phase_2_xai( cfg,
         if (cfg.SECTION_DISPLAY_ON):
             content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_COMPARE_XAI_2)
             section_display_content("Fase2:Confronti Xai", content_html=content_txt)
+    # end delete after here code phase3
         
         
-            
-    
-    
-
 def phase_1_train(cfg,
                 logger,
                 out_path,
@@ -970,19 +1008,20 @@ def main(cfg=CONFIG, logger=LOGGER):
             section_display_title( "Fase2:Training CNN - Eseguire solo con GPU", 
                                    "Debug GradCam , Metriche , Matrice di Confusione , Grafico a Barre F1_SCORE per Classi")
                                    
-        logger.debug("Before Run Fase 1")                       
         phase_1_train(cfg, logger, out, flag_pretrained)
-        logger.debug("After Run Fase 1")   
       
-    logger.debug("Start Check Fase 2")  
     if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_2 ):
         phase_2_xai(cfg, logger, inp, out)
 
-    logger.debug("Start Check Fase 3")
     if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_3 ):
         logger.debug("Before Run Fase 3") 
         phase_3_xai(cfg, logger, inp , out)
         logger.debug("Before Run Fase 3") 
+        
+    if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_4 ):
+        logger.debug("Before Run Fase 4") 
+        phase_4_xai(cfg, logger, inp , out)
+        logger.debug("Before Run Fase 4") 
         
     logger.debug("Programma Terminato")
 

@@ -36,6 +36,7 @@ class ConfigConstantsDefault:
     RUN_PHASE_1: int = 1                  
     RUN_PHASE_2: int = 2                  
     RUN_PHASE_3: int = 3                                    
+    RUN_PHASE_4: int = 4                                    
     LR_EXPECTED_VAL_ACC = (0.90, 0.94)    # design: about 0.92 (phase 0: 0.9222)
     GAP_EXPECTED = (0.03, 0.07)           # design: 4-6 points (phase 0: 4.78 on validation)
     SECTION_DISPLAY_ON: bool = True      # True -> head only, display help online
@@ -140,7 +141,8 @@ class ConfigConstantsDefault:
     MASK_MODE: str = "digit"   
     # intensity above which a pixel belongs to the digit          
     MASK_THRESHOLD: float = 0.1 # 0.1 , 0.2 , 0.25          
-    MASK_DILATION: int = 1   # test 0 and 1
+    # MASK_DILATION: int = 1   # test 1 OK
+    MASK_DILATION: int = 0   # test 0 
     TOPK_FRACTION: float = 0.1  # or 0.2
     COMPUTE_FAITHFULNESS: bool = False   # deletion curves
     DELETION_STEPS: int = 10
@@ -150,6 +152,7 @@ class ConfigConstantsDefault:
     INPUT_DIR: str = ROOT_DIR / "inputs"
     
     FILE_TXT_CONTENTS_PHASE2_XAI: str = "contents_phase2_xai.txt" 
+    FILE_TXT_CONTENTS_PHASE3_XAI: str = "contents_phase3_xai.txt"
     FILE_TXT_CONTENTS_ANALYSIS_XAI_1: str = "contents_analysis_xai_1.txt" 
     FILE_TXT_CONTENTS_ANALYSIS_XAI_2: str = "contents_analysis_xai_2.txt" 
     FILE_TXT_RESULTS_XAI: str = "results_metrics_xai.txt" 
@@ -176,10 +179,15 @@ class ConfigConstantsDefault:
     RELU_MAX_REF_DIFF = 1e-3
 
     IN_NOTEBOOK = "ipykernel" in sys.modules
-    FLAG_PHASE2_GENERATE_ACTION: bool = False
-    FLAG_PHASE2_INSPECT_ACTION: bool = False
-    FLAG_PHASE2_ANALYSIS_ACTION: bool = True
-    FLAG_PHASE2_COMPARE_ACTION: bool = True
+    FLAG_PHASE1_TRAINING_ACTION: bool = False # True in prod
+    FLAG_PHASE2_GENERATE_ACTION: bool = True # True in prod
+    FLAG_PHASE2_INSPECT_ACTION: bool = False # False in prod ?
+    FLAG_PHASE2_ANALYSIS_ACTION: bool = False # True in prod
+    FLAG_PHASE2_COMPARE_ACTION: bool = False # True in prod
+    
+    FLAG_PHASE3_ANALYSIS_ACTION: bool = True # True in prod
+    FLAG_PHASE3_COMPARE_ACTION: bool = True # True in prod
+    FLAG_PHASE4_INTERPRETABLE_BY_DESIGN_ACTION : bool = False
 
     THRESHOLDS = { 
                    "backend_max_seconds_per_image": 15.0,    # LIME / SHAP backend accepted if <= (T4)
