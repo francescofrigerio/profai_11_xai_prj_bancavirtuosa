@@ -606,15 +606,18 @@ def compare_2_xai(cfg,
                             f"Valori ammessi: {list(GROUP_SETS_BY_MODE.keys())}"
                         )
     active_groups = GROUP_SETS_BY_MODE[selected_mode]
-    logger.info("Selezione gruppi XAI attiva: mode=%s -> %s", selected_mode, list(active_groups.keys()))
+    logger.debug("Selezione gruppi XAI attiva: mode=%s -> %s", selected_mode, list(active_groups.keys()))
     
+    if (cfg.SECTION_DISPLAY_ON):
+            section_display_title( "Fase2:Compare XAI -", 
+                                    "Comparazione tra Grad-CAM,IG , Occlusion Lime Shap sulla griglia 28x28. "  
+            section_display_title( "Fase2:Compare LR CNN -", 
+                                    "Comparazione tra LR CNN sulla griglia 28x28. "                              
     for group in active_groups:     
         _json_path = out_path / f"stage2_maps_{group}.json"  
         logger.info(f"start {_json_path}")
         
-        if (cfg.SECTION_DISPLAY_ON):
-            section_display_title( "Fase2:Compare XAI -", 
-                                    "Comparazione tra Grad-CAM,IG , Occlusion Lime Shap sulla griglia 28x28."
+        
                                  )
         # compare Integrated Gradients Shap ecc
         comparisons_maps_cnn = run_comparison_maps_cnn(cfg,val_loader_lr, _json_path,logger)

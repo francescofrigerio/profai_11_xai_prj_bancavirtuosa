@@ -1,17 +1,17 @@
 Verifiche Confronti a Coppia            Ipotesi
 -----------------------------------------------------------------------------------------------
-IG vs SHAP                              Affinit‡ tra SHAP e Integrated Gradients
-                                        perchÈ entrambi si basano sui gradienti
+IG vs SHAP                              Affinit√† tra SHAP e Integrated Gradients
+                                        perch√© entrambi si basano sui gradienti
                                         L'accordo potrebbe essere alto.(da verificare)
 
-Occlusion LIME                          Affinit‡ metodi basati su perturbazione.
+Occlusion LIME                          Affinit√† metodi basati su perturbazione.
                                         L'accordo potrebbe essere moderato.(da verificare)
                                         Un disaccordo non implica automaticamente un errore
                                         a causa del fatto che LIME produce intrinsicamente rumore.
 
 Grad-CAM altre                          utile per studiare l'effetto della risoluzione:
                                         l'accordo, che sale con risoluzione grossolana,
-                                        puÚ dipendere da quanto sono estese le regioni selezionate
+                                        pu√≤ dipendere da quanto sono estese le regioni selezionate
                                         e dal ridimensionamento, non solo dalla tecnica.
 
 
