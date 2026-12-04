@@ -1,0 +1,22 @@
+Verifiche Confronti a Coppia            Esito
+-----------------------------------------------------------------------------------------------
+IG vs SHAP                              Affinità tra SHAP e Integrated Gradients
+                                        L'accordo e' alto. ?
+
+Occlusion vs LIME                       Affinità metodi basati su perturbazione.
+                                        L'accordo e' moderato. ?
+                                        Un disaccordo non implica automaticamente un errore
+                                        a causa del fatto che LIME produce intrinsicamente rumore.
+
+Grad-CAM vs Shap                          
+Grad-CAM vs Lime                          
+Grad-CAM vs Occlusion                          
+Grad-CAM vs IG
+
+LR vs CNN
+                                        
+                                        
+                                        
+
+
+                                        

@@ -14,5 +14,10 @@ Grad-CAM altre                          utile per studiare l'effetto della risol
                                         può dipendere da quanto sono estese le regioni selezionate
                                         e dal ridimensionamento, non solo dalla tecnica.
 
+LR vs CNN                               Il confronto tra LR e CNN è utile per capire se la CNN 
+                                        guarda gli stessi tratti della LR confrontando le rappresentazioni spaziali, 
+					usando le mappe LR e CNN dello stesso target,
+                                        per esempio quando entrambe fanno una previsione corretta quando disponibile.
+
 
                                         

@@ -608,12 +608,13 @@ def compare_2_xai(cfg,
     active_groups = GROUP_SETS_BY_MODE[selected_mode]
     logger.debug("Selezione gruppi XAI attiva: mode=%s -> %s", selected_mode, list(active_groups.keys()))
     
-    if (cfg.SECTION_DISPLAY_ON):
-            section_display_title( "Fase2:Compare XAI -", 
-                                    "Comparazione tra Grad-CAM,IG , Occlusion Lime Shap sulla griglia 28x28. "  )
-                                    
-            section_display_title( "Fase2:Compare LR CNN -", 
-                                    "Comparazione tra LR CNN sulla griglia 28x28. "  )                           
+    # if (cfg.SECTION_DISPLAY_ON):
+    #         section_display_title( "Fase2:Compare XAI -", 
+    #                                 "Comparazione tra Grad-CAM,IG , Occlusion Lime Shap sulla griglia 28x28. "  )
+    #                                 
+    #         section_display_title( "Fase2:Compare LR CNN -", 
+    #                                 "Comparazione tra LR CNN sulla griglia 28x28. "  )                           
+    
     for group in active_groups:     
         _json_path = out_path / f"stage2_maps_{group}.json"  
         logger.debug(f"start {_json_path}")
@@ -705,12 +706,19 @@ def phase_2_xai( cfg,
             section_display_content("Fase2:Analisi Xai", content_html=content_txt)
         
     if cfg.FLAG_COMPARE_ACTION: # fix to True in prod
-        compare_2_xai(cfg,logger,out_path,x_data,idx_val)
         
         if (cfg.SECTION_DISPLAY_ON):
-            logger.info(f"Before read file {cfg.FILE_TXT_COMPARE_XAI}")
-            content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_COMPARE_XAI)
+            content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_COMPARE_XAI_1)
             section_display_content("Fase2:Analisi Xai", content_html=content_txt)
+            
+        compare_2_xai(cfg,logger,out_path,x_data,idx_val)
+        
+        
+        if (cfg.SECTION_DISPLAY_ON):
+            content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_COMPARE_XAI_2)
+            section_display_content("Fase2:Analisi Xai", content_html=content_txt)
+        
+        
             
     
     

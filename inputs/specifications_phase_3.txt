@@ -23,8 +23,5 @@ la DenseNet rispetto a un modello lineare classico.
         è la Regressione Logistica visto che la struttura matematica del modello è intrinsicamente leggibile e ispezionabile, 
         senza bisogno di algoritmi esterni di XAI (come Grad-CAM, LIME o SHAP) per capire come arriva alla decisione.
         
-        Il confronto tra LR e CNN è utile per capire se la CNN guarda gli stessi tratti della LR
-        confrontando le rappresentazioni spaziali, usando le mappe LR e CNN dello stesso target,
-        per esempio quando entrambe fanno una previsione corretta quando disponibile.
                                         
 
