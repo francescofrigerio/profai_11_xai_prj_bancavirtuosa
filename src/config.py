@@ -180,7 +180,7 @@ class ConfigConstantsDefault:
 
     IN_NOTEBOOK = "ipykernel" in sys.modules
     FLAG_PHASE1_TRAINING_ACTION: bool = False # True in prod
-    FLAG_PHASE2_GENERATE_ACTION: bool = True # True in prod
+    FLAG_PHASE2_GENERATE_ACTION: bool = False # True in prod
     FLAG_PHASE2_INSPECT_ACTION: bool = False # False in prod ?
     FLAG_PHASE2_ANALYSIS_ACTION: bool = False # True in prod
     FLAG_PHASE2_COMPARE_ACTION: bool = False # True in prod

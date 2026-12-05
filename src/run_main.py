@@ -32,7 +32,7 @@ from utility import  load_images_by_class , read_text_for_html
 
 
 from logger import LOGGER
-from metrics import accuracy, confusion, macro_f1, quadrants 
+from metrics import accuracy, confusion, macro_f1, quadrants , summarize_xai_comparisons 
 from outputs import plot_predict_info , plot_quadrants_balance_info
 from outputs import section_display_title , section_display_content 
 from training import get_device, get_trained_model , evaluate_model
@@ -424,7 +424,8 @@ def analysis_2_xai(cfg,
                    out_path,
                    x_data=None,
                    idx_val_lr=None,
-                   dataloader=None ):
+                   dataloader=None,
+                   pdf_report=None ):
     """
           X_data = X_val_lr must be the same value of the function compare 2 xai
           In the next version we can modify both to pass argument instead of
@@ -471,7 +472,16 @@ def analysis_2_xai(cfg,
     active_groups = GROUP_SETS_BY_MODE[selected_mode]
     logger.debug("Selezione gruppi XAI attiva: mode=%s -> %s", selected_mode, list(active_groups.keys()))
     
-    masks = {}                                                                               
+    masks = {}   
+    
+    if cfg.SECTION_DISPLAY_ON:
+        section_display_title( "Fase2:Analisi XAI -", 
+                                "Metriche e Grafici di dettaglio",
+                                pdf=pdf_report,
+                                show_plot=True, 
+                                show_text_in_pdf=True 
+                             )   
+                                                                                                             
     for group in active_groups:
         logger.debug(f"start {group}")     
         _json_path = out_path / f"stage2_maps_{group}.json"  
@@ -481,7 +491,9 @@ def analysis_2_xai(cfg,
                                        cfg=cfg,
                                        save_path=out_path / f"mask_sensitivity_{group}.png",
                                        title=group,
-                                       show_plot=False
+                                       pdf=pdf_report,
+                                       show_plot=False, 
+                                       show_text_in_pdf=True 
                                    )
         # check json map file 
         validate_maps_json_positions(_json_path, val_loader_lr,idx_position_orig)
@@ -491,10 +503,7 @@ def analysis_2_xai(cfg,
                                                     X_data=X_val_lr,
                                                     cfg=cfg)
                     
-        if cfg.SECTION_DISPLAY_ON:
-            section_display_title( "Fase2:Analisi XAI -", 
-                                    "Metriche e Grafici di dettaglio"
-                                 )   
+        
         # iterate a dict element
         for digit , examples in (selected.items()):
             # iterate a thickness element
@@ -516,13 +525,19 @@ def analysis_2_xai(cfg,
                                     thresholds=(0.1, 0.2),
                                     dilations=(0, 1),
                                     save_path=out_path / f"mask_{group}_digit{digit}_{thickness}_{example_idx}.png",
-                                    thickness=thickness_desc
+                                    thickness=thickness_desc,
+                                    pdf=pdf_report,
+                                    show_plot=True, 
+                                    show_text_in_pdf=True 
                                     )
                                     
                                     
     if cfg.SECTION_DISPLAY_ON:
             section_display_title( "Fase2:Analisi XAI -", 
-                                    "Metriche e Grafici Globali"
+                                    "Metriche e Grafici Globali",
+                                    pdf=pdf_report,
+                                    show_plot=True, 
+                                    show_text_in_pdf=True 
                                  )   
                             
     json_paths_by_group = { group: out_path / f"stage2_maps_{group}.json"
@@ -530,7 +545,10 @@ def analysis_2_xai(cfg,
                           }
                       
     plot_metrics_xai_all(filename=out_path / "xai_metrics_all_2.csv",
-                        save_path=out_path / f"xai_cnn_deletion_summary")
+                        save_path=out_path / f"xai_cnn_deletion_summary",
+                        pdf=pdf_report,
+                        show_plot=True, 
+                        show_text_in_pdf=True )
         
     plot_mask_sensitivity_all(json_paths_by_group=json_paths_by_group,
                               X_data=X_val_lr,
@@ -539,18 +557,24 @@ def analysis_2_xai(cfg,
                               dilations=(0, 1),
                               idx_to_pos=idx_position_orig,
                               save_path=out_path / "mask_sensitivity_all_groups.png",
-                              show_plot=True )
+                              pdf=pdf_report,
+                              show_plot=True, 
+                              show_text_in_pdf=True  )
 
    
     plot_mask_metrics_summary( filename=out_path / "xai_metrics_all_2.csv",
                                target_name="true",
                                save_path=out_path / "mask_metrics_summary_true.png",
-                               show_plot=True
+                               pdf=pdf_report,
+                               show_plot=True, 
+                               show_text_in_pdf=True 
                              )
     plot_mask_metrics_summary( filename=out_path / "xai_metrics_all_2.csv",
                                target_name="pred_cnn",
                                save_path=out_path / "mask_metrics_summary_pred_cnn.png",
-                               show_plot=True
+                               pdf=pdf_report,
+                               show_plot=True, 
+                               show_text_in_pdf=True 
                              )
 
 
@@ -559,7 +583,8 @@ def compare_2_xai(cfg,
                    out_path,
                    x_data=None,
                    idx_val_lr=None ,
-                   dataloader=None ):
+                   dataloader=None,
+                   pdf_report=None ):
     """
           compare xai techniques
     """
@@ -606,18 +631,30 @@ def compare_2_xai(cfg,
         # compare Integrated Gradients Shap ecc
         comparisons_maps_cnn = run_comparison_maps_cnn(cfg,val_loader_lr, _json_path,logger)
         if len(comparisons_maps_cnn):
-            plot_spearman_vs_iou( f"{group} - ACCORDO TRA MAPPE (Spearman e IoU top-k)", 
+            df_metrics = plot_spearman_vs_iou( f"{group} - ACCORDO TRA MAPPE (Spearman e IoU top-k)", 
                                   comparisons_maps_cnn,
-                                  save_path=out_path / f"spearman_vs_iou_{group}_maps_cnn")   
+                                  save_path=out_path / f"spearman_vs_iou_{group}_maps_cnn",
+                                  pdf=pdf_report,
+                                  show_plot=True, 
+                                  show_text_in_pdf=True ) 
+                                  
+            summarize_xai_comparisons(df_metrics,
+                                      save_path=save_path=out_path / f"xai_comparison_statistics_{group}.csv")  
             
         # compare cnn and lr 
         comparisons_cnn_lr = run_comparison_cnn_lr(cfg,val_loader_lr,_json_path,logger)  
         if len(comparisons_cnn_lr):
             logger.info(f"start plot on  {_json_path}")
-            plot_spearman_vs_iou( f"{group} - ACCORDO LR CNN (Spearman e IoU top-k)", 
+            df_metrics = plot_spearman_vs_iou( f"{group} - ACCORDO LR CNN (Spearman e IoU top-k)", 
                                   comparisons_cnn_lr,
-                                  save_path=out_path / f"spearman_vs_iou_{group}_cnn_lr" )   
-                                                                         
+                                  save_path=out_path / f"spearman_vs_iou_{group}_cnn_lr",
+                                  pdf=pdf_report,
+                                  show_plot=True, 
+                                  show_text_in_pdf=True )  
+                                   
+            summarize_xai_comparisons(df_metrics,
+                                      save_path=save_path=out_path / f"xai_comparison_statistics_{group}.csv")
+                                                                            
         logger.debug(f"end {_json_path}") 
                 
     return 
@@ -669,7 +706,7 @@ def phase_3_xai( cfg,
                                         show_text_in_pdf=True
                                         )
             
-            analysis_2_xai(cfg,logger,out_path,x_data,idx_val,dataloader_lr)
+            analysis_2_xai(cfg,logger,out_path,x_data,idx_val,dataloader_lr,pdf_report)
 
             if cfg.SECTION_DISPLAY_ON:
                 content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_ANALYSIS_XAI_2)
@@ -691,7 +728,7 @@ def phase_3_xai( cfg,
                                         show_text_in_pdf=True
                                         )
             
-            compare_2_xai(cfg,logger,out_path,x_data,idx_val)
+            compare_2_xai(cfg,logger,out_path,x_data,idx_val,pdf_report)
         
         
             if cfg.SECTION_DISPLAY_ON:

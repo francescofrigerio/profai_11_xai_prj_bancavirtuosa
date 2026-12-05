@@ -8,6 +8,7 @@ import torch.nn.functional as F
 from scipy.stats import rankdata
 from scipy.stats import spearmanr
 import math
+import pandas as pd
 
 
 from utility import to_grid28
@@ -592,6 +593,12 @@ def compare_spatial_maps_old(map_a, map_b, top_fraction=0.10):
     """
         This function accepts xai map and compare what i wish
         for example spearman vs iou. 
+        
+        With top_fraction=0.1, 
+        the IoU depends on the selection threshold chosen. 
+        This is a valid choice, but the result does not describe the entire map: 
+        it only describes the overlap of the most important regions.
+        to test sensitivity could be positive try with 5% and 20%
     """
     a = np.asarray(map_a, dtype=float).squeeze()
     b = np.asarray(map_b, dtype=float).squeeze()
@@ -609,17 +616,91 @@ def compare_spatial_maps_old(map_a, map_b, top_fraction=0.10):
 
     rho = float(spearmanr(a_abs, b_abs)[0])
 
+    # Detect k-value from multiply
+    # the number of maps's element
+    # for top_fraction(0.1) then round.
     k = max(1, math.ceil(top_fraction * a_abs.size))
+    
+    # np.argpartition(a_abs, -k) returns the indices of the elements, organized 
+    # such that the k largest values ​​are placed at the end of the array. 
+    # [-k:] selects the indices of the last k elements—that is, 
+    # those corresponding to the largest values.
+    # a type set allowe to easily calculate intersections and unions.
     top_a = set(np.argpartition(a_abs, -k)[-k:])
     top_b = set(np.argpartition(b_abs, -k)[-k:])
 
+    # The actual calculation of the IoU 
+    # INTERSECTION  op_a & top_b:-> pixels selected by both maps.
+    # UNION         top_a | top_b-> pixels selected by at least one of the two maps.
     union = top_a | top_b
+    # The ratio measures the extent to which the two regions overlap.
     iou_top = len(top_a & top_b) / len(union) if union else 0.0
 
     return {"spearman_abs": rho,
             "iou_top": float(iou_top),
             "top_fraction": top_fraction,
         }
+
+
+
+
+def summarize_xai_comparisons(df_metrics,save_path=None):
+    """
+        For each pair—calculated separately for pred_cnn and true
+        this function computes the mean, median, standard deviation, 
+        and the 25/75 and 5/95 interquartile ranges for both the Spearman 
+        correlation and the IoU. 
+        This makes it possible to verify whether the trends 
+        observed in individual examples within the input file are indeed 
+        present across the entire sample. 
+        
+        Interpretation of metrics:
+        - Mean and median: the average level of agreement between the maps.
+        - Standard deviation: the degree of variation in agreement between the images.
+        - IQR (Interquartile Range): the dispersion of the middle 50% of the results.
+        - 5th–95th percentile range: the extent of variability within the middle 90% of the results.
+        
+        The median is particularly useful if there are any images with a correlation 
+        that differs significantly from the others, as it is less affected by extreme values.
+    """
+
+    grouped = df_metrics.groupby( ["target", "pair"],
+                                  observed=True
+                              )
+
+    summary = grouped.agg( n=("spearman_abs", "count"),
+                              # Spearman
+                              spearman_mean=("spearman_abs", "mean"),
+                              spearman_median=("spearman_abs", "median"),
+                              spearman_std=("spearman_abs", "std"),
+                              spearman_q05=("spearman_abs", lambda x: x.quantile(0.05)),
+                              spearman_q25=("spearman_abs", lambda x: x.quantile(0.25)),
+                              spearman_q75=("spearman_abs", lambda x: x.quantile(0.75)),
+                              spearman_q95=("spearman_abs", lambda x: x.quantile(0.95)),
+                              # IoU
+                              iou_mean=("iou_top", "mean"),
+                              iou_median=("iou_top", "median"),
+                              iou_std=("iou_top", "std"),
+                              iou_q05=("iou_top", lambda x: x.quantile(0.05)),
+                              iou_q25=("iou_top", lambda x: x.quantile(0.25)),
+                              iou_q75=("iou_top", lambda x: x.quantile(0.75)),
+                              iou_q95=("iou_top", lambda x: x.quantile(0.95)),
+                          ).reset_index()
+
+    # Width of the intervals
+    summary["spearman_IQR"] = ( summary["spearman_q75"] - summary["spearman_q25"])
+    summary["iou_IQR"] = (summary["iou_q75"] - summary["iou_q25"])
+
+    print(summary.to_string(index=False))
+
+    summary.to_csv( "xai_comparison_statistics.csv",
+                    index=False
+    )
+
+    return summary
+
+
+
 
 
 

@@ -295,36 +295,7 @@ def plot_maps_grid(rows, target_key, names, cfg, X_data, title, path, logger, ma
         plt.close(fig)
 
 
-def plot_deletion_curves_old(metrics, meta, fractions, path,logger):
-    """
-        plot deletion curves 
-    """
 
-    fig, ax = plt.subplots(figsize=(8, 5))
-
-    ax.plot(fractions,meta["del_curve_random"],linestyle="--",label="Random baseline")
-
-    for name, values in metrics.items():
-        ax.plot(fractions,values["del_curve"],marker="o",label=name)
-
-    ax.set_xlabel("Percentuale di pixel rimossi")
-    ax.set_ylabel("Probabilità della classe target")
-    ax.set_title("Deletion curves")
-    ax.legend()
-    ax.grid(True, alpha=0.3)
-
-    try:
-        fig.tight_layout()
-        fig.savefig(path, dpi=150)
-        try:
-            display(Image(str(path)))
-        except Exception:
-            logger.exception("Impossibile mostrare %s", path)
-    finally:
-        # fig.clear()
-        plt.close(fig)
-
-# def plot_deletion_curves_old(metrics, meta, fractions, path,logger):
 def plot_deletion_curves( metrics, meta, fractions, path=None, logger=None, group=None,target=None,index=None,show_plot=False):
     """
         This function prepares a curve data for a sample and view it under flag condition.
@@ -393,7 +364,9 @@ def plot_deletion_curves( metrics, meta, fractions, path=None, logger=None, grou
 
 def plot_deletion_curves_all( records,target,save_path=None,
                                 group_order=("both_ok", "lr_ko_cnn_ok", "lr_ok_cnn_ko", "both_ko"),
-                                show_plot=False):
+                                pdf=None,
+                                show_plot=True, 
+                                show_text_in_pdf=False ):
     """
         This function aggregates and views the deletion for group and target.
         It creates a panel for each group for the selected target. 
@@ -476,10 +449,20 @@ def plot_deletion_curves_all( records,target,save_path=None,
 
         fig.tight_layout()
         if save_path is not None:
-            fig.savefig(save_path, dpi=150, bbox_inches="tight")
+            # fig.savefig(save_path, dpi=150, bbox_inches="tight")
+            save_fig(fig,cfg,
+                     save_path,
+                     pdf=pdf, 
+                     show_plot=False,
+                     dpi=150, 
+                     bbox_inches="tight")
+                     
         if show_plot:
             plt.show()
 
+        if show_text_in_pdf and pdf is not None:
+            text_to_pdf_page( pdf,title="CURVA DI DELETION",text="COMMENTO DEL GRAFICO",show_plot=False)
+            
         return fig
     finally:
         plt.close(fig)
@@ -524,7 +507,10 @@ def inspect_digit_masks(positions, X_data, cfg):
 
 
 def plot_metrics_xai_all(filename=None,
-                         save_path=None):
+                         save_path=None,
+                         pdf=None,
+                         show_plot=True, 
+                         show_text_in_pdf=False):
     """
         plot metrics for final report 
     """
@@ -552,8 +538,9 @@ def plot_metrics_xai_all(filename=None,
                 errorbar="sd",
                 ax=axes[0],
             )
-            
-        axes[0].set_title("CNN Deletion AUC (del_auc) per Gruppo e Tecnica")
+           
+        title = "CNN Deletion AUC (del_auc) per Gruppo e Tecnica"
+        axes[0].set_title(title)
         axes[0].set_xlabel("Gruppo")
         axes[0].set_ylabel("del_auc (media ± dev. std)")
         axes[0].tick_params(axis="x", rotation=15)
@@ -579,10 +566,18 @@ def plot_metrics_xai_all(filename=None,
         plt.tight_layout()
     
         if save_path is not None:
-            # fig.savefig("xai_cnn_deletion_summary.png", dpi=150, bbox_inches="tight")
-            fig.savefig(f"{save_path}.png", dpi=150, bbox_inches="tight")
+            # fig.savefig(f"{save_path}.png", dpi=150, bbox_inches="tight")
+            save_fig(fig,cfg,
+                     f"{save_path}.png",
+                     pdf=pdf, 
+                     show_plot=False,
+                     dpi=150, 
+                     bbox_inches="tight")
         
         plt.show()
+        
+        if show_text_in_pdf and pdf is not None:
+            text_to_pdf_page( pdf,title=title,text="COMMENTO DEL GRAFICO",show_plot=False)
     
     finally:
         plt.close(fig)
@@ -605,7 +600,7 @@ def plot_mask_sensitivity( json_path,
                             dilations=(0, 1),
                             save_path=None,
                             title="",
-                            show_plot=False
+                            show_plot=True
                         ):
     """
         Detect masks for all JSON images and compare mean selected pixel fractions
@@ -681,10 +676,11 @@ def plot_mask_sensitivity( json_path,
 
         if save_path is not None:
             fig.savefig(save_path, dpi=150, bbox_inches="tight")
-
+            
         if show_plot:
             plt.show()
             print(summary_df.to_string(index=False))
+
 
     # return summary_df, masks, fig  
     finally:
@@ -700,7 +696,9 @@ def plot_mask_sensitivity_all( json_paths_by_group,
                               dilations=(0, 1),
                               idx_to_pos=None,
                               save_path=None,
-                              show_plot=False,
+                              pdf=None,
+                              show_plot=True, 
+                              show_text_in_pdf=False
                           ):
     """
          Compare la sensitivuty of frac mask between different groups
@@ -794,22 +792,34 @@ def plot_mask_sensitivity_all( json_paths_by_group,
     for ax in axes[len(groups):]:
         ax.set_visible(False)
 
-    fig.suptitle("Sensibilità della frazione di maschera per gruppo")
+    title = "Sensibilità della frazione di maschera per gruppo"
+    fig.suptitle(title)
     fig.tight_layout()
 
     if save_path is not None:
-        fig.savefig(save_path, dpi=150, bbox_inches="tight")
+        # fig.savefig(save_path, dpi=150, bbox_inches="tight")
+        save_fig(fig,cfg,
+                     save_path,
+                     pdf=pdf, 
+                     show_plot=False,
+                     dpi=150, 
+                     bbox_inches="tight")
 
     if show_plot:
         plt.show()
 
+    if show_text_in_pdf and pdf is not None:
+            text_to_pdf_page( pdf,title=title,text="COMMENTO DEL GRAFICO",show_plot=False)
+            
     return summary_df, fig
 
    
 def plot_mask_metrics_summary( filename,
                                 save_path=None,
                                 target_name="true",
-                                show_plot=False
+                                pdf=None,
+                                show_plot=True, 
+                                show_text_in_pdf=False
                                 ):
     """
         The chart conveys three distinct pieces of information: 
@@ -879,15 +889,25 @@ def plot_mask_metrics_summary( filename,
             ax.tick_params(axis="x", rotation=20)
             ax.legend(title="Tecnica")
 
-        fig.suptitle(f"Metriche della maschera e delle spiegazioni — target={target_name}")
+        title = f"Metriche della maschera e delle spiegazioni — target={target_name}"
+        fig.suptitle(title)
         fig.tight_layout()
 
         if save_path is not None:
-            fig.savefig(save_path, dpi=150, bbox_inches="tight")
+            # fig.savefig(save_path, dpi=150, bbox_inches="tight")
+            save_fig(fig,cfg,
+                     save_path,
+                     pdf=pdf, 
+                     show_plot=False,
+                     dpi=150, 
+                     bbox_inches="tight")
 
         if show_plot:
             plt.show()
-
+            
+        if show_text_in_pdf and pdf is not None:
+            text_to_pdf_page( pdf,title=title,text="COMMENTO DEL GRAFICO",show_plot=False)
+        
     finally:
         plt.close(fig) 
         
@@ -902,7 +922,10 @@ def plot_masks_for_image (  json_path,
                             thresholds=(0.1, 0.2),
                             dilations=(0, 1),
                             save_path=None,
-                            thickness=""
+                            thickness="",
+                            pdf=None,
+                            show_plot=True, 
+                            show_text_in_pdf=False
                         ):
     """
         This function views the original image with mask overlaps
@@ -977,15 +1000,30 @@ def plot_masks_for_image (  json_path,
         fig.tight_layout()
 
         if save_path is not None:
-            fig.savefig(save_path, dpi=150, bbox_inches="tight")
+            # fig.savefig(save_path, dpi=150, bbox_inches="tight")
+            save_fig(fig,cfg,
+                     save_path,
+                     pdf=pdf, 
+                     show_plot=False,
+                     dpi=150, 
+                     bbox_inches="tight")
 
         plt.show()
+        
+        if show_text_in_pdf and pdf is not None:
+            text_to_pdf_page( pdf,title=_title,text="COMMENTO DEL GRAFICO",show_plot=False)
+        
     # return fig
     finally:
         plt.close(fig) 
 
 
-def plot_spearman_vs_iou(title,comparisons, save_path=None):
+def plot_spearman_vs_iou(title,
+                         comparisons, 
+                         save_path=None,
+                         pdf=None,
+                         show_plot=True, 
+                         show_text_in_pdf=False ):
     """
         The graph relates two different aspects of the agreement between maps. 
         Spearman measures the similarity in the ranking of importance across the entire map; 
@@ -1033,14 +1071,25 @@ def plot_spearman_vs_iou(title,comparisons, save_path=None):
         fig.tight_layout()
 
         if save_path is not None:
-            fig.savefig(f"{save_path}.png" , dpi=150, bbox_inches="tight")
+            # fig.savefig(f"{save_path}.png" , dpi=150, bbox_inches="tight")
+            save_fig(fig,cfg,
+                     f"{save_path}.png",
+                     pdf=pdf, 
+                     show_plot=False,
+                     dpi=150, 
+                     bbox_inches="tight")
             df.to_csv(f"{save_path}.csv", index=False, encoding="utf-8")
 
         plt.show()
         # print(df)
         
+        if show_text_in_pdf and pdf is not None:
+            text_to_pdf_page( pdf,title=title,text="COMMENTO DEL GRAFICO",show_plot=False)
+        
     finally:
         plt.close(fig) 
+        
+    return df
     
     
     

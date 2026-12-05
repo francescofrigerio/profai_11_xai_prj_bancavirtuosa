@@ -107,7 +107,13 @@ def section_display_content(title, content_html="",pdf=None,show_plot=True, show
 
 
 
-def save_fig(fig, cfg, path: Path , pdf=None, show_plot=True) -> None:
+def save_fig(fig, 
+             cfg, 
+             path: Path , 
+             pdf=None, 
+             show_plot=True,
+             dpi=110, 
+             bbox_inches="tight") -> None:
     """
          Colab (IN_NOTEBOOK=True)	
          Codespace (IN_NOTEBOOK=False)
@@ -115,7 +121,7 @@ def save_fig(fig, cfg, path: Path , pdf=None, show_plot=True) -> None:
     """
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.tight_layout()
-    fig.savefig(path, dpi=110, bbox_inches="tight")
+    fig.savefig(path, dpi=dpi, bbox_inches=bbox_inches)
     
     try:
         if cfg.IN_NOTEBOOK:
