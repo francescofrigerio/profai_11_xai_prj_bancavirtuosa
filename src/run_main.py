@@ -47,7 +47,8 @@ from utility import validate_maps_json_positions
 from xai.explore_xai import run_exp , make_gradcam_callback
 
 from xai.generate_xai import run_generate_group_xai_1 , run_generate_group_xai_2
-from xai.outputs_xai import plot_mask_sensitivity, plot_mask_sensitivity_all 
+from xai.outputs_xai import plot_mask_sensitivity 
+from xai.outputs_xai import plot_mask_sensitivity_frac_mask , plot_mask_sensitivity_all
 from xai.outputs_xai import plot_masks_for_image , plot_mask_metrics_summary
 from xai.outputs_xai import plot_metrics_xai_all , plot_spearman_vs_iou 
 from xai.outputs_xai import plot_xai_comparison_statistics 
@@ -249,13 +250,6 @@ def generate_2_xai( cfg,
 
         all_results_2[group] = results_2
         all_records_2 += records_2
-    
-    # for target_name in ("pred_cnn", "true"):
-    #     plot_deletion_curves_all(records=records_del,
-    #                             target=target_name,
-    #                             save_path=out_path / f"deletion_curves_all_{target_name}.png",
-    #                             show_plot=True
-    #                             )
     
     if all_records_1:
         with open(out_path / "xai_metrics_all_1.csv", "w", newline="", encoding="utf-8") as f:
@@ -563,16 +557,25 @@ def analysis_2_xai(cfg,
                         show_plot=True, 
                         show_text_in_pdf=True )
         
-    plot_mask_sensitivity_all_frac_mask(json_paths_by_group=json_paths_by_group,
+    plot_mask_sensitivity_frac_mask(json_paths_by_group=json_paths_by_group,
                                         X_data=X_val_lr,
                                         cfg=cfg,
                                         thresholds=(0.1, 0.2),
                                         dilations=(0, 1),
                                         idx_to_pos=idx_position_orig,
-                                        save_path=out_path / "mask_sensitivity_summary_groups.png",
+                                        save_path=out_path / "mask_sensitivity_summary_frac_mask.png",
                                         pdf=pdf_report,
                                         show_plot=True, 
                                         show_text_in_pdf=True  )
+                                        
+    if cfg.SECTION_DISPLAY_ON:
+                content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_SENS_FRAC_MASK)
+                section_display_content("Fase3:Analisi Xai", 
+                                        content_html=content_txt,
+                                        pdf=pdf_report,
+                                        show_plot=True, 
+                                        show_text_in_pdf=True
+                                        )
                               
     plot_mask_sensitivity_all(json_paths_by_group=json_paths_by_group,
                               X_data=X_val_lr,

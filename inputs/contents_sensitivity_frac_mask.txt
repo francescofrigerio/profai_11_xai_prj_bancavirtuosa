@@ -1,0 +1,62 @@
+
+GRAFICO DI SENSIBILITA' PER LA FRAZIONE DELLA MASCHERA
+Il grafico di sensibilità per la frazione della maschera (pixel appartenenti alla maschera / pixel totali dell'immagine)
+serve a verificare quanto cambia la maschera che identifica la cifra quando modifichiamo la parametrizzazione.
+Quindi stiamo spiegando  cosa succede quanto cambia la regione della cifra che utilizzi come riferimento per valutare le spiegazioni.
+
+Parametrizzazione delle metriche di localizzazione spaziale
+
+Parametro Dilation (0 o 1) 
+Aumentando Dilation espandiamo la maschera
+includendo più pixel e aumentando la probabilità di catturare importanza
+
+Con Dilation = 0 La maschera mantiene sostanzialmente i confini originali della cifra.
+
+Con Dilation = 1 La maschera viene espansa, includendo anche pixel vicini al contorno.
+e comprendendo una regione più ampia intorno alla cifra
+
+ESITO PER DILATION ASSE Y: passando da dilation=0 a dilation=1,  la maschera seleziona molti più pixel
+come nel gruppo both_ok:
+- Senza dilatazione: circa il 19% dell'immagine.
+- Con dilatazione: circa il 33%.
+
+Threshold (0.1 o 0.2) È la soglia utilizzata per distinguere i pixel appartenenti alla cifra da quelli appartenenti allo sfondo.
+determina quali pixel vengono inclusi nella maschera.
+ESITO PER THRESHOLD ASSE x :
+Passando da threshold=0.1 a threshold=0.2, la frazione di pixel selezionati diminuisce
+leggermente, sia con dilation 0 sia con dilation 1.
+
+CONCLUSIONI
+Dai grafici si ricavano tre osservazioni:
+1. Dilation ha un effetto importante: espande sensibilmente la regione considerata appartenente alla cifra.
+2. Threshold ha un effetto più contenuto: passando da 0.1 a 0.2 la frazione selezionata diminuisce leggermente.
+3. Il comportamento è simile nei quattro gruppi: non emerge una forte dipendenza dalla correttezza delle classificazioni.
+
+Quindi la dilation sembra essere il parametro che influenza maggiormente la dimensione della maschera.
+e la definizione geometrica della regione
+della cifra sembra avere un comportamento relativamente stabile rispetto ai gruppi di classificazione.
+
+mask share è la maggiore importanza dentro la cifra.
+Infatti misura quanta importanza della spiegazione XAI ricade all'interno della maschera.
+
+Ma se modifichiamo la maschera, modifichiamo anche il risultato di mask_share.
+
+Immaginando che una spiegazione XAI evidenzi una regione intorno al bordo della cifra:
+- Con dilation=0, una parte di quella regione potrebbe rimanere fuori dalla maschera.
+- Con dilation=1, quella stessa parte potrebbe essere inclusa.
+- Di conseguenza, mask_share potrebbe aumentare anche senza modificare minimamente la mappa XAI.
+Questo significa che la valutazione dipende anche da come
+viene definita la maschera di riferimento e quindi dai parametri DILATION e THRESHOLD
+
+Non concluderei però che dilation=1 sia migliore di dilation=0:
+dipende da cosa vuoi considerare come regione appartenente alla cifra.
+La dilatazione potrebbe includere anche pixel di sfondo.
+
+DECISIONE FINALE
+La dilation pari a 1 è stata scelta come configurazione principale
+ per includere un margine attorno al tratto della cifra nella regione di interesse.
+ La sensibilità della frazione di maschera mostra che la dilation aumenta sensibilmente l’area selezionata,
+  mentre il threshold ha un effetto più contenuto. Per verificare che i risultati sulle attribuzioni
+  non dipendano soltanto dall’area della maschera, le metriche sono state confrontate sulle stesse mappe con dilation 0 e 1;
+A  mask_share è quindi interpretata insieme a focus_ratio e all’analisi di sensibilità.
+

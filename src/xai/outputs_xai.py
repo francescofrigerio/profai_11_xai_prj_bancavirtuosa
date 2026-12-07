@@ -689,16 +689,16 @@ def plot_mask_sensitivity( json_path,
     
     return masks
   
-def plot_mask_sensitivity_all_frac_mask( json_paths_by_group,
-                                        X_data,
-                                        cfg,
-                                        thresholds=(0.1, 0.2),
-                                        dilations=(0, 1),
-                                        idx_to_pos=None,
-                                        save_path=None,
-                                        pdf=None,
-                                        show_plot=True, 
-                                        show_text_in_pdf=False
+def plot_mask_sensitivity_frac_mask( json_paths_by_group,
+                                      X_data,
+                                      cfg,
+                                      thresholds=(0.1, 0.2),
+                                      dilations=(0, 1),
+                                      idx_to_pos=None,
+                                      save_path=None,
+                                      pdf=None,
+                                      show_plot=True, 
+                                      show_text_in_pdf=False
                                     ):
     """
          Compare la sensitivuty of frac mask between different groups

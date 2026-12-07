@@ -153,8 +153,11 @@ class ConfigConstantsDefault:
     
     FILE_TXT_CONTENTS_PHASE2_XAI: str = "contents_phase2_xai.txt" 
     FILE_TXT_CONTENTS_PHASE3_XAI: str = "contents_phase3_xai.txt"
+    
+    FILE_TXT_CONTENTS_SENS_FRAC_MASK: str = "contents_sensitivity_frac_mask.txt" 
     FILE_TXT_CONTENTS_ANALYSIS_XAI_1: str = "contents_analysis_xai_1.txt" 
     FILE_TXT_CONTENTS_ANALYSIS_XAI_2: str = "contents_analysis_xai_2.txt" 
+    
     FILE_TXT_RESULTS_XAI: str = "results_metrics_xai.txt" 
     FILE_TXT_COMPARE_XAI_1: str = "contents_compare_xai_1.txt" 
     FILE_TXT_COMPARE_XAI_2: str = "contents_compare_xai_2.txt" 
