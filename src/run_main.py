@@ -487,7 +487,7 @@ def analysis_2_xai(cfg,
     
     if cfg.SECTION_DISPLAY_ON:
         section_display_title( "Fase2:Analisi XAI -", 
-                                "Metriche e Grafici di dettaglio",
+                                "Metriche e Grafici di dettaglio per immagini sottile e spesse",
                                 pdf=pdf_report,
                                 show_plot=True, 
                                 show_text_in_pdf=True 
@@ -496,7 +496,10 @@ def analysis_2_xai(cfg,
     for group in active_groups:
         logger.debug(f"start {group}")     
         _json_path = out_path / f"stage2_maps_{group}.json"  
-                             
+              
+        # check json map file 
+        validate_maps_json_positions(_json_path, val_loader_lr,idx_position_orig)
+                       
         masks = plot_mask_sensitivity( json_path=_json_path,
                                        X_data=X_val_lr,
                                        cfg=cfg,
@@ -506,9 +509,7 @@ def analysis_2_xai(cfg,
                                        show_plot=False, 
                                        show_text_in_pdf=True 
                                    )
-        # check json map file 
-        validate_maps_json_positions(_json_path, val_loader_lr,idx_position_orig)
-       
+        
         # dinamic selected img from current group
         selected = select_thin_thick_from_maps_json(json_path=_json_path,
                                                     X_data=X_val_lr,
@@ -527,6 +528,7 @@ def analysis_2_xai(cfg,
                     thickness_desc = "sottile"
                 else: 
                     thickness_desc = "spessa"
+                    
                 plot_masks_for_image(json_path=_json_path,
                                     item=example, 
                                     idx_to_pos=idx_position_orig, 
@@ -561,13 +563,39 @@ def analysis_2_xai(cfg,
                         show_plot=True, 
                         show_text_in_pdf=True )
         
+    plot_mask_sensitivity_all_frac_mask(json_paths_by_group=json_paths_by_group,
+                                        X_data=X_val_lr,
+                                        cfg=cfg,
+                                        thresholds=(0.1, 0.2),
+                                        dilations=(0, 1),
+                                        idx_to_pos=idx_position_orig,
+                                        save_path=out_path / "mask_sensitivity_summary_groups.png",
+                                        pdf=pdf_report,
+                                        show_plot=True, 
+                                        show_text_in_pdf=True  )
+                              
     plot_mask_sensitivity_all(json_paths_by_group=json_paths_by_group,
                               X_data=X_val_lr,
+                              target_label="pred_cnn",
+                              xai_maps_by_group=json_paths_by_group["maps_cnn"]
                               cfg=cfg,
                               thresholds=(0.1, 0.2),
                               dilations=(0, 1),
                               idx_to_pos=idx_position_orig,
-                              save_path=out_path / "mask_sensitivity_summary_groups.png",
+                              save_path=out_path / "mask_sensitivity_all_groups_pred_cnn",
+                              pdf=pdf_report,
+                              show_plot=True, 
+                              show_text_in_pdf=True  )
+                              
+    plot_mask_sensitivity_all(json_paths_by_group=json_paths_by_group,
+                              X_data=X_val_lr,
+                              target_label="true",
+                              xai_maps_by_group=json_paths_by_group["maps_cnn"]
+                              cfg=cfg,
+                              thresholds=(0.1, 0.2),
+                              dilations=(0, 1),
+                              idx_to_pos=idx_position_orig,
+                              save_path=out_path / "mask_sensitivity_all_groups_true",
                               pdf=pdf_report,
                               show_plot=True, 
                               show_text_in_pdf=True  )

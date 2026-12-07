@@ -688,18 +688,18 @@ def plot_mask_sensitivity( json_path,
             plt.close(fig) 
     
     return masks
-    
-def plot_mask_sensitivity_all( json_paths_by_group,
-                              X_data,
-                              cfg,
-                              thresholds=(0.1, 0.2),
-                              dilations=(0, 1),
-                              idx_to_pos=None,
-                              save_path=None,
-                              pdf=None,
-                              show_plot=True, 
-                              show_text_in_pdf=False
-                          ):
+  
+def plot_mask_sensitivity_all_frac_mask( json_paths_by_group,
+                                        X_data,
+                                        cfg,
+                                        thresholds=(0.1, 0.2),
+                                        dilations=(0, 1),
+                                        idx_to_pos=None,
+                                        save_path=None,
+                                        pdf=None,
+                                        show_plot=True, 
+                                        show_text_in_pdf=False
+                                    ):
     """
          Compare la sensitivuty of frac mask between different groups
     """
@@ -812,6 +812,306 @@ def plot_mask_sensitivity_all( json_paths_by_group,
             text_to_pdf_page( pdf,title=title,text="COMMENTO DEL GRAFICO",show_plot=False)
             
     return summary_df, fig
+      
+def plot_mask_sensitivity_all( json_paths_by_group,
+                              X_data,
+                              target_label,
+                              cfg,
+                              thresholds=(0.1, 0.2),
+                              dilations=(0, 1),
+                              idx_to_pos=None,
+                              save_path=None,
+                              pdf=None,
+                              show_plot=True, 
+                              show_text_in_pdf=False
+                          ):
+    """
+         Compare la sensitivuty of frac mask between different groups
+         
+         Is the greater importance located within the figure an actual property of the XAI explanation, 
+         or does it depend, in part, on the expansion of the mask?
+         To answer this, we must distinguish between three quantities:
+         Metric
+         
+         mask_fraction	How much of the image area is occupied by the mask ?
+         mask_share	How much of the total importance from the XAI map falls within the mask ?
+         
+         focus_ratio	which importance is concentrated within the mask, relative to the mask's area ?
+         
+         target_label params:
+         the localization of importance with respect to two different classes:
+         pred_cnn: the extent to which the map highlights the regions that support the class predicted by the CNN.
+         true: the extent to which the map highlights the regions that support the actual class.
+            
+    """
+
+    rows = []
+
+    for group, json_path in json_paths_by_group.items():
+        data = json.loads(Path(json_path).read_text(encoding="utf-8"))
+        images = data.get("images", [])
+
+        if not images:
+            raise ValueError(f"Nessuna immagine trovata in {json_path}")
+
+        for item in images:
+            image_index = int(item["index"])
+
+            # If avaialable used original ud to find the real positions
+            # into x-data array
+            if idx_to_pos is not None:
+                if image_index not in idx_to_pos:
+                    raise KeyError(
+                        f"index={image_index} del gruppo {group} "
+                        "non presente in idx_to_pos"
+                    )
+                position = int(idx_to_pos[image_index])
+            else:
+                # Valid only if the validation routine has been already running with success
+                # and pos and original pos
+                position = int(item["pos"])
+
+            image = img28(position, X_data, size=cfg.IMAGE_SIZE)
+
+            if image_index not in xai_maps_by_group[group]:
+                raise KeyError(f"Mappe mancanti per index={image_index}, gruppo={group}")
+
+            # image_maps = xai_maps_by_group[group][image_index]
+            # It gets the maps from JSON
+            maps_cnn = item["maps_cnn"]
+
+            # Choice target to analyze
+            target_maps = maps_cnn[target_label]
+            
+            # it gets the maps of different technique
+            image_maps = { technique: values["map"]
+                            for technique, values in target_maps.items()
+                         }
+
+
+            for technique, xai_map in image_maps.items():
+            
+                # It converts the map into numpy array
+                if hasattr(xai_map, "detach"):
+                    xai_map = xai_map.detach().cpu().numpy()
+
+                xai_map = np.asarray(xai_map).squeeze()
+
+                # get absolute value
+                importance = np.abs(xai_map)
+
+                # porting the map on the grid of the mask
+                if importance.shape != image.shape:
+                    importance = to_grid28(importance,cfg.DENSENET_SIZE)
+
+                importance = np.asarray(importance).squeeze()
+
+                if importance.shape != image.shape:
+                    raise ValueError(f"Dimensioni incompatibili: mappa={importance.shape}, "
+                                     f"maschera={image.shape}, index={image_index}"
+                                    )
+
+                total_importance = float(importance.sum())
+
+                for threshold in thresholds:
+                    for dilation in dilations:
+                        mask = digit_mask(image, threshold, dilation)
+
+                        if hasattr(mask, "detach"):
+                            mask = mask.detach().cpu().numpy()
+
+                        mask = np.asarray(mask).squeeze().astype(bool)
+
+
+                        # mask_fraction = area fraction occupy by the mask
+                        mask_fraction = float(mask.mean())
+                        # importance value inside the mask
+                        if total_importance > 1e-12:
+                            mask_share = float(importance[mask].sum() / total_importance)
+                        else:
+                            mask_share = np.nan
+                            
+                        
+                        # focus_ratio = relative importance compare to occupy area
+                        if mask_fraction > 0 and np.isfinite(mask_share):
+                            focus_ratio = mask_share / mask_fraction
+                        else:
+                            focus_ratio = np.nan
+                            
+                        rows.append({ "group": group,
+                                      "target" : target_label,
+                                      "index": image_index,
+                                      "threshold": threshold,
+                                      "dilation": dilation,
+                                      "mask_fraction": mask_fraction,
+                                      "mask_share": mask_share,
+                                      "focus_ratio": focus_ratio
+                                  })
+
+    for_image_df = pd.DataFrame(rows)
+
+    metrics = [ "mask_fraction",
+                "mask_share",
+                "focus_ratio"
+              ]
+    
+    summary_df = ( for_image_df
+                  .groupby(["group", "threshold", "dilation"])[metrics]
+                  .agg(["mean","median", "std", "count"])
+                  .reset_index()
+              )
+              
+    # The difference is get on the same image
+    # with the same tecnique and the same treshold
+    paired_df = for_image_df.pivot_table( index=["group", "index", "technique", "threshold"],
+                                            columns="dilation",
+                                            values=metrics
+                                        )
+
+    paired_rows = []
+
+    if 0 in dilations and 1 in dilations:
+
+        for metric in metrics:
+
+            col_0 = (metric, 0)
+            col_1 = (metric, 1)
+
+            if col_0 not in paired_df.columns or col_1 not in paired_df.columns:
+                continue
+
+            differences = paired_df[col_1] - paired_df[col_0]
+
+            temp = differences.rename(f"delta_{metric}").reset_index()
+
+            paired_rows.append(temp)
+
+    if paired_rows:
+        paired_df = paired_rows[0]
+
+        for temp in paired_rows[1:]:
+            paired_df = paired_df.merge( temp,
+                                          on=["group", "index", "technique", "threshold"],
+                                          how="outer"
+                                       )
+
+        paired_summary_df = ( paired_df
+                              .groupby(["group", "technique", "threshold"])
+                              .agg(["mean", "median", "std", "count"])
+                              .reset_index()
+                            )
+    else:
+        paired_summary_df = pd.DataFrame()
+
+    groups = list(json_paths_by_group)
+    ncols = 2
+    nrows = math.ceil(len(groups) / ncols)
+
+    fig, axes = plt.subplots( nrows,
+                              # ncols,
+                              3,
+                              figsize=(12, 4.5 * nrows),
+                              squeeze=False,
+                          )
+                          
+    metric_titles = { "mask_fraction": "Area occupata dalla maschera",
+                      "mask_share": "Quota di importanza nella maschera",
+                      "focus_ratio": "Concentrazione rispetto all'area"
+                    }
+    
+    #axes = axes.ravel()
+    # for ax, group in zip(axes, groups):
+    for r, group in enumerate(groups):
+    
+        group_df = summary_df[summary_df["group"] == group]
+
+        for c, metric in enumerate(metrics):
+
+            ax = axes[r, c]
+
+            for technique in group_df["technique"].unique():
+
+                technique_df = group_df[group_df["technique"] == technique]
+
+                for dilation in dilations:
+                    subset = group_df[group_df["dilation"] == dilation]
+
+                    if subset.empty:
+                        continue
+                        
+                    ax.errorbar( subset["threshold"],
+                                  subset[(metric, "mean")],
+                                  yerr=subset[(metric, "std")].fillna(0),
+                                  marker="o",
+                                  capsize=3,
+                                  label=f"{technique}, dilation={dilation}"
+                              )
+                              
+        
+        # ax.set_title(group)
+        # ax.set_xlabel("Threshold")
+        # ax.set_ylabel("Frazione media di pixel selezionati")
+        # ax.set_xticks(list(thresholds))
+        # ax.grid(True, alpha=0.3)
+        # ax.legend(title="Dilation")
+        ax.set_title(f"{group}-{target_label}\n{metric_titles[metric]}")
+        ax.set_xlabel("Threshold")
+        ax.set_ylabel(metric)
+        ax.set_xticks(list(thresholds))
+        ax.grid(True, alpha=0.3)
+        
+        if r == 0 and c == 0:
+                ax.legend(title="Tecnica e dilation",
+                          bbox_to_anchor=(1.02, 1),
+                          loc="upper left"
+                            )
+            
+        
+        
+        
+
+    # hide not used panel for example with 3 groups.
+    # for ax in axes[len(groups):]:
+    #    ax.set_visible(False)
+    # title = "Sensibilità della frazione di maschera per gruppo"
+    # fig.suptitle(title)
+    # fig.tight_layout()
+    title = f"Sensibilità delle spiegazioni XAI alla dilatazione della maschera - {target_label}"
+    fig.suptitle(title)
+    fig.tight_layout()
+    
+
+    if save_path is not None:
+        # fig.savefig(save_path, dpi=150, bbox_inches="tight")
+        save_fig(fig,cfg,
+                     f"{save_path}.png",
+                     pdf=pdf, 
+                     show_plot=False,
+                     dpi=150, 
+                     bbox_inches="tight")
+                     
+        for_image_df.to_csv(f"{save_path}_images.csv",
+                            index=False,
+                            encoding="utf-8"
+                        )
+
+        summary_df.to_csv( f"{save_path}_summary.csv",
+                            index=False,
+                            encoding="utf-8"
+                        )
+
+        paired_df.to_csv( f"{save_path}_paired.csv",
+                            index=False,
+                            encoding="utf-8"
+                        )
+    if show_plot:
+        plt.show()
+
+    if show_text_in_pdf and pdf is not None:
+            text_to_pdf_page( pdf,title=title,text="COMMENTO DEL GRAFICO",show_plot=False)
+            
+    # return summary_df, fig
+    return summary_df, paired_df, paired_summary_df, fig
 
    
 def plot_mask_metrics_all( filename,
