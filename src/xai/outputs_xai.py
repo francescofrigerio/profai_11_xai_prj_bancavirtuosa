@@ -814,13 +814,13 @@ def plot_mask_sensitivity_all( json_paths_by_group,
     return summary_df, fig
 
    
-def plot_mask_metrics_summary( filename,
-                                save_path=None,
-                                target_name="true",
-                                pdf=None,
-                                show_plot=True, 
-                                show_text_in_pdf=False
-                                ):
+def plot_mask_metrics_all( filename,
+                          save_path=None,
+                          target_name="true",
+                          pdf=None,
+                          show_plot=True, 
+                          show_text_in_pdf=False
+                          ):
     """
         The chart conveys three distinct pieces of information: 
         - the amount of space occupied by the mask (mask_frac), 
@@ -1018,7 +1018,7 @@ def plot_masks_for_image (  json_path,
         plt.close(fig) 
 
 
-def plot_spearman_vs_iou(title,
+def plot_spearman_vs_iou_old(title,
                          comparisons, 
                          save_path=None,
                          pdf=None,
@@ -1033,7 +1033,9 @@ def plot_spearman_vs_iou(title,
         comparisons: list of dict, one for comparison.
         Every dict have to keep:
         index, pair, spearman_abs, iou_top
+        
     """
+    
     df = pd.DataFrame(comparisons)
 
     required = {"index", "pair", "spearman_abs", "iou_top"}
@@ -1090,6 +1092,280 @@ def plot_spearman_vs_iou(title,
         plt.close(fig) 
         
     return df
+    
+def plot_spearman_vs_iou(title,
+                         comparisons, 
+                         save_path=None,
+                         pdf=None,
+                         show_plot=True, 
+                         show_text_in_pdf=False ):
+    """
+        The graph relates two different aspects of the agreement between maps. 
+        Spearman measures the similarity in the ranking of importance across the entire map; 
+        top-k IoU measures the degree of overlap among the most important pixels. 
+        Each point represents a pair of maps compared for the same image and the same target.
+
+        comparisons: list of dict, one for comparison.
+        Every dict have to keep:
+        index, pair, spearman_abs, iou_top
+        
+        for each image, we have two possible comparisons:
+        - target="pred_cnn": We compare XAI maps that explain the class predicted by the CNN.
+        - target="true": We compare XAI maps that explain the actual (ground-truth) class.
+        These are two distinct experiments. 
+        If we combine them in the same scatter plot, we risk confusing the results.
+
+        For example, a pair of techniques might show high agreement when explaining 
+        the predicted class, but low agreement when explaining the actual class.
+    """
+    
+    df = pd.DataFrame(comparisons)
+
+    required = {"index", "pair", "spearman_abs", "iou_top"}
+    
+    missing = required - set(df.columns)
+    if missing:
+        raise ValueError(f"Campi mancanti in comparisons: {sorted(missing)}")
+
+    df = df.dropna(subset=["spearman_abs", "iou_top"])
+
+    if df.empty:
+        raise ValueError("Nessun confronto valido da visualizzare")
+
+    # start adding 2 subplot
+    # pred_cnn have to be alwais while true is for only error on predict
+    targets = ["pred_cnn", "true"]
+    targets = [t for t in targets if t in df["target"].unique()]
+
+    if not targets:
+        raise ValueError("Nessun target valido trovato")
+      
+    pairs = df["pair"].drop_duplicates().tolist()
+
+    # Palette comune: la stessa coppia mantiene lo stesso colore
+    palette = dict(
+        zip(pairs, sns.color_palette("tab10", n_colors=len(pairs)))
+    )
+
+    fig = None
+    # end adding 2 subplot
+    
+    try:
+
+        # fig, ax = plt.subplots(figsize=(8, 6))
+        # 
+        # sns.scatterplot( data=df,
+        #                 x="spearman_abs",
+        #                 y="iou_top",
+        #                 hue="pair",
+        #                 alpha=0.8,
+        #                 s=70,
+        #                 ax=ax,
+        #             )
+        fig, axes = plt.subplots( 1,
+                                  len(targets),
+                                  figsize=(8 * len(targets), 6),
+                                  squeeze=False
+                              )
+
+        axes = axes.ravel()
+        
+        for i, target in enumerate(targets):
+
+            ax = axes[i]
+
+            df_target = df[df["target"] == target]
+
+            sns.scatterplot( data=df_target,
+                            x="spearman_abs",
+                            y="iou_top",
+                            hue="pair",
+                            hue_order=pairs,
+                            palette=palette,
+                            alpha=0.8,
+                            s=70,
+                            ax=ax,
+                            legend=(i == 0)
+                        )
+
+            ax.set_title(f"Target = {target}")
+            ax.set_xlabel("Spearman tra magnitudini delle mappe")
+            ax.set_ylabel("IoU tra pixel top-k")
+            ax.set_xlim(-1, 1)
+            ax.set_ylim(0, 1)
+            ax.grid(True, alpha=0.3)
+            
+        # Unique legend for both panel
+        handles, labels = axes[0].get_legend_handles_labels()
+
+        if axes[0].get_legend() is not None:
+            axes[0].get_legend().remove()
+
+        fig.legend( handles,
+                    labels,
+                    title="Coppia di tecniche",
+                    bbox_to_anchor=(1.01, 0.95),
+                    loc="upper left"
+                )
+
+        fig.suptitle(title, fontsize=14)
+        fig.tight_layout(rect=[0, 0, 0.84, 0.94])
+        # ax.set_title(title)
+        # ax.set_xlabel("Spearman tra magnitudini delle mappe")
+        # ax.set_ylabel("IoU tra pixel top-k")
+        # ax.set_xlim(-1, 1)
+        # ax.set_ylim(0, 1)
+        # ax.grid(True, alpha=0.3)
+        # ax.legend(title="Coppia di tecniche", bbox_to_anchor=(1.02, 1), loc="upper left")
+        # fig.tight_layout()
+
+        if save_path is not None:
+            # fig.savefig(f"{save_path}.png" , dpi=150, bbox_inches="tight")
+            save_fig(fig,cfg,
+                     f"{save_path}.png",
+                     pdf=pdf, 
+                     show_plot=False,
+                     dpi=150, 
+                     bbox_inches="tight")
+            df.to_csv(f"{save_path}.csv", index=False, encoding="utf-8")
+
+        plt.show()
+        # print(df)
+        
+        if show_text_in_pdf and pdf is not None:
+            text_to_pdf_page( pdf,title=title,text="COMMENTO DEL GRAFICO",show_plot=False)
+        
+    finally:
+        plt.close(fig) 
+        
+    return df
+    
+    
+def plot_xai_comparison_statistics( title,
+                                    _csv_path=None,
+                                    save_path=None,
+                                    pdf=None,
+                                    show_plot=True, 
+                                    show_text_in_pdf=False):
+    """
+         This functions reads the csv file that is written 
+         by metrics xai function
+         
+         Spearman Mean: Average agreement in the ranking of importance.
+         Spearman Median: Typical agreement, less influenced by extreme values.
+         Spearman Std: Variability in agreement.
+         Spearman IQR: Dispersion of the central 50%.
+         IoU Mean: Average overlap of top-k regions.
+         IoU Median: Typical overlap.
+         IoU Std: Variability in overlap.
+         IoU IQR: Dispersion of the central 50%.
+
+         Note: For standard deviation and IQR, higher values
+         do not indicate greater agreement, but rather greater variability across images.
+
+    """
+    
+    if _csv_path is None:
+        raise ValueError(f"File csv non passato in input")    
+    
+    df = pd.read_csv(_csv_path)
+
+    # Order of target 
+    targets = ["pred_cnn", "true"]
+    targets = [t for t in targets if t in df["target"].unique()]
+
+    # pairs of teqnique
+    pairs = df["pair"].drop_duplicates().tolist()
+
+    # labels more readable
+    pair_labels = [ p.replace("_", " ").replace(" vs ", "\nvs\n")
+                        for p in pairs ]
+
+    # Statistics to show:
+    # (title, col Spearman, col IoU)
+    statistics = [ ("Media", "spearman_mean", "iou_mean"),
+                   ("Mediana", "spearman_median", "iou_median"),
+                   ("Deviazione standard", "spearman_std", "iou_std"),
+                   ("IQR (Q75 - Q25)", "spearman_IQR", "iou_IQR"),
+                ]
+
+    fig, axes = plt.subplots( nrows=2,
+                              ncols=4,
+                              figsize=(22, 10),
+                              squeeze=False
+                          )
+
+    x = np.arange(len(pairs))
+    width = 0.35
+
+    for col, (stat_name, spearman_col, iou_col) in enumerate(statistics):
+
+        for row, (metric_name, value_col) in enumerate([("Spearman", spearman_col),
+                                                        ("IoU", iou_col)]):
+            ax = axes[row, col]
+
+            for j, target in enumerate(targets):
+
+                subset = ( df[df["target"] == target]
+                           .set_index("pair")
+                           .reindex(pairs)
+                         )
+
+                values = subset[value_col].to_numpy(dtype=float)
+
+                offset = ( j - (len(targets) - 1) / 2 ) * width
+
+                # row 0 haa "Spearman" on axis y and row 1 has "IoU"
+                ax.bar( x + offset,
+                        values,
+                        width=width,
+                        label=target
+                      )
+
+            ax.set_title(f"{metric_name} - {stat_name}")
+            ax.set_xticks(x)
+            ax.set_xticklabels(pair_labels,
+                              rotation=35,
+                              ha="right",
+                              fontsize=8
+                          )
+
+            ax.grid(axis="y", alpha=0.3)
+            ax.set_axisbelow(True)
+
+            if col == 0:
+                ax.set_ylabel(metric_name)
+
+    # Titolo generale
+    fig.suptitle( title,
+                fontsize=16,
+                fontweight="bold"
+                )
+
+    # Legenda unica
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    fig.legend( handles,
+                labels,
+                title="Target",
+                loc="upper right",
+                bbox_to_anchor=(0.99, 0.96)
+            )
+
+    fig.tight_layout(rect=[0, 0, 0.96, 0.93])
+
+    if save_path is not None:
+            # fig.savefig(f"{save_path}.png" , dpi=150, bbox_inches="tight")
+            save_fig(fig,cfg,
+                     f"{save_path}.png",
+                     pdf=pdf, 
+                     show_plot=False,
+                     dpi=150, 
+                     bbox_inches="tight")
+            
+            
+    plt.show()
+
+
     
     
     

@@ -983,7 +983,7 @@ def run_generate_group_xai_2(cfg,
                                               logger=logger
                                           )
     
-    logger.info("After format_json_xai_maps_rows: %.1f s",time.perf_counter() - t0)
+    logger.debug("After format_json_xai_maps_rows: %.1f s",time.perf_counter() - t0)
                                                                                                                 
     (out_path / f"stage2_compare2_results_{group}.json").write_text(json.dumps(results_dest,
                                                                                        indent=2, 
@@ -993,14 +993,14 @@ def run_generate_group_xai_2(cfg,
                                                                             
     maps_path = out_path / f"stage2_maps_{group}.json" 
     t_dump = time.perf_counter()
-    logger.info("Before json.dump maps_payload")
+    logger.debug("Before json.dump maps_payload")
     
     # (out_path / f"stage2_maps_{group}.json").write_text(json.dumps(maps_payload,indent=2, default=str),encoding="utf-8")
     # compress JSON without indent
     with maps_path.open("w", encoding="utf-8") as f:
         json.dump( maps_payload,f,default=str,separators=(",", ":"))
     
-    logger.info("After json.dump maps_payload: %.1f s; file size %.1f MB",time.perf_counter() - t_dump,maps_path.stat().st_size / (1024 ** 2))
+    logger.debug("After json.dump maps_payload: %.1f s; file size %.1f MB",time.perf_counter() - t_dump,maps_path.stat().st_size / (1024 ** 2))
                                                                             
     return results_dest , records_dest , deletion_records
 

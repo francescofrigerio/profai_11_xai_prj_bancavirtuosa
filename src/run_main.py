@@ -5,6 +5,9 @@
                          -> LR baseline -> metrics ->
     %run run_main.py
 """ 
+import os
+os.environ["TQDM_DISABLE"] = "1"
+
 import argparse
 import json
 import csv
@@ -38,14 +41,16 @@ from outputs import section_display_title , section_display_content
 from training import get_device, get_trained_model , evaluate_model
 
 from utility import create_and_save_images_lists , require , save_quadrant_balance_to_json
-from utility import select_thin_thick_examples ,select_thin_thick_from_maps_json , validate_maps_json_positions
+from utility import select_thin_thick_examples ,select_thin_thick_from_maps_json 
+from utility import validate_maps_json_positions
 
 from xai.explore_xai import run_exp , make_gradcam_callback
 
 from xai.generate_xai import run_generate_group_xai_1 , run_generate_group_xai_2
 from xai.outputs_xai import plot_mask_sensitivity, plot_mask_sensitivity_all 
 from xai.outputs_xai import plot_masks_for_image , plot_mask_metrics_summary
-from xai.outputs_xai import plot_metrics_xai_all , plot_spearman_vs_iou  
+from xai.outputs_xai import plot_metrics_xai_all , plot_spearman_vs_iou 
+from xai.outputs_xai import plot_xai_comparison_statistics 
 from xai.outputs_xai import inspect_digit_masks , plot_deletion_curves_all
 from xai.compare_xai import run_comparison_maps_cnn , run_comparison_cnn_lr
 
@@ -245,12 +250,12 @@ def generate_2_xai( cfg,
         all_results_2[group] = results_2
         all_records_2 += records_2
     
-    for target_name in ("pred_cnn", "true"):
-        plot_deletion_curves_all(records=records_del,
-                                target=target_name,
-                                save_path=out_path / f"deletion_curves_all_{target_name}.png",
-                                show_plot=True
-                                )
+    # for target_name in ("pred_cnn", "true"):
+    #     plot_deletion_curves_all(records=records_del,
+    #                             target=target_name,
+    #                             save_path=out_path / f"deletion_curves_all_{target_name}.png",
+    #                             show_plot=True
+    #                             )
     
     if all_records_1:
         with open(out_path / "xai_metrics_all_1.csv", "w", newline="", encoding="utf-8") as f:
@@ -263,6 +268,12 @@ def generate_2_xai( cfg,
             w = csv.DictWriter(f, fieldnames=list(all_records_2[0]))
             w.writeheader()
             w.writerows(all_records_2)
+            
+    if records_del:
+        with open(out_path / "deletion_curves_all.csv", "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=list(records_del[0].keys()))
+            w.writeheader()
+            w.writerows(records_del)
 
     return X_val_lr , y_val_lr ,idx_val_lr , val_loader_lr
 
@@ -556,26 +567,41 @@ def analysis_2_xai(cfg,
                               thresholds=(0.1, 0.2),
                               dilations=(0, 1),
                               idx_to_pos=idx_position_orig,
-                              save_path=out_path / "mask_sensitivity_all_groups.png",
+                              save_path=out_path / "mask_sensitivity_summary_groups.png",
                               pdf=pdf_report,
                               show_plot=True, 
                               show_text_in_pdf=True  )
 
    
-    plot_mask_metrics_summary( filename=out_path / "xai_metrics_all_2.csv",
+    plot_mask_metrics_all( filename=out_path / "xai_metrics_all_2.csv",
                                target_name="true",
                                save_path=out_path / "mask_metrics_summary_true.png",
                                pdf=pdf_report,
                                show_plot=True, 
                                show_text_in_pdf=True 
                              )
-    plot_mask_metrics_summary( filename=out_path / "xai_metrics_all_2.csv",
+    plot_mask_metrics_all( filename=out_path / "xai_metrics_all_2.csv",
                                target_name="pred_cnn",
                                save_path=out_path / "mask_metrics_summary_pred_cnn.png",
                                pdf=pdf_report,
                                show_plot=True, 
                                show_text_in_pdf=True 
                              )
+                             
+       
+    df = pd.read_csv(out_path / "deletion_curves_all.csv", encoding="utf-8")
+    df = df.where(df.notna(), None)
+    records_del = df.to_dict(orient="records")
+                    
+    for target_name in ("pred_cnn", "true"):
+         plot_deletion_curves_all(records=records_del,
+                                 target=target_name,
+                                 save_path=out_path / f"deletion_curves_all_{target_name}.png",
+                                 pdf=pdf_report,
+                                 show_plot=True, 
+                                 show_text_in_pdf=True 
+                                 )
+    
 
 
 def compare_2_xai(cfg,
@@ -639,7 +665,14 @@ def compare_2_xai(cfg,
                                   show_text_in_pdf=True ) 
                                   
             summarize_xai_comparisons(df_metrics,
-                                      save_path=save_path=out_path / f"xai_comparison_statistics_{group}.csv")  
+                                      save_path=out_path / f"xai_comparison_stats_{group}_maps_cnn.csv")  
+                                      
+            plot_xai_comparison_statistics( f"Confronto statistico dell'accordo tra tecniche XAI - {group}",
+                                            _csv_path=out_path / f"xai_comparison_stats_{group}_maps_cnn.csv",
+                                           save_path=out_path / f"xai_comparison_stats_{group}_maps_cnn.csv",
+                                           pdf=pdf_report,
+                                           show_plot=True, 
+                                           show_text_in_pdf=True)
             
         # compare cnn and lr 
         comparisons_cnn_lr = run_comparison_cnn_lr(cfg,val_loader_lr,_json_path,logger)  
@@ -653,7 +686,14 @@ def compare_2_xai(cfg,
                                   show_text_in_pdf=True )  
                                    
             summarize_xai_comparisons(df_metrics,
-                                      save_path=save_path=out_path / f"xai_comparison_statistics_{group}.csv")
+                                      save_path=save_path=out_path / f"xai_comparison_stats_{group}_cnn_lr.csv")
+                                      
+            plot_xai_comparison_statistics( f"Confronto statistico dell'accordo tra tecniche LR e CNN - {group}",
+                                            _csv_path=out_path / f"xai_comparison_stats_{group}_cnn_lr.csv",
+                                            save_path=out_path / f"xai_comparison_stats_{group}_cnn_lr.csv",
+                                            pdf=pdf_report,
+                                            show_plot=True, 
+                                            show_text_in_pdf=True)
                                                                             
         logger.debug(f"end {_json_path}") 
                 
@@ -664,9 +704,9 @@ def phase_4_xai( cfg,
                  inp_path,
                  out_path ) -> None :
     """
-         This function runs phase_2 as two steps
-         1 - analysy compare metrics for group (valid for decision)
-         2 - compare images with Xai (valid for decision)
+         This function runs phase_4 as two steps
+         1 - analysy compare metrics for group (interpretable model by design)
+         2 - compare images with Xai (interpretable model by design)
     """
 
 
@@ -775,30 +815,30 @@ def phase_2_xai( cfg,
         selected_images , position_images = inspect_2_xai( cfg, x_data,y_data,idx_val)    
        
     # start delete after here code phase3
-    if cfg.FLAG_PHASE2_ANALYSIS_ACTION: # fix to False in prod
-    
-        if cfg.SECTION_DISPLAY_ON:
-            content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_ANALYSIS_XAI_1)
-            section_display_content("Fase2:Analisi Xai", content_html=content_txt)
-            
-        analysis_2_xai(cfg,logger,out_path,x_data,idx_val,dataloader_lr)
-
-        if cfg.SECTION_DISPLAY_ON:
-            content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_ANALYSIS_XAI_2)
-            section_display_content("Fase2:Analisi Xai", content_html=content_txt)
-        
-    if cfg.FLAG_PHASE2_COMPARE_ACTION: # fix to False in prod
-        
-        if cfg.SECTION_DISPLAY_ON:
-            content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_COMPARE_XAI_1)
-            section_display_content("Fase2:Confronti Xai", content_html=content_txt)
-            
-        compare_2_xai(cfg,logger,out_path,x_data,idx_val)
-        
-        
-        if cfg.SECTION_DISPLAY_ON:
-            content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_COMPARE_XAI_2)
-            section_display_content("Fase2:Confronti Xai", content_html=content_txt)
+    # if cfg.FLAG_PHASE2_ANALYSIS_ACTION: # fix to False in prod
+    # 
+    #     if cfg.SECTION_DISPLAY_ON:
+    #         content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_ANALYSIS_XAI_1)
+    #         section_display_content("Fase2:Analisi Xai", content_html=content_txt)
+    #         
+    #     analysis_2_xai(cfg,logger,out_path,x_data,idx_val,dataloader_lr)
+    # 
+    #     if cfg.SECTION_DISPLAY_ON:
+    #         content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_ANALYSIS_XAI_2)
+    #         section_display_content("Fase2:Analisi Xai", content_html=content_txt)
+    #     
+    # if cfg.FLAG_PHASE2_COMPARE_ACTION: # fix to False in prod
+    #     
+    #     if cfg.SECTION_DISPLAY_ON:
+    #         content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_COMPARE_XAI_1)
+    #         section_display_content("Fase2:Confronti Xai", content_html=content_txt)
+    #         
+    #     compare_2_xai(cfg,logger,out_path,x_data,idx_val)
+    #     
+    #     
+    #     if cfg.SECTION_DISPLAY_ON:
+    #         content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_COMPARE_XAI_2)
+    #         section_display_content("Fase2:Confronti Xai", content_html=content_txt)
     # end delete after here code phase3
         
         

@@ -693,9 +693,8 @@ def summarize_xai_comparisons(df_metrics,save_path=None):
 
     print(summary.to_string(index=False))
 
-    summary.to_csv( "xai_comparison_statistics.csv",
-                    index=False
-    )
+    if save_path is not None
+        summary.to_csv(save_path,index=False)
 
     return summary
 

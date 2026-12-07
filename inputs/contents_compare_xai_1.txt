@@ -1,24 +1,40 @@
 CONFRONTI XAI
-Verifiche Confronti a Coppia            Ipotesi
+1) Verifiche Confronti a Coppia         Ipotesi
 -----------------------------------------------------------------------------------------------
-IG vs SHAP                              Affinità tra SHAP e Integrated Gradients
+A. IG vs SHAP                           Affinità tra SHAP e Integrated Gradients
                                         perché entrambi si basano sui gradienti
                                         L'accordo potrebbe essere alto.(da verificare)
 
-Occlusion LIME                          Affinità metodi basati su perturbazione.
+B. Occlusion vs LIME                    Affinità metodi basati su perturbazione.
                                         L'accordo potrebbe essere moderato.(da verificare)
                                         Un disaccordo non implica automaticamente un errore
-                                        a causa del fatto che LIME produce intrinsicamente rumore.
+                                        a causa del fatto che LIME produce intrinsicamente rumore e instabilità
+                                        oppure perchè non costruiscono le spiegazioni nello stesso modo
+                                        oppure per la sensibilità ai parametri delle due diverse metodologiue
+                                        (stride e size finestra per Occlusione , campionamento e segmentazione per Lime)
 
-Grad-CAM altre                          utile per studiare l'effetto della risoluzione:
+C/D/E/F Grad-CAM vs altre               utile per studiare l'effetto della risoluzione:
                                         l'accordo, che sale con risoluzione grossolana,
                                         può dipendere da quanto sono estese le regioni selezionate
                                         e dal ridimensionamento, non solo dalla tecnica.
 
+2) Verifiche Confronti tra LR e CNN
 LR vs CNN                               Il confronto tra LR e CNN è utile per capire se la CNN 
                                         guarda gli stessi tratti della LR confrontando le rappresentazioni spaziali, 
-					usando le mappe LR e CNN dello stesso target,
+					                    usando le mappe LR e CNN dello stesso target,
                                         per esempio quando entrambe fanno una previsione corretta quando disponibile.
 
 
-                                        
+         Confronti statistici tra le coppie
+Media Spearman	       Accordo medio nell'ordinamento delle importanze (valori elevati indicano maggiore accordo)
+Mediana Spearman	   Accordo tipico, meno influenzato dai valori estremi (valori elevati indicano maggiore accordo)
+Std Spearman	       Variabilità dell'accordo (valori elevati indicano maggiore variabilità)
+IQR Spearman	       Dispersione del 50% centrale (valori elevati indicano maggiore variabilità)
+
+Media IoU	           Sovrapposizione media delle regioni top-k (valori elevati indicano maggiore accordo)
+Mediana IoU	           Sovrapposizione tipica (valori elevati indicano maggiore accordo) 
+Std IoU	               Variabilità della sovrapposizione (valori elevati indicano maggiore variabilità)
+IQR IoU	               Dispersione del 50% centrale (valori elevati indicano maggiore variabilità)
+
+
+                                       

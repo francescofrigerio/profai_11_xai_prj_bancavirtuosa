@@ -1,19 +1,99 @@
-Verifiche Confronti a Coppia            Esito
+1) INTRODUZIONE : Confronti a Coppia Tra Mappe XAI           
 -----------------------------------------------------------------------------------------------
-IG vs SHAP                              Affinità tra SHAP e Integrated Gradients
-                                        L'accordo e' alto. ?
+A. IG vs SHAP                             
+B. Occlusion vs LIME                       
+C. Grad-CAM vs Shap                          
+D. Grad-CAM vs Lime                          
+E. Grad-CAM vs Occlusion                          A. 
+F. Grad-CAM vs IG
 
-Occlusion vs LIME                       Affinità metodi basati su perturbazione.
-                                        L'accordo e' moderato. ?
-                                        Un disaccordo non implica automaticamente un errore
-                                        a causa del fatto che LIME produce intrinsicamente rumore.
+A. Integrated Gradients e SHAP(coppia blu): 
+ESITO: accordo abbastanza consistente
+COMMENTO: La maggior parte dei punti si trova nella zona:
+- Spearman positivo, spesso tra 0.4 e 0.7;
+- IoU generalmente tra 0.15 e 0.35.
+Questo conferma quanto avevamo osservato nel CSV: le due tecniche tendono a individuare distribuzioni spaziali dell'importanza abbastanza simili.
+Non sono mappe identiche, ma mostrano una concordanza relativamente stabile.
 
-Grad-CAM vs Shap                          
-Grad-CAM vs Lime                          
-Grad-CAM vs Occlusion                          
-Grad-CAM vs IG
+B. Occlusion vs LIME (coppia arancione)
+Non esiste una concordanza spaziale stabile tra i due metodi nel campione.
 
+il confronto è interessante perché verifica se due approcci perturbativi, 
+applicati allo stesso modello e alla stessa immagine, 
+individuano regioni importanti simili.
+
+Occlusione oscura regioni dell'immagine	 mentre Lime Genera campioni perturbati
+Occlusion produce in output l'Importanza associata alle regioni occluse
+mentre Lime i Pesi dei segmenti nel modello locale.
+
+- Spearman è generalmente basso o moderato;
+- Iou è generalmente non elevato con alcuni esempi aventi accordo migliore;
+  e alcuni esempi aventi accordo quasi nullo.
+  
+E. Grad-CAM e Occlusion(coppia rossa): 
+ESITO: accordo potenzialmente elevato, ma variabile
+COMMENTO: emerge un risultato importante: alcuni punti raggiungono valori di Spearman superiori 
+a 0.7 e IoU intorno a 0.4–0.46.
+Questo è un accordo considerevole.
+Tuttavia, troviamo anche punti con:
+- Spearman vicino a zero o negativo;
+- IoU praticamente nullo.
+Quindi Grad-CAM e Occlusion possono concordare molto bene su alcune immagini, ma non su tutte.
+
+Non sarebbe corretto affermare che Grad-CAM e Occlusion producano spiegazioni generalmente discordanti. 
+La loro concordanza sembra dipendere molto dall'immagine e probabilmente dal target.
+
+C/F. Grad-CAM e SHAP / Integrated Gradients
+Anche queste coppie presentano alcuni risultati interessanti.
+
+Si osservano punti con Spearman relativamente elevato e IoU non trascurabile, 
+ma anche casi con accordo debole.
+è coerente con il fatto che Grad-CAM, pur avendo un comportamento diverso rispetto alla maschera della cifra, 
+può individuare regioni simili a quelle evidenziate da altre tecniche su specifici esempi.
+
+D. Grad-CAM e LIME(coppia viola): 
+ESITO:accordo generalmente più debole
+
+La maggior parte dei punti si concentra su valori di Spearman bassi e IoU contenuti.
+è interessante perché nei grafici spaziali Grad-CAM e LIME 
+hanno valori simili di mask_share e focus_ratio.
+Da questo si vede che avere una concentrazione simile dell'importanza dentro la cifra 
+non significa necessariamente individuare gli stessi pixel.
+
+
+CONCLUSIONE:  Gerarchia provvisoria delle tecniche : 
+IG–SHAP sembra la coppia più coerente nel campione; 
+Grad-CAM–Occlusion mostra un accordo che può essere molto elevato ma è meno stabile; 
+Grad-CAM–LIME tende ad avere un accordo più debole. 
+
+Dall'analisi dei grafici sono emerse due proprietà differenti.
+
+Localizzazione rispetto alla cifra
+Risponde alla domanda: le spiegazioni concentrano l'importanza dentro la cifra? (Metriche: mask_share, focus_ratio.)
+
+Concordanza tra tecniche
+Risponde alla domanda: due tecniche individuano le stesse regioni importanti? (Metriche: spearman_abs, iou_topk).
+
+Grad-CAM e LIME sono un esempio concreto in cui entrambi possono avere entrambi un focus_ratio vicino a 1.
+ma allo stesso tempo possono avere Spearman e IoU vicino a zero.
+Significa che entrambe distribuiscono l'importanza in modo simile rispetto alla maschera, 
+ma non necessariamente negli stessi punti dell'immagine.
+
+Da rifinire verificando la differenza tra i due pannelli del grafico quello
+relativo alle classi predette e quello relativo alle classe True quando presenti.
+
+
+
+2) INTRODUZIONE: Confronti a Coppia Tra LR e CNN 
 LR vs CNN
+
+CONCLUSIONE:
+
+
+
+
+
+
                                         
                                         
                                         
