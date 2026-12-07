@@ -1092,15 +1092,8 @@ def plot_spearman_vs_iou_old(title,
         plt.close(fig) 
         
     return df
-    
-def plot_spearman_vs_iou(title,
-                         comparisons, 
-                         comparison_mode="xai",
-                         save_path=None,
-                         pdf=None,
-                         show_plot=True, 
-                         show_text_in_pdf=False ):
-    """
+   
+"""
         The graph relates two different aspects of the agreement between maps. 
         Spearman measures the similarity in the ranking of importance across the entire map; 
         top-k IoU measures the degree of overlap among the most important pixels. 
@@ -1118,7 +1111,18 @@ def plot_spearman_vs_iou(title,
 
         For example, a pair of techniques might show high agreement when explaining 
         the predicted class, but low agreement when explaining the actual class.
-    """
+        
+        For 'xai' the comparison is between 2 xai mapa
+        For 'lr_cnn' the comparison is between a maps produced by CNN and the other from Logistic Regression.
+    """ 
+def plot_spearman_vs_iou(title,
+                         comparisons, 
+                         comparison_mode="xai",
+                         save_path=None,
+                         pdf=None,
+                         show_plot=True, 
+                         show_text_in_pdf=False ):
+    
     
     df = pd.DataFrame(comparisons)
 
@@ -1143,8 +1147,6 @@ def plot_spearman_vs_iou(title,
 
     # start adding 2 subplot
     # pred_cnn have to be alwais while true is for only error on predict
-    # targets = ["pred_cnn", "true"]
-    # targets = [t for t in targets if t in df["target"].unique()]
     targets = ( sorted(df["target"].dropna().unique())
                       if "target" in df.columns
                       else [None]
@@ -1153,31 +1155,18 @@ def plot_spearman_vs_iou(title,
     if not targets:
         raise ValueError("Nessun target valido trovato")
       
-    pairs = df["pair"].drop_duplicates().tolist()
+    # pairs = df["pair"].drop_duplicates().tolist()
 
     # Palette comune: la stessa coppia mantiene lo stesso colore
-    palette = dict(
-        zip(pairs, sns.color_palette("tab10", n_colors=len(pairs)))
-    )
+    # palette = dict(
+    #    zip(pairs, sns.color_palette("tab10", n_colors=len(pairs)))
+    #)
 
     fig = None
     # end adding 2 subplot
     
     try:
 
-        # fig, ax = plt.subplots(figsize=(8, 6))
-        # 
-        # sns.scatterplot( data=df,
-        #                 x="spearman_abs",
-        #                 y="iou_top",
-        #                 hue="pair",
-        #                 alpha=0.8,
-        #                 s=70,
-        #                 ax=ax,
-        #             )
-        
-        
-        
         fig, axes = plt.subplots( 1,
                                   len(targets),
                                   figsize=(8 * len(targets), 6),
@@ -1187,25 +1176,14 @@ def plot_spearman_vs_iou(title,
         axes = axes.ravel()
         
         for i, target in enumerate(targets):
+            ax = axes[i]
+
             # df_target = df[df["target"] == target]
             df_plot = ( df[df["target"] == target]
                             if target is not None
                             else df
                         )
 
-            # ax = axes[i]
-
-            # sns.scatterplot( data=df_target,
-            #                 x="spearman_abs",
-            #                y="iou_top",
-            #                hue="pair",
-            #                hue_order=pairs,
-            #                palette=palette,
-            #                alpha=0.8,
-            #                s=70,
-            #                ax=ax,
-            #                legend=(i == 0)
-            #            )
             if comparison_mode == "xai":
 
                 sns.scatterplot( data=df_plot,
@@ -1232,7 +1210,6 @@ def plot_spearman_vs_iou(title,
 
                 legend_title = "Tecnica CNN vs LR"
 
-
             # ax.set_title(f"Target = {target}")
             # Titolo del singolo subplot
             if target is not None:
@@ -1253,28 +1230,8 @@ def plot_spearman_vs_iou(title,
             
         # Unique legend for both panel
         # handles, labels = axes[0].get_legend_handles_labels()
-
-        # if axes[0].get_legend() is not None:
-        #    axes[0].get_legend().remove()
-
-        #fig.legend( handles,
-        #            labels,
-        #            title="Coppia di tecniche",
-        #            bbox_to_anchor=(1.01, 0.95),
-        #            loc="upper left"
-        #        )
-
-        # fig.suptitle(title, fontsize=14)
-        # fig.tight_layout(rect=[0, 0, 0.84, 0.94])
         fig.tight_layout()
-        # ax.set_xlabel("Spearman tra magnitudini delle mappe")
-        # ax.set_ylabel("IoU tra pixel top-k")
-        # ax.set_xlim(-1, 1)
-        # ax.set_ylim(0, 1)
-        # ax.grid(True, alpha=0.3)
-        # ax.legend(title="Coppia di tecniche", bbox_to_anchor=(1.02, 1), loc="upper left")
-        # fig.tight_layout()
-
+        
         if save_path is not None:
             # fig.savefig(f"{save_path}.png" , dpi=150, bbox_inches="tight")
             save_fig(fig,cfg,
@@ -1285,7 +1242,8 @@ def plot_spearman_vs_iou(title,
                      bbox_inches="tight")
             df.to_csv(f"{save_path}.csv", index=False, encoding="utf-8")
 
-        plt.show()
+        if show_plot:
+            plt.show()
         # print(df)
         
         if show_text_in_pdf and pdf is not None:
@@ -1410,15 +1368,17 @@ def plot_xai_comparison_statistics( title,
     fig.tight_layout(rect=[0, 0, 0.96, 0.93])
 
     if save_path is not None:
-            # fig.savefig(f"{save_path}.png" , dpi=150, bbox_inches="tight")
-            save_fig(fig,cfg,
+        # fig.savefig(f"{save_path}.png" , dpi=150, bbox_inches="tight")
+        save_fig(fig,cfg,
                      f"{save_path}.png",
                      pdf=pdf, 
                      show_plot=False,
                      dpi=150, 
                      bbox_inches="tight")
-            
-            
+        
+        if show_text_in_pdf and pdf is not None:
+            text_to_pdf_page( pdf,title=title,text="COMMENTO DEL GRAFICO",show_plot=False)
+                    
     plt.show()
 
 
