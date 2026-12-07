@@ -1095,6 +1095,7 @@ def plot_spearman_vs_iou_old(title,
     
 def plot_spearman_vs_iou(title,
                          comparisons, 
+                         comparison_mode="xai",
                          save_path=None,
                          pdf=None,
                          show_plot=True, 
@@ -1121,8 +1122,16 @@ def plot_spearman_vs_iou(title,
     
     df = pd.DataFrame(comparisons)
 
-    required = {"index", "pair", "spearman_abs", "iou_top"}
+    # required = {"index", "pair", "spearman_abs", "iou_top"}
+    required = {"index", "spearman_abs", "iou_top"}
     
+    if comparison_mode == "xai":
+        required.add("pair")
+    elif comparison_mode == "cnn_lr":
+        required.add("technique_cnn")
+    else:
+        raise ValueError("comparison_mode deve essere 'xai' oppure 'cnn_lr'")
+        
     missing = required - set(df.columns)
     if missing:
         raise ValueError(f"Campi mancanti in comparisons: {sorted(missing)}")
@@ -1134,8 +1143,12 @@ def plot_spearman_vs_iou(title,
 
     # start adding 2 subplot
     # pred_cnn have to be alwais while true is for only error on predict
-    targets = ["pred_cnn", "true"]
-    targets = [t for t in targets if t in df["target"].unique()]
+    # targets = ["pred_cnn", "true"]
+    # targets = [t for t in targets if t in df["target"].unique()]
+    targets = ( sorted(df["target"].dropna().unique())
+                      if "target" in df.columns
+                      else [None]
+                  )
 
     if not targets:
         raise ValueError("Nessun target valido trovato")
@@ -1162,6 +1175,9 @@ def plot_spearman_vs_iou(title,
         #                 s=70,
         #                 ax=ax,
         #             )
+        
+        
+        
         fig, axes = plt.subplots( 1,
                                   len(targets),
                                   figsize=(8 * len(targets), 6),
@@ -1171,46 +1187,86 @@ def plot_spearman_vs_iou(title,
         axes = axes.ravel()
         
         for i, target in enumerate(targets):
-
-            ax = axes[i]
-
-            df_target = df[df["target"] == target]
-
-            sns.scatterplot( data=df_target,
-                            x="spearman_abs",
-                            y="iou_top",
-                            hue="pair",
-                            hue_order=pairs,
-                            palette=palette,
-                            alpha=0.8,
-                            s=70,
-                            ax=ax,
-                            legend=(i == 0)
+            # df_target = df[df["target"] == target]
+            df_plot = ( df[df["target"] == target]
+                            if target is not None
+                            else df
                         )
 
-            ax.set_title(f"Target = {target}")
+            # ax = axes[i]
+
+            # sns.scatterplot( data=df_target,
+            #                 x="spearman_abs",
+            #                y="iou_top",
+            #                hue="pair",
+            #                hue_order=pairs,
+            #                palette=palette,
+            #                alpha=0.8,
+            #                s=70,
+            #                ax=ax,
+            #                legend=(i == 0)
+            #            )
+            if comparison_mode == "xai":
+
+                sns.scatterplot( data=df_plot,
+                                x="spearman_abs",
+                                y="iou_top",
+                                hue="pair",
+                                alpha=0.8,
+                                s=70,
+                                ax=ax
+                            )
+
+                legend_title = "Coppia di tecniche"
+
+            else:  # CNN vs LR
+
+                sns.scatterplot( data=df_plot,
+                                x="spearman_abs",
+                                y="iou_top",
+                                hue="technique_cnn",  # MODIFICA 6
+                                alpha=0.8,
+                                s=70,
+                                ax=ax
+                            )
+
+                legend_title = "Tecnica CNN vs LR"
+
+
+            # ax.set_title(f"Target = {target}")
+            # Titolo del singolo subplot
+            if target is not None:
+                ax.set_title(f"{title} — target={target}")
+            else:
+                ax.set_title(title)
+                
             ax.set_xlabel("Spearman tra magnitudini delle mappe")
             ax.set_ylabel("IoU tra pixel top-k")
             ax.set_xlim(-1, 1)
             ax.set_ylim(0, 1)
             ax.grid(True, alpha=0.3)
             
+            ax.legend( title=legend_title,
+                      bbox_to_anchor=(1.02, 1),
+                      loc="upper left"
+                  )
+            
         # Unique legend for both panel
-        handles, labels = axes[0].get_legend_handles_labels()
+        # handles, labels = axes[0].get_legend_handles_labels()
 
-        if axes[0].get_legend() is not None:
-            axes[0].get_legend().remove()
+        # if axes[0].get_legend() is not None:
+        #    axes[0].get_legend().remove()
 
-        fig.legend( handles,
-                    labels,
-                    title="Coppia di tecniche",
-                    bbox_to_anchor=(1.01, 0.95),
-                    loc="upper left"
-                )
+        #fig.legend( handles,
+        #            labels,
+        #            title="Coppia di tecniche",
+        #            bbox_to_anchor=(1.01, 0.95),
+        #            loc="upper left"
+        #        )
 
-        fig.suptitle(title, fontsize=14)
-        fig.tight_layout(rect=[0, 0, 0.84, 0.94])
-        # ax.set_title(title)
+        # fig.suptitle(title, fontsize=14)
+        # fig.tight_layout(rect=[0, 0, 0.84, 0.94])
+        fig.tight_layout()
         # ax.set_xlabel("Spearman tra magnitudini delle mappe")
         # ax.set_ylabel("IoU tra pixel top-k")
         # ax.set_xlim(-1, 1)
