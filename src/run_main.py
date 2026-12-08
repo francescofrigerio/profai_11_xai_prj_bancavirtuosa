@@ -49,7 +49,7 @@ from xai.explore_xai import run_exp , make_gradcam_callback
 from xai.generate_xai import run_generate_group_xai_1 , run_generate_group_xai_2
 from xai.outputs_xai import plot_mask_sensitivity 
 from xai.outputs_xai import plot_mask_sensitivity_frac_mask , plot_mask_sensitivity_all
-from xai.outputs_xai import plot_masks_for_image , plot_mask_metrics_summary
+from xai.outputs_xai import plot_masks_for_image , plot_mask_metrics_all
 from xai.outputs_xai import plot_metrics_xai_all , plot_spearman_vs_iou 
 from xai.outputs_xai import plot_xai_comparison_statistics 
 from xai.outputs_xai import inspect_digit_masks , plot_deletion_curves_all
@@ -426,6 +426,7 @@ def inspect_2_xai(cfg, x_data = None , y_data = None , idx_val = None , quantile
     
 def analysis_2_xai(cfg,
                    logger,
+                   inp_path,
                    out_path,
                    x_data=None,
                    idx_val_lr=None,
@@ -551,7 +552,8 @@ def analysis_2_xai(cfg,
                                 for group in active_groups
                           }
                       
-    plot_metrics_xai_all(filename=out_path / "xai_metrics_all_2.csv",
+    plot_metrics_xai_all(cfg,
+                         filename=out_path / "xai_metrics_all_2.csv",
                         save_path=out_path / f"xai_cnn_deletion_summary",
                         pdf=pdf_report,
                         show_plot=True, 
@@ -577,7 +579,8 @@ def analysis_2_xai(cfg,
                                         show_text_in_pdf=True
                                         )
                               
-    plot_mask_sensitivity_all(json_paths_by_group=json_paths_by_group,
+    plot_mask_sensitivity_all(cfg,
+                              json_paths_by_group=json_paths_by_group,
                               X_data=X_val_lr,
                               target_label="pred_cnn",
                               xai_maps_by_group=json_paths_by_group["maps_cnn"]
@@ -604,14 +607,16 @@ def analysis_2_xai(cfg,
                               show_text_in_pdf=True  )
 
    
-    plot_mask_metrics_all( filename=out_path / "xai_metrics_all_2.csv",
-                               target_name="true",
-                               save_path=out_path / "mask_metrics_summary_true.png",
-                               pdf=pdf_report,
-                               show_plot=True, 
-                               show_text_in_pdf=True 
-                             )
-    plot_mask_metrics_all( filename=out_path / "xai_metrics_all_2.csv",
+    plot_mask_metrics_all( cfg,
+                          filename=out_path / "xai_metrics_all_2.csv",
+                            target_name="true",
+                            save_path=out_path / "mask_metrics_summary_true.png",
+                            pdf=pdf_report,
+                            show_plot=True, 
+                            show_text_in_pdf=True 
+                            )
+    plot_mask_metrics_all( cfg,
+                           filename=out_path / "xai_metrics_all_2.csv",
                                target_name="pred_cnn",
                                save_path=out_path / "mask_metrics_summary_pred_cnn.png",
                                pdf=pdf_report,
@@ -625,7 +630,8 @@ def analysis_2_xai(cfg,
     records_del = df.to_dict(orient="records")
                     
     for target_name in ("pred_cnn", "true"):
-         plot_deletion_curves_all(records=records_del,
+         plot_deletion_curves_all(cfg,
+                                records=records_del,
                                  target=target_name,
                                  save_path=out_path / f"deletion_curves_all_{target_name}.png",
                                  pdf=pdf_report,
@@ -777,7 +783,7 @@ def phase_3_xai( cfg,
                                         show_text_in_pdf=True
                                         )
             
-            analysis_2_xai(cfg,logger,out_path,x_data,idx_val,dataloader_lr,pdf_report)
+            analysis_2_xai(cfg,logger,inp_path,out_path,x_data,idx_val,dataloader_lr,pdf_report)
 
             if cfg.SECTION_DISPLAY_ON:
                 content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_ANALYSIS_XAI_2)

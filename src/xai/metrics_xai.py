@@ -622,7 +622,7 @@ def compare_spatial_maps_old(map_a, map_b, top_fraction=0.10):
     k = max(1, math.ceil(top_fraction * a_abs.size))
     
     # np.argpartition(a_abs, -k) returns the indices of the elements, organized 
-    # such that the k largest values ​​are placed at the end of the array. 
+    # such that the k largest values are placed at the end of the array
     # [-k:] selects the indices of the last k elements—that is, 
     # those corresponding to the largest values.
     # a type set allowe to easily calculate intersections and unions.
@@ -693,7 +693,7 @@ def summarize_xai_comparisons(df_metrics,save_path=None):
 
     print(summary.to_string(index=False))
 
-    if save_path is not None
+    if save_path is not None:
         summary.to_csv(save_path,index=False)
 
     return summary

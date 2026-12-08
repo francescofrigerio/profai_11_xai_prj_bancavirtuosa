@@ -8,6 +8,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
 import pandas as pd
+import torch
 
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_pdf import PdfPages
@@ -17,7 +18,7 @@ from logger import LOGGER
 from utility import img28 , digit_mask , to_numpy_1d
 # from utility select_thin_thick_examples
 from constants import TITLES , MASK_THRESHOLD_LIST
-import torch
+from outputs import save_fig , text_to_pdf_page
 
 def to_json_value(obj):
     """
@@ -362,7 +363,10 @@ def plot_deletion_curves( metrics, meta, fractions, path=None, logger=None, grou
     return record
 
 
-def plot_deletion_curves_all( records,target,save_path=None,
+def plot_deletion_curves_all( cfg,
+                             records,
+                               target,
+                               save_path=None,
                                 group_order=("both_ok", "lr_ko_cnn_ok", "lr_ok_cnn_ko", "both_ko"),
                                 pdf=None,
                                 show_plot=True, 
@@ -506,7 +510,8 @@ def inspect_digit_masks(positions, X_data, cfg):
     plt.close(fig) 
 
 
-def plot_metrics_xai_all(filename=None,
+def plot_metrics_xai_all(cfg,
+                         filename=None,
                          save_path=None,
                          pdf=None,
                          show_plot=True, 
@@ -567,7 +572,8 @@ def plot_metrics_xai_all(filename=None,
     
         if save_path is not None:
             # fig.savefig(f"{save_path}.png", dpi=150, bbox_inches="tight")
-            save_fig(fig,cfg,
+            save_fig(fig,
+                     cfg,
                      f"{save_path}.png",
                      pdf=pdf, 
                      show_plot=False,
@@ -813,7 +819,8 @@ def plot_mask_sensitivity_frac_mask( json_paths_by_group,
             
     return summary_df, fig
       
-def plot_mask_sensitivity_all( json_paths_by_group,
+def plot_mask_sensitivity_all( cfg,
+                              json_paths_by_group,
                               X_data,
                               target_label,
                               cfg,
@@ -1114,7 +1121,8 @@ def plot_mask_sensitivity_all( json_paths_by_group,
     return summary_df, paired_df, paired_summary_df, fig
 
    
-def plot_mask_metrics_all( filename,
+def plot_mask_metrics_all( cfg,
+                          filename,
                           save_path=None,
                           target_name="true",
                           pdf=None,
