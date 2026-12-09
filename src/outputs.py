@@ -9,24 +9,65 @@ import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 from IPython.display import Image, display , HTML
 import seaborn as sns
-
+import html
+import textwrap
 import torch
 
 from sklearn.metrics import confusion_matrix
 from sklearn.metrics import classification_report
 
 
-
+def _plain_text(raw_txt: str) -> str:
+    
+    unescaped = html.unescape(raw_txt).replace("\t", "    ")
+    lines = []
+    for line in unescaped.splitlines():
+        stripped = " ".join(line.split())
+        if stripped:
+            lines.append(textwrap.fill(stripped, width=95))
+    return "\n".join(lines)
+   
 def text_to_pdf_page(pdf, title, text, show_plot=False):
+    if pdf is None:
+        return
+    
+    safe_text = text.replace("\t", "    ")
+    wrapped_lines = []
+    for line in safe_text.splitlines():
+        wrapped_lines.append(textwrap.fill(line, width=95, replace_whitespace=False) if line else "")
+    final_text = "\n".join(wrapped_lines)
+
+    fig, ax = plt.subplots(figsize=(8.5, 11))
+    ax.axis("off")
+    ax.set_title(title, loc="left", fontsize=12, fontweight="bold", pad=12)
+    ax.text( 0.0,
+              0.96,
+              final_text,
+              transform=ax.transAxes,
+              va="top",
+              ha="left",
+              family="DejaVu Sans",
+              fontsize=8.5,
+              wrap=True,
+          )
+          
+    try:
+        pdf.savefig(fig, bbox_inches="tight")
+    finally:
+        plt.close(fig)
+         
+def text_to_pdf_page_old(pdf, title, text, show_plot=False):
     """
          Write text into pdf
     """
     if pdf is None:
         return
+    clean_text = text.replace("\t", "    ")
+    textwrap.fill(line, width=95, replace_whitespace=False)
     fig, ax = plt.subplots(figsize=(8.5, 11))
     ax.axis("off")
-    ax.set_title(title, loc="left", fontsize=12, fontweight="bold", pad=12)
-    ax.text( 0.0,0.96,text,
+    ax.set_title(title, loc="left", fontsize=8, fontweight="bold", pad=12)
+    ax.text( 0.0,0.96,clean_text,
              transform=ax.transAxes,
              va="top",
              ha="left",
@@ -52,7 +93,12 @@ def section_display_title(title, description="",pdf=None,show_plot=True, show_te
     if show_text_in_pdf and pdf is not None:
         text_to_pdf_page(pdf, title=title, text=description, show_plot=show_text_in_pdf)
 
-def section_display_content(title, content_html="",pdf=None,show_plot=True, show_text_in_pdf=False):
+def section_display_content(title, 
+                            content_html="",
+                            content_txt="",
+                            pdf=None,
+                            show_plot=True, 
+                            show_text_in_pdf=False):
     """
          view html content txt 
     """
@@ -101,7 +147,8 @@ def section_display_content(title, content_html="",pdf=None,show_plot=True, show
         display(HTML(html))
         
     if show_text_in_pdf and pdf is not None:
-        text_to_pdf_page(pdf, title=title, text=content_html, show_plot=show_text_in_pdf)
+        text=_plain_text(content_txt)
+        text_to_pdf_page(pdf, title=title, text=text, show_plot=show_text_in_pdf)
 
 
 
@@ -119,6 +166,8 @@ def save_fig(fig,
          Codespace (IN_NOTEBOOK=False)
          return None to avoid print(Figure size)
     """
+    # converting to Path because it can pass anyway str or Path
+    path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.tight_layout()
     fig.savefig(path, dpi=dpi, bbox_inches=bbox_inches)

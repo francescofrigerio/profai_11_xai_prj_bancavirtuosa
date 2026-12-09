@@ -43,7 +43,7 @@ def read_text_for_html(path):
     # pre-wrap to maint newline and table align 
     content_html = f'<div style="white-space: pre-wrap; font-family: inherit;">{txt_fine}</div>'
     
-    return content_html
+    return content_html , txt_raw
 
 def require(condition: bool, message: str) -> None:
     """

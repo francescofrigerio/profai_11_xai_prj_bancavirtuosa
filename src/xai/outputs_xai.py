@@ -315,7 +315,7 @@ def plot_deletion_curves( metrics, meta, fractions, path=None, logger=None, grou
             raise ValueError(
                 f"La curva di {name} ha {len(curve)} punti, "
                 f"ma fractions ne ha {len(fractions)}"
-            )
+    ÿ    睙翴 )
         curves[name] = curve
 
     record = { "group": group,
@@ -574,7 +574,7 @@ def plot_metrics_xai_all(cfg,
             # fig.savefig(f"{save_path}.png", dpi=150, bbox_inches="tight")
             save_fig(fig,
                      cfg,
-                     f"{save_path}.png",
+                     Path(f"{save_path}.png")
                      pdf=pdf, 
                      show_plot=False,
                      dpi=150, 
