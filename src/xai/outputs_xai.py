@@ -1019,7 +1019,7 @@ def plot_mask_sensitivity_all( json_paths_by_group,
     groups = list(json_paths_by_group)
     ncols = 2
     # nrows = math.ceil(len(groups) / ncols)
-    nrows = max(1, len(groups)
+    nrows = max(1, len(groups))
 
     fig, axes = plt.subplots( nrows,
                               # ncols,
