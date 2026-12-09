@@ -771,7 +771,7 @@ def phase_3_xai( cfg,
     # EXPLORE AND COMPARE
         if cfg.SECTION_DISPLAY_ON:
             content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE3_XAI)
-            section_display_content("Fase3:Inizio Analisi e Comparazione Xai", 
+            section_display_content("Fase3:Analisi e Comparazione Xai", 
                                     content_html=content_html,
                                     content_txt=content_txt,
                                     pdf=pdf_report,
@@ -785,7 +785,7 @@ def phase_3_xai( cfg,
     
             if cfg.SECTION_DISPLAY_ON:
                 content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_ANALYSIS_XAI_1)
-                section_display_content("Fase3:Analisi Xai", 
+                section_display_content("Fase3:Inizio Analisi Xai", 
                                         content_html=content_html,
                                         content_txt=content_txt,
                                         pdf=pdf_report,
@@ -797,7 +797,7 @@ def phase_3_xai( cfg,
 
             if cfg.SECTION_DISPLAY_ON:
                 content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_ANALYSIS_XAI_2)
-                section_display_content("Fase3:Analisi Xai", 
+                section_display_content("Fase3:Fine Analisi Xai", 
                                         content_html=content_html,
                                         content_txt=content_txt,
                                         pdf=pdf_report,

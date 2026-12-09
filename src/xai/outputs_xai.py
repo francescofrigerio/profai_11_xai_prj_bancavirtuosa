@@ -890,8 +890,10 @@ def plot_mask_sensitivity_all( json_paths_by_group,
             # It gets the maps from JSON
             maps_cnn = item["maps_cnn"]
 
-            # Choice target to analyze
-            target_maps = maps_cnn[target_label]
+            # Choice target to analyze with get 
+            # so we avoid the error if the key not exist 
+            # target_maps = maps_cnn[target_label]
+            target_maps = maps_cnn.get(target_label)
             if not target_maps:
                 if target_label == "true":
                     continue
@@ -1361,7 +1363,7 @@ def plot_spearman_vs_iou_old(cfg,title,
     required = {"index", "pair", "spearman_abs", "iou_top"}
     
     missing = required - set(df.columns)
-    if missing:
+    ÿ  m 睙翴 ng:
         raise ValueError(f"Campi mancanti in comparisons: {sorted(missing)}")
 
     df = df.dropna(subset=["spearman_abs", "iou_top"])
