@@ -14,8 +14,8 @@ import csv
 from pathlib import Path
 import time
 import warnings
-# import torch
 import numpy as np
+import pandas as pd
 
 # Conflict between colab and last numy version
 # where could ben substitide from np.trapezoid
@@ -35,7 +35,7 @@ from utility import  load_images_by_class , read_text_for_html
 
 
 from logger import LOGGER
-from metrics import accuracy, confusion, macro_f1, quadrants , summarize_xai_comparisons 
+from metrics import accuracy, confusion, macro_f1, quadrants  
 from outputs import plot_predict_info , plot_quadrants_balance_info
 from outputs import section_display_title , section_display_content 
 from training import get_device, get_trained_model , evaluate_model
@@ -54,6 +54,7 @@ from xai.outputs_xai import plot_metrics_xai_all , plot_spearman_vs_iou
 from xai.outputs_xai import plot_xai_comparison_statistics 
 from xai.outputs_xai import inspect_digit_masks , plot_deletion_curves_all
 from xai.compare_xai import run_comparison_maps_cnn , run_comparison_cnn_lr
+from xai.metrics_xai import summarize_xai_comparisons
 
 from xai import build_techniques
 from xai.shap_explainer import make_background
@@ -500,9 +501,7 @@ def analysis_2_xai(cfg,
                                        cfg=cfg,
                                        save_path=out_path / f"mask_sensitivity_{group}.png",
                                        title=group,
-                                       pdf=pdf_report,
-                                       show_plot=False, 
-                                       show_text_in_pdf=True 
+                                       show_plot=False
                                    )
         
         # dinamic selected img from current group
@@ -579,11 +578,10 @@ def analysis_2_xai(cfg,
                                         show_text_in_pdf=True
                                         )
                               
-    plot_mask_sensitivity_all(cfg,
-                              json_paths_by_group=json_paths_by_group,
+    plot_mask_sensitivity_all(json_paths_by_group=json_paths_by_group,
                               X_data=X_val_lr,
                               target_label="pred_cnn",
-                              xai_maps_by_group=json_paths_by_group["maps_cnn"]
+                              # xai_maps_by_group=json_paths_by_group["maps_cnn"]
                               cfg=cfg,
                               thresholds=(0.1, 0.2),
                               dilations=(0, 1),
@@ -596,7 +594,7 @@ def analysis_2_xai(cfg,
     plot_mask_sensitivity_all(json_paths_by_group=json_paths_by_group,
                               X_data=X_val_lr,
                               target_label="true",
-                              xai_maps_by_group=json_paths_by_group["maps_cnn"]
+                              # xai_maps_by_group=json_paths_by_group["maps_cnn"]
                               cfg=cfg,
                               thresholds=(0.1, 0.2),
                               dilations=(0, 1),
@@ -694,17 +692,19 @@ def compare_2_xai(cfg,
         # compare Integrated Gradients Shap ecc
         comparisons_maps_cnn = run_comparison_maps_cnn(cfg,val_loader_lr, _json_path,logger)
         if len(comparisons_maps_cnn):
-            df_metrics = plot_spearman_vs_iou( f"{group} - ACCORDO TRA MAPPE (Spearman e IoU top-k)", 
-                                  comparisons_maps_cnn,
-                                  save_path=out_path / f"spearman_vs_iou_{group}_maps_cnn",
-                                  pdf=pdf_report,
-                                  show_plot=True, 
-                                  show_text_in_pdf=True ) 
+            df_metrics = plot_spearman_vs_iou( cfg,
+                                                f"{group} - ACCORDO TRA MAPPE (Spearman e IoU top-k)", 
+                                                comparisons_maps_cnn,
+                                                save_path=out_path / f"spearman_vs_iou_{group}_maps_cnn",
+                                                pdf=pdf_report,
+                                                show_plot=True, 
+                                                show_text_in_pdf=True ) 
                                   
             summarize_xai_comparisons(df_metrics,
                                       save_path=out_path / f"xai_comparison_stats_{group}_maps_cnn.csv")  
                                       
-            plot_xai_comparison_statistics( f"Confronto statistico dell'accordo tra tecniche XAI - {group}",
+            plot_xai_comparison_statistics( cfg,
+                                            f"Confronto statistico dell'accordo tra tecniche XAI - {group}",
                                             _csv_path=out_path / f"xai_comparison_stats_{group}_maps_cnn.csv",
                                            save_path=out_path / f"xai_comparison_stats_{group}_maps_cnn.csv",
                                            pdf=pdf_report,
@@ -715,17 +715,19 @@ def compare_2_xai(cfg,
         comparisons_cnn_lr = run_comparison_cnn_lr(cfg,val_loader_lr,_json_path,logger)  
         if len(comparisons_cnn_lr):
             logger.info(f"start plot on  {_json_path}")
-            df_metrics = plot_spearman_vs_iou( f"{group} - ACCORDO LR CNN (Spearman e IoU top-k)", 
-                                  comparisons_cnn_lr,
-                                  save_path=out_path / f"spearman_vs_iou_{group}_cnn_lr",
-                                  pdf=pdf_report,
-                                  show_plot=True, 
-                                  show_text_in_pdf=True )  
+            df_metrics = plot_spearman_vs_iou( cfg,
+                                               f"{group} - ACCORDO LR CNN (Spearman e IoU top-k)", 
+                                                comparisons_cnn_lr,
+                                                save_path=out_path / f"spearman_vs_iou_{group}_cnn_lr",
+                                                pdf=pdf_report,
+                                                show_plot=True, 
+                                                show_text_in_pdf=True )  
                                    
             summarize_xai_comparisons(df_metrics,
-                                      save_path=save_path=out_path / f"xai_comparison_stats_{group}_cnn_lr.csv")
+                                      save_path=out_path / f"xai_comparison_stats_{group}_cnn_lr.csv")
                                       
-            plot_xai_comparison_statistics( f"Confronto statistico dell'accordo tra tecniche LR e CNN - {group}",
+            plot_xai_comparison_statistics( cfg,
+                                            f"Confronto statistico dell'accordo tra tecniche LR e CNN - {group}",
                                             _csv_path=out_path / f"xai_comparison_stats_{group}_cnn_lr.csv",
                                             save_path=out_path / f"xai_comparison_stats_{group}_cnn_lr.csv",
                                             pdf=pdf_report,

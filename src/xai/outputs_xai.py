@@ -15,8 +15,8 @@ from matplotlib.backends.backend_pdf import PdfPages
 from IPython.display import Image, display
 
 from logger import LOGGER
-from utility import img28 , digit_mask , to_numpy_1d
-# from utility select_thin_thick_examples
+from utility import img28 , digit_mask , to_numpy_1d , to_grid28
+# from utility select_thin_thick_examples 
 from constants import TITLES , MASK_THRESHOLD_LIST
 from outputs import save_fig , text_to_pdf_page
 
@@ -819,8 +819,7 @@ def plot_mask_sensitivity_frac_mask( json_paths_by_group,
             
     return summary_df, fig
       
-def plot_mask_sensitivity_all( cfg,
-                              json_paths_by_group,
+def plot_mask_sensitivity_all( json_paths_by_group,
                               X_data,
                               target_label,
                               cfg,
@@ -880,9 +879,10 @@ def plot_mask_sensitivity_all( cfg,
 
             image = img28(position, X_data, size=cfg.IMAGE_SIZE)
 
-            if image_index not in xai_maps_by_group[group]:
+            # if image_index not in xai_maps_by_group[group]:
+            if image_index not in json_paths_by_group:
                 raise KeyError(f"Mappe mancanti per index={image_index}, gruppo={group}")
-
+            
             # image_maps = xai_maps_by_group[group][image_index]
             # It gets the maps from JSON
             maps_cnn = item["maps_cnn"]
@@ -1302,7 +1302,8 @@ def plot_masks_for_image (  json_path,
                         )
             ax.axis("off")
 
-        fig.suptitle(f"Maschere per immagine index={image_index}",
+        title = f"Maschere per immagine index={image_index}"
+        fig.suptitle(title,
                     fontsize=14,
                     )
         fig.tight_layout()
@@ -1319,14 +1320,14 @@ def plot_masks_for_image (  json_path,
         plt.show()
         
         if show_text_in_pdf and pdf is not None:
-            text_to_pdf_page( pdf,title=_title,text="COMMENTO DEL GRAFICO",show_plot=False)
+            text_to_pdf_page( pdf,title=title,text="COMMENTO DEL GRAFICO",show_plot=False)
         
     # return fig
     finally:
         plt.close(fig) 
 
 
-def plot_spearman_vs_iou_old(title,
+def plot_spearman_vs_iou_old(cfg,title,
                          comparisons, 
                          save_path=None,
                          pdf=None,
@@ -1423,7 +1424,8 @@ def plot_spearman_vs_iou_old(title,
         For 'xai' the comparison is between 2 xai mapa
         For 'lr_cnn' the comparison is between a maps produced by CNN and the other from Logistic Regression.
     """ 
-def plot_spearman_vs_iou(title,
+def plot_spearman_vs_iou(cfg,
+                         title,
                          comparisons, 
                          comparison_mode="xai",
                          save_path=None,
@@ -1563,7 +1565,8 @@ def plot_spearman_vs_iou(title,
     return df
     
     
-def plot_xai_comparison_statistics( title,
+def plot_xai_comparison_statistics( cfg,
+                                    title,
                                     _csv_path=None,
                                     save_path=None,
                                     pdf=None,
