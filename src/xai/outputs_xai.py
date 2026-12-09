@@ -680,7 +680,7 @@ def plot_mask_sensitivity( json_path,
         fig.tight_layout()
 
         if save_path is not None:
-            fig.savefig(save_path, dpi=150, bbox_inches="tight",show_plot=show_plot)
+            fig.savefig(save_path, dpi=150, bbox_inches="tight")
             
         if show_plot:
             #plt.show()
