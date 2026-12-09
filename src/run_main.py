@@ -702,7 +702,7 @@ def compare_2_xai(cfg,
                                                 save_path=out_path / f"spearman_vs_iou_{group}_maps_cnn",
                                                 pdf=pdf_report,
                                                 show_plot=True, 
-                                                show_text_in_pdf=True ) 
+                                                show_text_in_pdf=False ) 
                                   
             summarize_xai_comparisons(df_metrics,
                                       save_path=out_path / f"xai_comparison_stats_{group}_maps_cnn.csv")  
@@ -710,10 +710,10 @@ def compare_2_xai(cfg,
             plot_xai_comparison_statistics( cfg,
                                             f"Confronto statistico dell'accordo tra tecniche XAI - {group}",
                                             _csv_path=out_path / f"xai_comparison_stats_{group}_maps_cnn.csv",
-                                           save_path=out_path / f"xai_comparison_stats_{group}_maps_cnn.csv",
+                                           save_path=out_path / f"xai_comparison_stats_{group}_maps_cnn",
                                            pdf=pdf_report,
                                            show_plot=True, 
-                                           show_text_in_pdf=True)
+                                           show_text_in_pdf=False)
             
         # compare cnn and lr 
         comparisons_cnn_lr = run_comparison_cnn_lr(cfg,val_loader_lr,_json_path,logger)  
@@ -725,7 +725,7 @@ def compare_2_xai(cfg,
                                                 save_path=out_path / f"spearman_vs_iou_{group}_cnn_lr",
                                                 pdf=pdf_report,
                                                 show_plot=True, 
-                                                show_text_in_pdf=True )  
+                                                show_text_in_pdf=False )  
                                    
             summarize_xai_comparisons(df_metrics,
                                       save_path=out_path / f"xai_comparison_stats_{group}_cnn_lr.csv")
@@ -733,10 +733,10 @@ def compare_2_xai(cfg,
             plot_xai_comparison_statistics( cfg,
                                             f"Confronto statistico dell'accordo tra tecniche LR e CNN - {group}",
                                             _csv_path=out_path / f"xai_comparison_stats_{group}_cnn_lr.csv",
-                                            save_path=out_path / f"xai_comparison_stats_{group}_cnn_lr.csv",
+                                            save_path=out_path / f"xai_comparison_stats_{group}_cnn_lr",
                                             pdf=pdf_report,
                                             show_plot=True, 
-                                            show_text_in_pdf=True)
+                                            show_text_in_pdf=False)
                                                                             
         logger.debug(f"end {_json_path}") 
                 
