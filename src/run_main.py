@@ -425,7 +425,7 @@ def inspect_2_xai(cfg, x_data = None , y_data = None , idx_val = None , quantile
     
     return selected , positions
     
-def analysis_2_xai(cfg,
+def analysis_3_xai(cfg,
                    logger,
                    inp_path,
                    out_path,
@@ -482,7 +482,7 @@ def analysis_2_xai(cfg,
     masks = {}   
     
     if cfg.SECTION_DISPLAY_ON:
-        section_display_title( "Fase2:Analisi XAI -", 
+        section_display_title( "Fase3:Analisi XAI -", 
                                 "Metriche e Grafici di dettaglio per immagini sottile e spesse",
                                 pdf=pdf_report,
                                 show_plot=True, 
@@ -540,13 +540,14 @@ def analysis_2_xai(cfg,
                                     
                                     
     if cfg.SECTION_DISPLAY_ON:
-            section_display_title( "Fase2:Analisi XAI -", 
+            section_display_title( "Fase3:Analisi XAI -", 
                                     "Metriche e Grafici Globali",
                                     pdf=pdf_report,
                                     show_plot=True, 
                                     show_text_in_pdf=True 
                                  )   
                             
+    logger.debug("Inizio elaborazione grafici summary ")
     json_paths_by_group = { group: out_path / f"stage2_maps_{group}.json"
                                 for group in active_groups
                           }
@@ -558,6 +559,7 @@ def analysis_2_xai(cfg,
                         show_plot=True, 
                         show_text_in_pdf=True )
         
+    logger.debug("2 elaborazione grafici summary ")
     plot_mask_sensitivity_frac_mask(json_paths_by_group=json_paths_by_group,
                                         X_data=X_val_lr,
                                         cfg=cfg,
@@ -578,6 +580,7 @@ def analysis_2_xai(cfg,
                                         show_text_in_pdf=True
                                         )
                               
+    logger.debug("3 elaborazione grafici summary ")
     plot_mask_sensitivity_all(json_paths_by_group=json_paths_by_group,
                               X_data=X_val_lr,
                               target_label="pred_cnn",
@@ -605,6 +608,7 @@ def analysis_2_xai(cfg,
                               show_text_in_pdf=True  )
 
    
+    logger.debug("4 elaborazione grafici summary ")
     plot_mask_metrics_all( cfg,
                           filename=out_path / "xai_metrics_all_2.csv",
                             target_name="true",
@@ -623,6 +627,7 @@ def analysis_2_xai(cfg,
                              )
                              
        
+    logger.debug("5 elaborazione grafici summary ")
     df = pd.read_csv(out_path / "deletion_curves_all.csv", encoding="utf-8")
     df = df.where(df.notna(), None)
     records_del = df.to_dict(orient="records")
@@ -785,7 +790,7 @@ def phase_3_xai( cfg,
                                         show_text_in_pdf=True
                                         )
             
-            analysis_2_xai(cfg,logger,inp_path,out_path,x_data,idx_val,dataloader_lr,pdf_report)
+            analysis_3_xai(cfg,logger,inp_path,out_path,x_data,idx_val,dataloader_lr,pdf_report)
 
             if cfg.SECTION_DISPLAY_ON:
                 content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_ANALYSIS_XAI_2)
