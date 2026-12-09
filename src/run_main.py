@@ -765,7 +765,7 @@ def phase_3_xai( cfg,
     # EXPLORE AND COMPARE
         if cfg.SECTION_DISPLAY_ON:
             content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE3_XAI)
-            section_display_content("Fase2:Inizio Analisi e Comparazione Xai", 
+            section_display_content("Fase3:Inizio Analisi e Comparazione Xai", 
                                     content_html=content_txt,
                                     pdf=pdf_report,
                                     show_plot=True, 
@@ -1128,9 +1128,6 @@ def main(cfg=CONFIG, logger=LOGGER):
     out = Path(cfg.OUTPUT_DIR) 
     out.mkdir(parents=True, exist_ok=True)
 
- 
-
-    logger.debug("Start Check Fase 1")
     # Esecuzione condizionale o sequenziale basata sulla fase
     if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_1 ):                          
         phase_1_train(cfg, logger, out, flag_pretrained)
@@ -1138,17 +1135,13 @@ def main(cfg=CONFIG, logger=LOGGER):
     if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_2 ):
         phase_2_xai(cfg, logger, inp, out)
 
-    if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_3 ):
-        logger.debug("Before Run Fase 3") 
+    if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_3 ): 
         phase_3_xai(cfg, logger, inp , out)
-        logger.debug("Before Run Fase 3") 
         
     if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_4 ):
-        logger.debug("Before Run Fase 4") 
-        phase_4_xai(cfg, logger, inp , out)
-        logger.debug("Before Run Fase 4") 
+        phase_4_xai(cfg, logger, inp , out) 
         
-    logger.debug("Programma Terminato")
+    logger.info("Programma Terminato")
 
 if __name__ == "__main__":
     main()

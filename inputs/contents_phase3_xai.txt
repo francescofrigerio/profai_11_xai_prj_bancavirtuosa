@@ -1,4 +1,4 @@
-L'obiettivo generale di questa fase è analizzare e confrontare le spiegazioni XAI (Explainable AI) 
+L'obiettivo generale di fase 3 è analizzare e confrontare le spiegazioni XAI (Explainable AI) 
 prodotte dalle diverse metriche.
 
 Stiamo misurando tre diverse proprietà delle spiegazioni:
@@ -35,7 +35,5 @@ Spearman confronta l’ordinamento/intensità delle mappe;
 IoU confronta la sovrapposizione delle regioni top-k. 
 Misurano forme di accordo diverse, non quale tecnica sia migliore.
 
-
-Commento Finale dei Risultati:
 
 
