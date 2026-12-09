@@ -50,7 +50,7 @@ def section_display_title(title, description="",pdf=None,show_plot=True, show_te
     if show_plot:
         display(HTML(html))
     if show_text_in_pdf and pdf is not None:
-        text_to_pdf_page(pdf, title=title, text=description, show_plot=eFalse)
+        text_to_pdf_page(pdf, title=title, text=description, show_plot=show_text_in_pdf)
 
 def section_display_content(title, content_html="",pdf=None,show_plot=True, show_text_in_pdf=False):
     """
@@ -101,7 +101,7 @@ def section_display_content(title, content_html="",pdf=None,show_plot=True, show
         display(HTML(html))
         
     if show_text_in_pdf and pdf is not None:
-        text_to_pdf_page(pdf, title=title, text=content_html, show_plot=show_plot)
+        text_to_pdf_page(pdf, title=title, text=content_html, show_plot=show_text_in_pdf)
 
 
 
