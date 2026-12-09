@@ -849,7 +849,7 @@ def phase_2_xai( cfg,
     """
     # EXPLORE AND COMPARE
     if cfg.SECTION_DISPLAY_ON:
-        content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE2_XAI)
+        content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE2_XAI)
         section_display_content("Fase2:Inizio Elaborazione Xai", 
                                 content_html=content_html,
                                 content_txt=content_txt )

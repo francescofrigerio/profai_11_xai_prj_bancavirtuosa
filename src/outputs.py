@@ -62,12 +62,12 @@ def text_to_pdf_page_old(pdf, title, text, show_plot=False):
     """
     if pdf is None:
         return
-    clean_text = text.replace("\t", "    ")
-    textwrap.fill(line, width=95, replace_whitespace=False)
+    
+    
     fig, ax = plt.subplots(figsize=(8.5, 11))
     ax.axis("off")
     ax.set_title(title, loc="left", fontsize=8, fontweight="bold", pad=12)
-    ax.text( 0.0,0.96,clean_text,
+    ax.text( 0.0,0.96,text,
              transform=ax.transAxes,
              va="top",
              ha="left",
