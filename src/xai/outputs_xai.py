@@ -893,7 +893,10 @@ def plot_mask_sensitivity_all( json_paths_by_group,
             # Choice target to analyze
             target_maps = maps_cnn[target_label]
             if not target_maps:
-                raise KeyError(f"Mappe mancanti per index={image_index}, gruppo={group} label={target_label}")
+                if target_label == "true":
+                    continue
+                raise KeyError(f"Target {target_label!r} mancante per index={image_index}, gruppo={group}")
+    
             
             # it gets the maps of different technique
             image_maps = { technique: values["map"]
