@@ -853,9 +853,9 @@ def plot_mask_sensitivity_all( json_paths_by_group,
     rows = []
 
     for group, json_path in json_paths_by_group.items():
-        print(f"start group {group}")
-        print(f"start group {type(json_paths_by_group[group])}")
-        print(f"start group {json_paths_by_group[group]}")
+        # print(f"start group {group}")
+        # print(f"start group {type(json_paths_by_group[group])}")
+        # print(f"start group {json_paths_by_group[group]}")
         
         data = json.loads(Path(json_path).read_text(encoding="utf-8"))
         images = data.get("images", [])
@@ -1018,11 +1018,13 @@ def plot_mask_sensitivity_all( json_paths_by_group,
 
     groups = list(json_paths_by_group)
     ncols = 2
-    nrows = math.ceil(len(groups) / ncols)
+    # nrows = math.ceil(len(groups) / ncols)
+    nrows = max(1, len(groups)
 
     fig, axes = plt.subplots( nrows,
                               # ncols,
-                              3,
+                              # 3,
+                              len(metrics),
                               figsize=(12, 4.5 * nrows),
                               squeeze=False,
                           )
