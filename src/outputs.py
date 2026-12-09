@@ -177,8 +177,8 @@ def save_fig(fig,
             if pdf is not None:
                 pdf.savefig(fig, bbox_inches="tight")
                 
-            if show_plot:
-                plt.show()
+            # if show_plot:
+            #    plt.show()
                  
     finally:
         plt.close(fig)

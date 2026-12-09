@@ -535,7 +535,7 @@ def analysis_3_xai(cfg,
                                     thickness=thickness_desc,
                                     pdf=pdf_report,
                                     show_plot=True, 
-                                    show_text_in_pdf=True 
+                                    show_text_in_pdf=False 
                                     )
                                     
                                     
@@ -557,7 +557,7 @@ def analysis_3_xai(cfg,
                         save_path=out_path / f"xai_cnn_deletion_summary",
                         pdf=pdf_report,
                         show_plot=True, 
-                        show_text_in_pdf=True )
+                        show_text_in_pdf=False )
         
     logger.debug("2 elaborazione grafici summary ")
     plot_mask_sensitivity_frac_mask(json_paths_by_group=json_paths_by_group,
@@ -569,7 +569,7 @@ def analysis_3_xai(cfg,
                                         save_path=out_path / "mask_sensitivity_summary_frac_mask.png",
                                         pdf=pdf_report,
                                         show_plot=True, 
-                                        show_text_in_pdf=True  )
+                                        show_text_in_pdf=False )
                                         
     if cfg.SECTION_DISPLAY_ON:
                 content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_SENS_FRAC_MASK)
@@ -593,7 +593,7 @@ def analysis_3_xai(cfg,
                               save_path=out_path / "mask_sensitivity_all_groups_pred_cnn",
                               pdf=pdf_report,
                               show_plot=True, 
-                              show_text_in_pdf=True  )
+                              show_text_in_pdf=False  )
                               
     plot_mask_sensitivity_all(json_paths_by_group=json_paths_by_group,
                               X_data=X_val_lr,
@@ -606,7 +606,7 @@ def analysis_3_xai(cfg,
                               save_path=out_path / "mask_sensitivity_all_groups_true",
                               pdf=pdf_report,
                               show_plot=True, 
-                              show_text_in_pdf=True  )
+                              show_text_in_pdf=False  )
 
    
     logger.debug("4 elaborazione grafici summary ")
@@ -616,7 +616,7 @@ def analysis_3_xai(cfg,
                             save_path=out_path / "mask_metrics_summary_true.png",
                             pdf=pdf_report,
                             show_plot=True, 
-                            show_text_in_pdf=True 
+                            show_text_in_pdf=False 
                             )
     plot_mask_metrics_all( cfg,
                            filename=out_path / "xai_metrics_all_2.csv",
@@ -624,17 +624,21 @@ def analysis_3_xai(cfg,
                                save_path=out_path / "mask_metrics_summary_pred_cnn.png",
                                pdf=pdf_report,
                                show_plot=True, 
-                               show_text_in_pdf=True 
+                               show_text_in_pdf=False 
                              )
                              
        
     logger.debug("5 elaborazione grafici summary ")
-    df = pd.read_csv(out_path / "deletion_curves_all.csv", encoding="utf-8")
-    df = df.where(df.notna(), None)
-    records_del = df.to_dict(orient="records")
-                    
-    for target_name in ("pred_cnn", "true"):
-         plot_deletion_curves_all(cfg,
+    
+
+    if cfg.COMPUTE_FAITHFULNESS:
+        
+        df = pd.read_csv(out_path / "deletion_curves_all.csv", encoding="utf-8")
+        df = df.where(df.notna(), None)
+        records_del = df.to_dict(orient="records")
+                  
+        for target_name in ("pred_cnn", "true"):
+            plot_deletion_curves_all(cfg,
                                  records=records_del,
                                  target=target_name,
                                  save_path=out_path / f"deletion_curves_all_{target_name}.png",

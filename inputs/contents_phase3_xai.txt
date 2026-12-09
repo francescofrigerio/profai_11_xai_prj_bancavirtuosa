@@ -30,7 +30,7 @@ del_auc L’asse verticale della curva è la probabilità residua e una discesa 
 6.2 Quanto è migliore la tecnica rispetto a una selezione casuale ? 
 del_gain 
 
-8. (accordo/disaccordo) In che misura le diverse tecniche concordano tra loro? agreement_spearman/top_k_iou	      
+7. (accordo/disaccordo) In che misura le diverse tecniche concordano tra loro? agreement_spearman/top_k_iou	      
 Spearman confronta l’ordinamento/intensità delle mappe; 
 IoU confronta la sovrapposizione delle regioni top-k. 
 Misurano forme di accordo diverse, non quale tecnica sia migliore.

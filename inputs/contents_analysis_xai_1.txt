@@ -1,6 +1,16 @@
 DOMANDE A CUI DEVE RISPONDERE L'ANALISI:
 1) Le mappe evidenziano effettivamente la regione occupata dalla cifra? Controllo Visivo
 
+3) Parametrizzazione della maschera.
+La sensibilità della copertura indica che la sogliaA tra 0.1 e 0.2 ha un effetto limitato, 
+mentre una dilation pari a 1 amplia sensibilmente le regioni selezionate. 
+
+Si potrebbe adottare quindi threshold=0.1 e dilation=1 come configurazione operativa quando si desidera includere un margine attorno al tratto; 
+la scelta non è interpretata come ottimale in assoluto e le conclusioni sono limitate ai gruppi e alle immagini analizzati.
+
+Se invece l'obiettivo è mantenere maschere strette, la configurazione iniziale threshold=0.1, dilation=0 resta difendibile: le mask image mostrano 
+che la soglia cambia poco la copertura, mentre è la dilation a determinare la differenza sostanziale.
+
 6) Se rimuovo i pixel considerati importanti, la probabilità associata alla classe spiegata diminuisce ? del_auc
 Nel grafico di del_auc, i valori cambiano soprattutto tra gruppi: 
 sono più alti in both_ok e più bassi nei gruppi in cui la CNN sbaglia. 
@@ -15,12 +25,4 @@ Se sono deviazioni standard, descrivono la variabilità tra osservazioni e non c
 Perciò bisogna evitare di concludere che “SHAP è la tecnica migliore” ma si può dire che in questi dati SHAP mostra valori medi 
 più favorevoli secondo la metrica adottata, con variabilità elevata e risultati dipendenti dal gruppo.
 
-3) Parametrizzazione della maschera.
-La sensibilità della copertura indica che la sogliaA tra 0.1 e 0.2 ha un effetto limitato, 
-mentre una dilation pari a 1 amplia sensibilmente le regioni selezionate. 
 
-Si potrebbe adottare quindi threshold=0.1 e dilation=1 come configurazione operativa quando si desidera includere un margine attorno al tratto; 
-la scelta non è interpretata come ottimale in assoluto e le conclusioni sono limitate ai gruppi e alle immagini analizzati.
-
-Se invece l'obiettivo è mantenere maschere strette, la configurazione iniziale threshold=0.1, dilation=0 resta difendibile: le mask image mostrano 
-che la soglia cambia poco la copertura, mentre è la dilation a determinare la differenza sostanziale.
