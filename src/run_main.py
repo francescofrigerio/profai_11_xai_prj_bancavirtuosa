@@ -480,15 +480,7 @@ def analysis_3_xai(cfg,
     logger.debug("Selezione gruppi XAI attiva: mode=%s -> %s", selected_mode, list(active_groups.keys()))
     
     masks = {}   
-    
-    if cfg.SECTION_DISPLAY_ON:
-        section_display_title( "Fase3:Analisi XAI -", 
-                                "Metriche e Grafici di dettaglio per immagini sottile e spesse",
-                                pdf=pdf_report,
-                                show_plot=True, 
-                                show_text_in_pdf=True 
-                             )   
-                                                                                                             
+                                                                                                         
     for group in active_groups:
         logger.debug(f"start {group}")     
         _json_path = out_path / f"stage2_maps_{group}.json"  
@@ -540,12 +532,14 @@ def analysis_3_xai(cfg,
                                     
                                     
     if cfg.SECTION_DISPLAY_ON:
-            section_display_title( "Fase3:Analisi XAI -", 
-                                    "Metriche e Grafici Globali",
-                                    pdf=pdf_report,
-                                    show_plot=True, 
-                                    show_text_in_pdf=True 
-                                 )   
+        content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_SENS_FRAC_MASK)
+        section_display_content("Fase3:Analisi Xai Metriche e Grafici Globali", 
+                                            content_html=content_html,
+                                            content_txt=content_txt,
+                                            pdf=pdf_report,
+                                            show_plot=True, 
+                                            show_text_in_pdf=True
+                                            )
                             
     logger.debug("Inizio elaborazione grafici summary ")
     json_paths_by_group = { group: out_path / f"stage2_maps_{group}.json"

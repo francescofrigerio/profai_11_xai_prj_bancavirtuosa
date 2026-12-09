@@ -1322,6 +1322,7 @@ def plot_masks_for_image (  json_path,
         fig.tight_layout()
 
         if save_path is not None:
+            print("Save fig masks for image")
             # fig.savefig(save_path, dpi=150, bbox_inches="tight")
             save_fig(fig,cfg,
                      save_path,
@@ -1330,8 +1331,7 @@ def plot_masks_for_image (  json_path,
                      dpi=150, 
                      bbox_inches="tight")
 
-        plt.show()
-        
+        # plt.show()
         if show_text_in_pdf and pdf is not None:
             text_to_pdf_page( pdf,title=title,text="COMMENTO DEL GRAFICO",show_plot=False)
         
