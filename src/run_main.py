@@ -629,7 +629,7 @@ def analysis_2_xai(cfg,
                     
     for target_name in ("pred_cnn", "true"):
          plot_deletion_curves_all(cfg,
-                                records=records_del,
+                                 records=records_del,
                                  target=target_name,
                                  save_path=out_path / f"deletion_curves_all_{target_name}.png",
                                  pdf=pdf_report,

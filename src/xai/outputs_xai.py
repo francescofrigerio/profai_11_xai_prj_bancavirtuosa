@@ -364,9 +364,9 @@ def plot_deletion_curves( metrics, meta, fractions, path=None, logger=None, grou
 
 
 def plot_deletion_curves_all( cfg,
-                             records,
-                               target,
-                               save_path=None,
+                                records,
+                                target,
+                                save_path=None,
                                 group_order=("both_ok", "lr_ko_cnn_ok", "lr_ok_cnn_ko", "both_ko"),
                                 pdf=None,
                                 show_plot=True, 
