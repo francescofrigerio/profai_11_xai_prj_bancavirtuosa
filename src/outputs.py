@@ -173,15 +173,11 @@ def save_fig(fig,
     fig.savefig(path, dpi=dpi, bbox_inches=bbox_inches)
     
     try:
-        print(f"Save fig {path}")
         if cfg.IN_NOTEBOOK:
-            print(f"Save pdf {path}")
             if pdf is not None:
                 pdf.savefig(fig, bbox_inches="tight")
 
-            print(f"test show_plot {show_plot}") 
             if show_plot:
-                print(f"run show_plot {show_plot}") 
                 plt.show()
                  
     finally:

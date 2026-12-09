@@ -1322,7 +1322,7 @@ def plot_masks_for_image (  json_path,
         fig.tight_layout()
 
         if save_path is not None:
-            print("Save fig masks for image")
+            # print("Save fig masks for image")
             # fig.savefig(save_path, dpi=150, bbox_inches="tight")
             save_fig(fig,cfg,
                      save_path,
