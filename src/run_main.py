@@ -803,7 +803,7 @@ def phase_3_xai( cfg,
                                         show_text_in_pdf=True
                                         )
         
-        if cfg.FLAG_PHASE2_COMPARE_ACTION: # fix to True in prod
+        if cfg.FLAG_PHASE3_COMPARE_ACTION: # fix to True in prod
         
             if cfg.SECTION_DISPLAY_ON:
                 content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_COMPARE_XAI_1)
