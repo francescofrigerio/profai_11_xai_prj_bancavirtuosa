@@ -879,7 +879,7 @@ def plot_mask_sensitivity_all( json_paths_by_group,
             image = img28(position, X_data, size=cfg.IMAGE_SIZE)
 
             # if image_index not in xai_maps_by_group[group]:
-            if image_index not in json_paths_by_group:
+            if image_index not in json_paths_by_group[group]:
                 raise KeyError(f"Mappe mancanti per index={image_index}, gruppo={group}")
             
             # image_maps = xai_maps_by_group[group][image_index]
