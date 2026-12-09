@@ -1363,7 +1363,7 @@ def plot_spearman_vs_iou_old(cfg,title,
     required = {"index", "pair", "spearman_abs", "iou_top"}
     
     missing = required - set(df.columns)
-    ÿ  m 睙翴 ng:
+    if not missing:
         raise ValueError(f"Campi mancanti in comparisons: {sorted(missing)}")
 
     df = df.dropna(subset=["spearman_abs", "iou_top"])
