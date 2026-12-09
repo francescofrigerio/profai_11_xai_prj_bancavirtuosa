@@ -173,9 +173,9 @@ def save_fig(fig,
     fig.savefig(path, dpi=dpi, bbox_inches=bbox_inches)
     
     try:
-        print(f"Save fig {Path}")
+        print(f"Save fig {path}")
         if cfg.IN_NOTEBOOK:
-            print(f"Save pdf {Path}")
+            print(f"Save pdf {path}")
             if pdf is not None:
                 pdf.savefig(fig, bbox_inches="tight")
 

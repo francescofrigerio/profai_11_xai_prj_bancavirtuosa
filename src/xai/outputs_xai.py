@@ -353,9 +353,9 @@ def plot_deletion_curves( metrics, meta, fractions, path=None, logger=None, grou
             fig.tight_layout()
 
             if path is not None:
-                fig.savefig(path, dpi=150, bbox_inches="tight")
-            if show_plot:
-                plt.show()
+                fig.savefig(path, dpi=150, bbox_inches="tight",show_plot=show_plot)
+            # if show_plot:
+            #    plt.show()
         finally:
             plt.close(fig)
 
@@ -456,12 +456,12 @@ def plot_deletion_curves_all( cfg,
             save_fig(fig,cfg,
                      save_path,
                      pdf=pdf, 
-                     show_plot=False,
+                     show_plot=show_plot,
                      dpi=150, 
                      bbox_inches="tight")
                      
-        if show_plot:
-            plt.show()
+        # if show_plot:
+        #    plt.show()
 
         if show_text_in_pdf and pdf is not None:
             text_to_pdf_page( pdf,title="CURVA DI DELETION",text="COMMENTO DEL GRAFICO",show_plot=False)
@@ -575,11 +575,11 @@ def plot_metrics_xai_all(cfg,
                      cfg,
                      Path(f"{save_path}.png"),
                      pdf=pdf, 
-                     show_plot=False,
+                     show_plot=show_plot,
                      dpi=150, 
                      bbox_inches="tight")
         
-        plt.show()
+        # plt.show()
         
         if show_text_in_pdf and pdf is not None:
             text_to_pdf_page( pdf,title=title,text="COMMENTO DEL GRAFICO",show_plot=False)
@@ -680,10 +680,10 @@ def plot_mask_sensitivity( json_path,
         fig.tight_layout()
 
         if save_path is not None:
-            fig.savefig(save_path, dpi=150, bbox_inches="tight")
+            fig.savefig(save_path, dpi=150, bbox_inches="tight",show_plot=show_plot)
             
         if show_plot:
-            plt.show()
+            #plt.show()
             print(summary_df.to_string(index=False))
 
 
@@ -806,12 +806,12 @@ def plot_mask_sensitivity_frac_mask( json_paths_by_group,
         save_fig(fig,cfg,
                      save_path,
                      pdf=pdf, 
-                     show_plot=False,
+                     show_plot=show_plot,
                      dpi=150, 
                      bbox_inches="tight")
 
-    if show_plot:
-        plt.show()
+    # if show_plot:
+    #    plt.show()
 
     if show_text_in_pdf and pdf is not None:
             text_to_pdf_page( pdf,title=title,text="COMMENTO DEL GRAFICO",show_plot=False)
@@ -1106,7 +1106,7 @@ def plot_mask_sensitivity_all( json_paths_by_group,
         save_fig(fig,cfg,
                      f"{save_path}.png",
                      pdf=pdf, 
-                     show_plot=False,
+                     show_plot=show_plot,
                      dpi=150, 
                      bbox_inches="tight")
                      
@@ -1124,8 +1124,8 @@ def plot_mask_sensitivity_all( json_paths_by_group,
                             index=False,
                             encoding="utf-8"
                         )
-    if show_plot:
-        plt.show()
+    # if show_plot:
+    #    plt.show()
 
     if show_text_in_pdf and pdf is not None:
             text_to_pdf_page( pdf,title=title,text="COMMENTO DEL GRAFICO",show_plot=False)
@@ -1219,12 +1219,12 @@ def plot_mask_metrics_all( cfg,
             save_fig(fig,cfg,
                      save_path,
                      pdf=pdf, 
-                     show_plot=False,
+                     show_plot=show_plot,
                      dpi=150, 
                      bbox_inches="tight")
 
-        if show_plot:
-            plt.show()
+        # if show_plot:
+        #    plt.show()
             
         if show_text_in_pdf and pdf is not None:
             text_to_pdf_page( pdf,title=title,text="COMMENTO DEL GRAFICO",show_plot=False)
@@ -1327,7 +1327,7 @@ def plot_masks_for_image (  json_path,
             save_fig(fig,cfg,
                      save_path,
                      pdf=pdf, 
-                     show_plot=False,
+                     show_plot=show_plot,
                      dpi=150, 
                      bbox_inches="tight")
 
@@ -1399,12 +1399,12 @@ def plot_spearman_vs_iou_old(cfg,title,
             save_fig(fig,cfg,
                      f"{save_path}.png",
                      pdf=pdf, 
-                     show_plot=False,
+                     show_plot=show_plot,
                      dpi=150, 
                      bbox_inches="tight")
             df.to_csv(f"{save_path}.csv", index=False, encoding="utf-8")
 
-        plt.show()
+        # plt.show()
         # print(df)
         
         if show_text_in_pdf and pdf is not None:
@@ -1560,13 +1560,13 @@ def plot_spearman_vs_iou(cfg,
             save_fig(fig,cfg,
                      f"{save_path}.png",
                      pdf=pdf, 
-                     show_plot=False,
+                     show_plot=show_plot,
                      dpi=150, 
                      bbox_inches="tight")
             df.to_csv(f"{save_path}.csv", index=False, encoding="utf-8")
 
-        if show_plot:
-            plt.show()
+        # if show_plot:
+        #    plt.show()
         # print(df)
         
         if show_text_in_pdf and pdf is not None:
@@ -1696,14 +1696,14 @@ def plot_xai_comparison_statistics( cfg,
         save_fig(fig,cfg,
                      f"{save_path}.png",
                      pdf=pdf, 
-                     show_plot=False,
+                     show_plot=show_plot,
                      dpi=150, 
                      bbox_inches="tight")
         
         if show_text_in_pdf and pdf is not None:
             text_to_pdf_page( pdf,title=title,text="COMMENTO DEL GRAFICO",show_plot=False)
                     
-    plt.show()
+    # plt.show()
 
 
     
