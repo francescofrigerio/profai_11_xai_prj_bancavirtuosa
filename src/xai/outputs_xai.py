@@ -883,8 +883,8 @@ def plot_mask_sensitivity_all( json_paths_by_group,
             image = img28(position, X_data, size=cfg.IMAGE_SIZE)
 
             # if image_index not in xai_maps_by_group[group]:
-            if image_index not in json_paths_by_group[group]:
-                raise KeyError(f"Mappe mancanti per index={image_index}, gruppo={group}")
+            # if image_index not in json_paths_by_group[group]:
+            #    raise KeyError(f"Mappe mancanti per index={image_index}, gruppo={group}")
             
             # image_maps = xai_maps_by_group[group][image_index]
             # It gets the maps from JSON
@@ -892,6 +892,8 @@ def plot_mask_sensitivity_all( json_paths_by_group,
 
             # Choice target to analyze
             target_maps = maps_cnn[target_label]
+            if not target_maps:
+                raise KeyError(f"Mappe mancanti per index={image_index}, gruppo={group} label={target_label}")
             
             # it gets the maps of different technique
             image_maps = { technique: values["map"]
@@ -949,6 +951,7 @@ def plot_mask_sensitivity_all( json_paths_by_group,
                             focus_ratio = np.nan
                             
                         rows.append({ "group": group,
+                                      "technique": technique,
                                       "target" : target_label,
                                       "index": image_index,
                                       "threshold": threshold,
@@ -966,7 +969,7 @@ def plot_mask_sensitivity_all( json_paths_by_group,
               ]
     
     summary_df = ( for_image_df
-                  .groupby(["group", "threshold", "dilation"])[metrics]
+                  .groupby(["group", "threshold", "dilation" , "technique"])[metrics]
                   .agg(["mean","median", "std", "count"])
                   .reset_index()
               )
