@@ -5,15 +5,85 @@ Interessa vedere quali zone dell'immagine pesano di più sulla decisione e quant
 2) I grafici mostrano affiancate le mappe di LR , Grad-CAM, LIME, SHAP, Integrated Gradients e Occlusion affiancate per le stesse immagini
 in modo da poter effettuare un primo controllo visivo.
 
-ATTEBNZIONE DA SISTEAiiM
-Curare i parametri di LIME e SHAP
-Per LIME sceglere una segmentazione in superpixel adatta a immagini piccole come quelle di MNIST;
-per SHAP sceglere con attenzione l'insieme di immagini di sfondo.(background)
-Riportare le scelte fatte, perché influenzano molto il
+3) La parametrizzazione
+SHAP:
+Per SHAP è stato scelto un background di sfondo non nero
+perchè lo sfondo delle immagini del mnist è già nero 
+e quindi si è preferito uno sfondo sfuocato.
+Il background costituisce una distribuzione ripetibile di riferimento 
+rispetto alla quale SHAP valuta quanto l'immagine in esame 
+contribuisca alla previsione.
+Si tratta di un numero di immagini pari a CONFIG.SHAP_NUM_BACKGROUND=50, 
+che rimangono sempre le stesse per un dato seed.
+   
+I risultati di SHAP concordano con quelli di IG e rappresentano
+in generale la spiegazione + robusta per cui la parametrizzazione
+viene accettata compreso  
+Il numero di esempi del gradiente shap che è definito da parametro 
+CONFIG.SHAP_NUM_SAMPLES = 100  
 
 
+LIME:
+LIME tratta ogni superpixel creato perturbando l'immagine originale 
+come una feature da attivare o disattivare.
 
-SPIEGAZIONE TRAMITE XAI
+Per MNIST, dove abbiamo immagini piccole, un soggetto relativamente isolato e tratti sottili, 
+una segmentazione regolare(Grid) dei superpixels può essere più controllabile di una segmentazione adattiva(quickshift) 
+basata sulle caratteristiche locali dell'immagine.
+La classe LimeExplainer offre queste due alternative Grid e Quickshift che non cambiano il funzionamento fondamentale di LIME: 
+entrambe dividono l'immagine in superpixel, generando perturbazioni disattivando alcuni segmenti e addestrano 
+un modello lineare locale per stimare l'importanza delle regioni.
+Quello che cambia tra i due metodi è come vengono definiti i segmenti, 
+cioè le feature sulle quali LIME costruisce la spiegazione. 
+Il parametro per definire i segmenti è LIME_GRID_CELLS = 8 (segmenti da 8x8=64 superpixels) 
+perchè stabilisce quanti superpixel produce realmente un segmento e quanto sono grandi rispetto ai tratti delle cifre.
+Si potrebbe verificare con un'analisi di sensbilità
+se,a parità degli altri parametri , una segmentazione leggermente più grossolana 4x4=16 superpixels 
+migliora la stabilità e la qualità delle spiegazioni.
+Allo stesso tempo si potrebbe verificare in seconda istanza 
+se ,a parità deglio altri parametri , una segmentazione adattiva segua meglio i tratti delle cifre.
+
+
+GRID: vantaggi e limiti 
+Il vantaggio principale è la prevedibilità:
+- ogni immagine ha lo stesso schema di segmentazione;
+- il numero di feature è costante;
+- la segmentazione non dipende dalla forma della cifra;
+- il risultato è facilmente riproducibile.
+Il limite è che la griglia non conosce la forma della cifra: può dividere 
+un tratto in due segmenti oppure includere nello stesso segmento una parte della cifra e una parte dello sfondo.
+
+
+Quickshift: vantaggi e limiti
+Quickshift è un algoritmo di segmentazione adattiva che raggruppa i pixel nello spazio combinato di colore e posizione. 
+I suoi parametri principali controllano il bilanciamento tra somiglianza cromatica e spaziale 
+e la dimensione dei segmenti. 
+skimage 0.26.0 documentation+1
+
+kernel_size	Aumentandolo, generalmente diminuisce il numero di segmenti
+max_dist	Aumentandolo, generalmente diminuisce il numero di segmenti
+ratio	Bilancia la vicinanza cromatica e quella spaziale
+sigma	Controlla lo smoothing preliminare
+
+Il vantaggio è che può seguire meglio i contorni e le variazioni 
+di intensità della cifra.
+
+Il problema, per MNIST, è che le immagini sono molto piccole 
+e hanno uno sfondo prevalentemente uniforme. Inoltre, nel tuo preprocessing, 
+l'immagine viene portata a 128×128 e replicata su tre canali.
+
+Non è detto sopratutto nel caso di immagini piccole come quelle del MNIST 
+che una segmentazione più aderente 
+ai contorni produca automaticamente una spiegazione LIME migliore.
+
+classifier_fn richiama DenseNet per ogni batch di immagini perturbate. 
+NUM_SAMPLES=500 con analisi di sensibilità a 100 e 1000 
+Passare da 100 a 1000 campioni moltiplica circa per dieci il lavoro di inferenza per ogni spiegazione. 
+Conviene quindi misurare anche il tempo medio per immagine, così da scegliere un compromesso 
+ragionevole tra qualità e costo computazionale.
+
+
+3) SPIEGAZIONE TRAMITE XAI
 Le metriche sono state calcolate partendo dalle immagini selezionate in fase 1
 e relative al sottoinsieme delle classi problematiche .  (2 , 3 , 5 , 8.)
 

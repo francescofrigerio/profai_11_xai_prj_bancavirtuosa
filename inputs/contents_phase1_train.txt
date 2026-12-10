@@ -4,7 +4,8 @@ Il dataset MNIST contiene immagini 28x28 per cui è stato adattato per dimension
 in modo da poter essere utilizzato
 dalla rete DenseNet ad immagini 3x128x128 replicando sui tre canali la stessa immagine.
 Sui tre canali così  ottenuti è applicata la nornaliuzzazione secondo media e deviazione standard di ImageNet su cui è basata
-l'architettura della rete DenseNet ne deriva che i pixels lungo i tre canali sono simili ma non identici.
+l'architettura della rete DenseNet ne derivano tre copie della stessa immagine 
+con differente scala di grigi.
 Anche l'ultimo strato della rete deve essere adattato 
 alle 10 classi del dataset Mnist.
 E' importante Verificare l'accuratezza sul test set prima di passare alle spiegazioni

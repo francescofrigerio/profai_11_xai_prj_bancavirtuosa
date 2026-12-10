@@ -748,8 +748,8 @@ def phase_4_model_x_by_design(cfg,
                             inp_path,
                             out_path ) -> None :
     """
-        This is the first run.
-        - TO begin with loads data , train and test the models lr and cnn. 
+        This is the last run.
+        usign Lr as intepretable by design model
     """
 
     metrics = {}
@@ -809,14 +809,14 @@ def phase_4_model_x_by_design(cfg,
     logger.debug(f"Val Accuracy (Logistic Regression): {val_accuracy_lr}")
     logger.debug(f"Test Accuracy (Logistic Regression): {test_accuracy_lr}")
 
-    if cfg.PLOT_DEBUG_ON:
-        plot_logistic_graph(lr.get_model(), cfg, cfg.OUTPUT_DIR, c=CONFIG.LR_C)
-        plot_predict_info(y_test_lr, 
-                            y_pred_test_lr,
-                            "CLASSIFIER LR ON MNIST DATASET " , 
-                            "TEST",
-                            cfg,
-                            "lr")    
+    # if cfg.PLOT_DEBUG_ON:
+    plot_logistic_graph(lr.get_model(), cfg, cfg.OUTPUT_DIR, c=CONFIG.LR_C)
+    plot_predict_info(y_test_lr, 
+                      y_pred_test_lr,
+                      "CLASSIFIER LR ON MNIST DATASET " , 
+                      "TEST",
+                      cfg,
+                      "lr")    
 
 
 
@@ -999,13 +999,12 @@ def phase_1_train(cfg,
     logger.debug(f"Val Accuracy (Logistic Regression): {val_accuracy_lr}")
     logger.debug(f"Test Accuracy (Logistic Regression): {test_accuracy_lr}")
 
-    if cfg.PLOT_DEBUG_ON:
-        plot_predict_info(y_test_lr, 
-                            y_pred_test_lr,
-                            "CLASSIFIER LR ON MNIST DATASET " , 
-                            "TEST",
-                            cfg,
-                            "lr")
+    plot_predict_info(y_test_lr, 
+                      y_pred_test_lr,
+                      "CLASSIFIER LR ON MNIST DATASET " , 
+                      "TEST",
+                      cfg,
+                      "lr")
 
     create_and_save_images_lists( logger, 
                                 y_val_lr, 

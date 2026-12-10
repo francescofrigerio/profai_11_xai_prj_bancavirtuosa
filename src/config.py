@@ -102,7 +102,7 @@ class ConfigConstantsDefault:
     IG_BATCH_SIZE : int = 50                
     OCCLUSION_WINDOW: int = 16
     OCCLUSION_STRIDE: int = 8
-    LIME_NUM_SAMPLES: int = 100 # or 1000
+    LIME_NUM_SAMPLES: int = 500 # 100 or 500 or 1000
     LIME_BATCH_SIZE : int = 64 
     # LIME_METHOD: str = "quickshift"
     LIME_METHOD: str = "grid"
