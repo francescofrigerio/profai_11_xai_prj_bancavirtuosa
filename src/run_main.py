@@ -742,15 +742,81 @@ def compare_2_xai(cfg,
                 
     return 
 
-def phase_4_xai( cfg,
-                 logger,
-                 inp_path,
-                 out_path ) -> None :
+
+def phase_4_model_by_design(cfg,
+                            logger,
+                            inp_path,
+                            out_path ) -> None :
     """
-         This function runs phase_4 as two steps
-         1 - analysy compare metrics for group (interpretable model by design)
-         2 - compare images with Xai (interpretable model by design)
+        This is the first run.
+        - TO begin with loads data , train and test the models lr and cnn. 
     """
+
+    metrics = {}
+
+    if cfg.SECTION_DISPLAY_ON:
+                section_display_title( "Fase2:Training CNN - Eseguire solo con GPU", 
+                                       "Training/Test Debug GradCam , Metriche , Matrice di Confusione , Grafico a Barre F1_SCORE per Classi")
+                
+    t_start = time.time()
+    
+    logger.debug(f"Output dir: {cfg.OUTPUT_DIR}")
+    
+    device, warning = get_device(cfg)
+    if warning:
+        logger.debug(f"WARNING: {warning}")
+    
+    _ , loaders_dict , _ = load_datasets()
+    
+    # Load tensor for train and test baseline
+    train_loader_lr = loaders_dict["lr"]["train"]
+    val_loader_lr = loaders_dict["lr"]["val"]
+    test_loader_lr = loaders_dict["lr"]["test"]
+    
+    # Load tensor for train and test cnn
+    train_loader_cnn = loaders_dict["cnn"]["train"]
+    val_loader_cnn = loaders_dict["cnn"]["val"]
+    test_loader_cnn = loaders_dict["cnn"]["test"]
+
+    X_train_lr , y_train_lr , _  = data_to_input_lr(train_loader_lr,1, 
+                                                    cfg.IMAGE_SIZE, 
+                                                    cfg.IMAGE_SIZE)
+    X_val_lr , y_val_lr , idx_val_lr = data_to_input_lr(val_loader_lr,1, 
+                                               cfg.IMAGE_SIZE, 
+                                               cfg.IMAGE_SIZE)
+        
+    X_test_lr , y_test_lr , idx_test = data_to_input_lr(test_loader_lr,1, 
+                                                 cfg.IMAGE_SIZE, 
+                                                 cfg.IMAGE_SIZE)
+    
+    # Logistic regression (train indices only)
+    lr = fit_baseline(X_train_lr, y_train_lr, X_val_lr, y_val_lr,cfg,logger)
+
+    # run reproducibility check
+    repro_results = lr.check_reproducibility(X_train_lr, y_train_lr, cfg)
+    if not all(repro_results.values()):
+        failed_checks = [key for key, value in repro_results.items() if not value]
+        raise RuntimeError(f"Attenzione: test di riproducibilità fallito! {failed_checks}")
+        
+    logger.debug("Test di riproducibilità superato con successo!")
+    
+    y_pred_val_lr = lr.predict(X_val_lr)
+    val_accuracy_lr = accuracy(y_val_lr,y_pred_val_lr)
+
+    y_pred_test_lr = lr.predict(X_test_lr)
+    test_accuracy_lr = accuracy(y_test_lr, y_pred_test_lr)
+
+    logger.debug(f"Val Accuracy (Logistic Regression): {val_accuracy_lr}")
+    logger.debug(f"Test Accuracy (Logistic Regression): {test_accuracy_lr}")
+
+    if cfg.PLOT_DEBUG_ON:
+        plot_logistic_graph(lr.get_model(), cfg, cfg.OUTPUT_DIR, c=CONFIG.LR_C)
+        plot_predict_info(y_test_lr, 
+                            y_pred_test_lr,
+                            "CLASSIFIER LR ON MNIST DATASET " , 
+                            "TEST",
+                            cfg,
+                            "lr")    
 
 
 
@@ -864,34 +930,6 @@ def phase_2_xai( cfg,
         
         selected_images , position_images = inspect_2_xai( cfg, x_data,y_data,idx_val)    
        
-    # start delete after here code phase3
-    # if cfg.FLAG_PHASE2_ANALYSIS_ACTION: # fix to False in prod
-    # 
-    #     if cfg.SECTION_DISPLAY_ON:
-    #         content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_ANALYSIS_XAI_1)
-    #         section_display_content("Fase2:Analisi Xai", content_html=content_txt)
-    #         
-    #     analysis_2_xai(cfg,logger,out_path,x_data,idx_val,dataloader_lr)
-    # 
-    #     if cfg.SECTION_DISPLAY_ON:
-    #         content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_ANALYSIS_XAI_2)
-    #         section_display_content("Fase2:Analisi Xai", content_html=content_txt)
-    #     
-    # if cfg.FLAG_PHASE2_COMPARE_ACTION: # fix to False in prod
-    #     
-    #     if cfg.SECTION_DISPLAY_ON:
-    #         content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_COMPARE_XAI_1)
-    #         section_display_content("Fase2:Confronti Xai", content_html=content_txt)
-    #         
-    #     compare_2_xai(cfg,logger,out_path,x_data,idx_val)
-    #     
-    #     
-    #     if cfg.SECTION_DISPLAY_ON:
-    #         content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_COMPARE_XAI_2)
-    #         section_display_content("Fase2:Confronti Xai", content_html=content_txt)
-    # end delete after here code phase3
-        
-        
 def phase_1_train(cfg,
                 logger,
                 out_path,
@@ -931,15 +969,15 @@ def phase_1_train(cfg,
     test_loader_cnn = loaders_dict["cnn"]["test"]
 
     X_train_lr , y_train_lr , _  = data_to_input_lr(train_loader_lr,1, 
-                                                    CONFIG.IMAGE_SIZE, 
-                                                    CONFIG.IMAGE_SIZE)
+                                                    cfg.IMAGE_SIZE, 
+                                                    cfg.IMAGE_SIZE)
     X_val_lr , y_val_lr , idx_val_lr = data_to_input_lr(val_loader_lr,1, 
-                                               CONFIG.IMAGE_SIZE, 
-                                               CONFIG.IMAGE_SIZE)
+                                               cfg.IMAGE_SIZE, 
+                                               cfg.IMAGE_SIZE)
         
     X_test_lr , y_test_lr , idx_test = data_to_input_lr(test_loader_lr,1, 
-                                                 CONFIG.IMAGE_SIZE, 
-                                                 CONFIG.IMAGE_SIZE)
+                                                 cfg.IMAGE_SIZE, 
+                                                 cfg.IMAGE_SIZE)
     
     # Logistic regression (train indices only)
     lr = fit_baseline(X_train_lr, y_train_lr, X_val_lr, y_val_lr,cfg,logger)
@@ -966,7 +1004,7 @@ def phase_1_train(cfg,
                             y_pred_test_lr,
                             "CLASSIFIER LR ON MNIST DATASET " , 
                             "TEST",
-                            CONFIG,
+                            cfg,
                             "lr")
 
     create_and_save_images_lists( logger, 
@@ -1033,7 +1071,7 @@ def phase_1_train(cfg,
                         info_cnn["y_pred"],
                         "CLASSIFIER CNN ON MNIST DATASET " , 
                         "TEST",
-                        CONFIG,
+                        cfg,
                         "cnn")
         
     y_pred_cnn = info_cnn["y_pred"]
@@ -1122,7 +1160,7 @@ def main(cfg=CONFIG, logger=LOGGER):
     else:
         logger.debug("Training avviato in modalità: TRAIN")
 
-    # Gestione della fase da eseguire
+    # here we define which phase to execute 
     flag_phase_to_run = args.phase
     
     if flag_phase_to_run == cfg.RUN_PHASE:
@@ -1139,7 +1177,7 @@ def main(cfg=CONFIG, logger=LOGGER):
     out = Path(cfg.OUTPUT_DIR) 
     out.mkdir(parents=True, exist_ok=True)
 
-    # Esecuzione condizionale o sequenziale basata sulla fase
+    # here we test which phase to execute 
     if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_1 ):                          
         phase_1_train(cfg, logger, out, flag_pretrained)
       
@@ -1150,7 +1188,7 @@ def main(cfg=CONFIG, logger=LOGGER):
         phase_3_xai(cfg, logger, inp , out)
         
     if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_4 ):
-        phase_4_xai(cfg, logger, inp , out) 
+        phase_4_model_by_design(cfg, logger, inp , out) 
         
     logger.info("Programma Terminato")
 
