@@ -1,26 +1,34 @@
-L'obiettivo generale di fase 2 è generare le mpappe delle spiegazioni XAI (Explainable AI) 
-prodotte dalle diverse metriche.
+L'obiettivo generale di fase 2 è generare le mpappe delle spiegazioni XAI (Explainable AI) prodotte dalle diverse metriche.
+( Grad-CAM, LIME, SHAP, Integrated Gradients e Occlusion Maps).
+Interessa vedere quali zone dell'immagine pesano di più sulla decisione e quanto le diverse tecniche concordano tra loro.
+
+2) I grafici mostrano affiancate le mappe di LR , Grad-CAM, LIME, SHAP, Integrated Gradients e Occlusion affiancate per le stesse immagini
+in modo da poter effettuare un primo controllo visivo.
+
+ATTEBNZIONE DA SISTEAiiM
+Curare i parametri di LIME e SHAP
+Per LIME sceglere una segmentazione in superpixel adatta a immagini piccole come quelle di MNIST;
+per SHAP sceglere con attenzione l'insieme di immagini di sfondo.(background)
+Riportare le scelte fatte, perché influenzano molto il
+
+
 
 SPIEGAZIONE TRAMITE XAI
-Le metriche sono state calcolare
-selezionando un sottoinsieme di immagini con i seguenti criteri
-per guadagnare in efficienza ed efficacia:
-- Sono state selezionate in fase di training le cifre dove sono emerse
-metriche di classificazione peggiori 
-sia per la regressione lineare sia per il modello CNN quindi le cifre 3 , 2 , 5 , 8.
+Le metriche sono state calcolate partendo dalle immagini selezionate in fase 1
+e relative al sottoinsieme delle classi problematiche .  (2 , 3 , 5 , 8.)
 
-- Sono state selezionate immagini in cui la classe reale è diversa da quella predetta dalla CNN o dalla LR. 
-e i grafici sono coerenti con la selezione dei campioni.
-Quindi la classe predetta viene sempre spiegata mentre
-la classe True viene spiegata solo quando il modello CNN o LR sbagliano
+Le mappe delle spiegazioni xai e i grafici a video sono state generati
+con la seguente selezione dei campioni:
+- La classe predetta viene sempre spiegata mentre
+- la classe True viene spiegata solo quando il modello CNN o LR sbagliano
 in modo da avere una spiegazione in + in caso di errore da parte dei modelli.
 
 Spiegando la classe predetta chiediamo alla tecnica di spiegare perché la CNN ha assegnato quella classe
 a prescindere dalla correttezza della classificazione.
 
 Spiegando la classe reale solo in caso di errore chiediamo alla tecnica di spiegare l'evidenza a favore della classe corretta.
-Quando la CNN classifica correttamente, 
-classe predetta e classe reale coincidono sarebbe solo un inutile duplicato della spiegazione.
+Quando la CNN o la LR classificano correttamente, 
+la classe predetta e classe reale coincidono sarebbe solo un inutile duplicato della spiegazione.
 
 METRICHE GENERATE
 Attraverso le mappa possiamo misurare 4 diverse proprietà delle spiegazioni:

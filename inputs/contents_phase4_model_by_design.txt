@@ -1,18 +1,19 @@
 
+4) Sistema spiegabile:
+   Descrizione di un sistema interpretabile per costruzione come la regressione logistica 
+   che può svolgere la stessa classificazione,
+   con vantaggi e limiti rispetto alla rete neurale.
+   La regressione logistica è interpretabile per costruzione (interpretable by design),
+   visto che la struttura matematica del modello è intrinsicamente leggibile e ispezionabile,
+   senza bisogno di algoritmi esterni di XAI (come Grad-CAM, LIME o SHAP) per capire come arriva alla decisione.
 
-Appunti sulla regressione logistica come modello interpretabile per costruzione (interpretable by design model).
-
-ma cambiare la prospettiva con cui la descrivi e la presenti.
-
-Quando la usi come baseline, la tratti come un termine di paragone semplice per vedere quanto guadagna in accuratezza 
-la DenseNet rispetto a un modello lineare classico. Quando invece la descrivi 
-come modello interpretabile per costruzione (intrinsically interpretable / interpretable by design), 
-metti in evidenza che la struttura matematica del modello è di per sé leggibile e ispezionabile, 
+Quando la regressione logistica viene usata come baseline, serve come termine di paragone semplice 
+per vedere quanto guadagna in accuratezza 
+la DenseNet rispetto a un modello lineare classico. 
+Quando la regressione lineare viene usata come modello interpretabile per costruzione , 
+serve a mettere in evidenza che la struttura matematica del modello è di per sé leggibile e ispezionabile, 
 senza bisogno di algoritmi esterni di XAI (come Grad-CAM, LIME o SHAP) per capire 
-come arriva alla decisione. OK messo in specifications 3
-
-1. Differenza tra "Baseline" e "Interpretabile per costruzione"
-
+come arriva alla decisione.
 
 
 Scopo del confronto	            Baseline: 

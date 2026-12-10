@@ -1,5 +1,20 @@
-L'obiettivo generale di fase 3 è analizzare e confrontare le spiegazioni XAI (Explainable AI) 
-prodotte dalle diverse metriche.
+
+
+
+Specifiche Tecniche Fase 3
+Il progetto sarà la base di un documento che sarà presentato a Compliance e al comitato rischi.
+Deve essere rigoroso, ma comprensibile anche a chi non ha un background tecnico.
+
+1) Descrizione del dataset:
+        origine, struttura e caratteristiche.
+
+2) Descrizione in breve del modello DenseNet121 utilizzato dei risultati del test .
+Come baseline è stato scelto un modello classico di Regressione Logistica della libreria sklearn.
+che possiamo usare come termine di paragone semplice per vedere quanto guadagna in accuratezza
+la DenseNet rispetto a un modello lineare classico.
+
+3) Analisi delle mappe di salienza:
+L'obiettivo generale di fase 3 è analizzare e confrontare le spiegazioni XAI prodotte dalle diverse metriche.
 
 Stiamo misurando tre diverse proprietà delle spiegazioni:
 - Descrizione della mascheera (frac_share)
