@@ -743,7 +743,7 @@ def compare_2_xai(cfg,
     return 
 
 
-def phase_4_model_by_design(cfg,
+def phase_4_model_x_by_design(cfg,
                             logger,
                             inp_path,
                             out_path ) -> None :
@@ -1188,7 +1188,7 @@ def main(cfg=CONFIG, logger=LOGGER):
         phase_3_xai(cfg, logger, inp , out)
         
     if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_4 ):
-        phase_4_model_by_design(cfg, logger, inp , out) 
+        phase_4_model_x_by_design(cfg, logger, inp , out) 
         
     logger.info("Programma Terminato")
 
