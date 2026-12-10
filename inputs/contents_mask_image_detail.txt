@@ -1,0 +1,24 @@
+
+
+
+Commento ai grafici di dettaglio immagini sottile e spesse
+
+Sono state utilizzati i parametri MASK_THRESHOLD = 0.1 e MASK_DILATION = 0 come configurazione di base provvisoria.
+
+Nelle griglie di immagini "sottili" e "spesse", le maschere generate utilizzando soglie comprese
+tra 0,05 e 0,20 appaiono molto simili: i tratti principali vengono preservati e,
+con una soglia pari a 0,1, non si nota alcuna perdita significativa delle cifre più sottili.
+Inoltre, i percentili indicano che molti pixel hanno valore zero, mentre quelli che costituiscono
+i tratti presentano spesso intensità ben superiori a 0,1. Ciò suggerisce che, in questi esempi,
+la soglia influisca principalmente solo su alcuni pixel ai bordi.
+
+Questa scelta rappresenta quindi un punto di partenza ragionevole,
+sebbene sia da considerarsi provvisoria finché non avremo completato
+un'analisi di sensibilità e confrontato i valori di `mask.mean()`
+Successivamente, in un test separato, potremo confrontare `dilation=0` con `dilation=1`,
+mantenendo costante la soglia.
+
+Dato che le immagini "sottili" e "spesse" sono state selezionate
+utilizzando la maschera generata con la soglia attuale,
+esse risultano utili per un'ispezione visiva, ma non costituiscono una
+verifica indipendente della soglia stessa.

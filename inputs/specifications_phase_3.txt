@@ -1,5 +1,5 @@
 
-Specifiche Tecniche Fase 3 – Report finale
+Specifiche Tecniche Fase 3 
 Il progetto sarà la base di un documento che sarà presentato a Compliance e al comitato rischi.
 Deve essere rigoroso, ma comprensibile anche a chi non ha un background tecnico.
 

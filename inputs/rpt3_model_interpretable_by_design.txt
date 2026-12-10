@@ -26,27 +26,27 @@ Come si spiega la decisione     Baseline:
                                 Spesso si confrontano le sue mappe con quelle della CNN per capire dove "guardano" i due modelli.
                                 
                                 Modello interpretabile per costruzione :
-                                Si ispezionano direttamente i pesi $w$ e l'intercetta $b$ 
+                                Si ispezionano direttamente i pesi w e l'intercetta b 
                                 (e il contributo lineare diretto di ciascun pixel o feature alla log-odds / probabilità).
 
 
-Ruolo della XAI post-hoc	    Baseline:
+Ruolo della XAI post-hoc	Baseline:
                                 Serve per analizzare entrambi o spiegare la CNN.	
                                 
                                 Modello interpretabile per costruzione :
-                                Non è necessaria per comprendere la logica interna della LR: il modello è la sua spiegazione.
+                                Non sono necessarie le tecniche XAI per comprendere la logica interna della LR il modello è la sua spiegazione.
 
 
 Struttura della descrizione del modello interpretabile per costruzione:
 1) Perché è interpretabile per costruzione
-Per ogni classe $c \in \{0,\dots,9\}$, la regressione logistica calcola uno score lineare 
-$z_c = w_c^\top x + b_c$ (e poi una probabilità tramite softma).I
-Il peso $w_{c,j}$ associato al pixel/feature $j$ indica direttamente il segno e l'intensità con cui quel pixel 
-spinge verso o contro la classe $c$: pesi positivi aumentano lo score della cifra $c$, pesi negativi 
+Per ogni classe delle cifre c da 0 a 9  , la regressione logistica calcola uno score lineare 
+y = w*x + b (e poi una probabilità tramite softmax).I
+Il peso w{c,j} associato al pixel/feature j indica direttamente il segno e l'intensità con cui quel pixel 
+spinge verso o contro la classe c: pesi positivi aumentano lo score della cifra c, pesi negativi 
 lo riducono (ad esempio penalizzando tratti tipici di altre cifre).
 
-Puoi visualizzare (funzione plot_logistic_graph) direttamente la matrice dei pesi $w_c$ rimodellata a 28 x 28 
-(o calcolare il contributo pixel-per-pixel $w_{c,j} \cdot x_j$ su una specifica immagine): 
+Possiamo visualizzare (funzione plot_logistic_graph) direttamente la matrice dei pesi w rimodellata a 28 x 28 
+(o calcolare il contributo pixel-per-pixel w{c,j} * x{j} su una specifica immagine): 
 è una mappa esatta della decisione, non un'approssimazione.
 
 2) Contesto finanziario / bancario
@@ -97,64 +97,29 @@ Nel progetto la Regressione Logistica svolge due funzioni complementari ma conce
 Come baseline: serve come termine di paragone quantitativo per misurare il guadagno prestazionale della rete neurale DenseNet sul compito di classificazione delle cifre (ad esempio confrontando l'accuratezza complessiva e la distribuzione degli errori nei quattro quadranti both_ok, lr_ko_cnn_ok, lr_ok_cnn_ko, both_ko).
 
 Come modello interpretabile per costruzione (intrinsically interpretable): è un modello la cui struttura matematica è direttamente leggibile e ispezionabile senza ricorrere a metodi esterni di Explainable AI (XAI) post-hoc. Per ciascuna classe 
-??
 c, il modello calcola una combinazione lineare delle feature di input (i pixel dell'immagine 
-28
-×
-28
+28 × 28
 28×28):
 
-??
-??
-=
-??
-??
-?
-??
-+
-??
-??
-z 
-c
-?
- =w 
-c
-?
-?
++ z c =w c
  x+b 
 c
-?
  
 dove ogni peso 
-??
-??
 ,
-??
-w 
-c,j
-?
+w c,j
   indica in modo esplicito il contributo diretto del pixel 
-??
 j verso la classe 
-??
 c (positivo se favorisce la classe, negativo se la penalizza) e il prodotto 
-??
-??
 ,
-??
 ·
-??
-??
-w 
-c,j
-?
- ·x 
-j
-?
+w c,j
+ ·x j
   mostra l'apporto puntuale di quel pixel su una specifica immagine.
 
 2. Rilevanza in ambito bancario
-In un contesto bancario — ad esempio nell'automazione e verifica di documenti, moduli, bollettini, assegni o codici numerici acquisiti tramite OCR/scansione — la decisione di un modello non incide solo sulla metrica statistica, ma anche su requisiti di controllo, auditabilità e affidabilità operativa:
+In un contesto bancario ad esempio nell'automazione e verifica di documenti, moduli, bollettini, assegni o codici numerici acquisiti 
+tramite OCR/scansione — la decisione di un modello non incide solo sulla metrica statistica, ma anche su requisiti di controllo, auditabilità e affidabilità operativa:
 
 Un modello interpretabile per costruzione consente di verificare direttamente su quali regioni o tratti del documento si basa la decisione, riducendo il rischio di affidarsi a correlazioni spurie non desiderate.
 
@@ -173,10 +138,8 @@ Frontiera decisionale lineare: non modella facilmente relazioni spaziali non lin
 Minore robustezza alle variazioni locali: una somma pesata globale sui pixel può risentire maggiormente di tratti atipici, interruzioni o rumore rispetto alle feature gerarchiche estratte dagli strati convoluzionali.
 
 Leggibilità pratica su input ad alta dimensionalità: anche se il modello è matematicamente trasparente, ispezionare direttamente centinaia di pesi su una griglia 
-28
-×
-28
-28×28 richiede comunque visualizzazioni (come la mappa dei pesi o dei contributi) per essere agevole all'analisi umana.
+28 ×
+28 28×28 richiede comunque visualizzazioni (come la mappa dei pesi o dei contributi) per essere agevole all'analisi umana.
 
 5. Sintesi del compromesso (trade-off) nel progetto
 Il confronto evidenzia il classico compromesso tra interpretabilità intrinseca e capacità espressiva: la Regressione Logistica offre una logica decisionale direttamente trasparente ma con limiti di accuratezza sui casi più complessi, mentre la DenseNet raggiunge prestazioni superiori ma richiede tecniche XAI e metriche dedicate (localizzazione spaziale come mask_share e focus_ratio, fedeltà tramite curve di deletion del_auc e del_gain, e concordanza tra tecniche come Spearman e Top-K IoU) per valutarne concretamente il comportamento.
