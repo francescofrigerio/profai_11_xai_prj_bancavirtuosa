@@ -62,6 +62,39 @@ class LimeExplainer(Explainer):
              the inference workload for each explanation by approximately ten. 
              It is therefore advisable to also measure the average time per image, 
              in order to strike a reasonable balance between quality and computational cost.
+        """
+        start_time = time.perf_counter() if self.debug_time else None
+
+        if self.debug_time and input_img.is_cuda:
+            torch.cuda.synchronize(input_img.device)
+
+        if self.cfg.LIME_METHOD == "quickshift":
+            result = self.attribute_quickshift(input_img, input_label)
+        elif self.cfg.LIME_METHOD == "grid":
+            result = self.attribute_grid(input_img, input_label)
+        else:
+            raise ValueError(f"Unknown LIME method: {self.cfg.LIME_METHOD}")
+
+        if self.debug_time and input_img.is_cuda:
+            torch.cuda.synchronize(input_img.device)
+
+        if self.debug_time and start_time is not None:
+            elapsed_time = time.perf_counter() - start_time
+            print(f"LIME | method={self.cfg.LIME_METHOD} | time={elapsed_time:.4f} seconds")
+
+        return result
+    
+    def attribute_old(self, input_img, input_label):
+        """
+             run lime explanations.
+             It measures time to verify performance with different NUM_SAMPLES = 100,500,1000
+             
+             both function for different lime method (quickshift or grid)
+             run classifier_fn to invoke DenseNet for each batch of perturbed images. 
+             Increasing the number of samples from 100 , 500 , 1000 multiplies 
+             the inference workload for each explanation by approximately ten. 
+             It is therefore advisable to also measure the average time per image, 
+             in order to strike a reasonable balance between quality and computational cost.
              
               LIME seconds grid 1.4488362020000523
               LIME seconds grid 1.3308130240000082
