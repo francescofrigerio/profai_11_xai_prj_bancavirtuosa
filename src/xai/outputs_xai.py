@@ -477,7 +477,104 @@ def inspect_digit_masks(positions, X_data, cfg):
     plt.close(fig) 
 
 
-def plot_metrics_xai_all(cfg,
+def plot_metrics_xai_all_new( cfg,
+                              filename=None,
+                              save_path=None,
+                              pdf=None,
+                              show_plot=True,
+                              show_text_in_pdf=False,
+                          ):
+    """
+        Plot metrics for final report separating target_name ('pred_cnn' vs 'true').
+    """
+    df = pd.read_csv(filename)
+
+    valid = df.dropna(subset=["del_auc", "del_gain", "del_auc_random"]).copy()
+    cnn_df = valid[valid["model"] == "cnn"].copy()
+
+    targets = ["pred_cnn", "true"]
+    metrics_to_plot = [ ("del_auc", "Deletion AUC"),
+                        ("del_gain", "Deletion Gain"),
+                    ]
+
+    fig, axes = plt.subplots( nrows=len(targets),
+                              ncols=len(metrics_to_plot),
+                              figsize=(15, 10),
+                              squeeze=False,
+                          )
+
+    group_order = ["both_ok", "lr_ko_cnn_ok", "lr_ok_cnn_ko", "both_ko"]
+    tech_order = ["gradcam", "integrated_gradients", "occlusion", "lime", "shap"]
+    main_title = "CNN Metriche Deletion per Target, Gruppo e Tecnica"
+
+    try:
+        for row_idx, target_name in enumerate(targets):
+            target_df = cnn_df[cnn_df["target_name"] == target_name]
+
+            if target_df.empty:
+                for ax in axes[row_idx]:
+                    ax.set_visible(False)
+                continue
+
+            for col_idx, (metric, metric_title) in enumerate(metrics_to_plot):
+                ax = axes[row_idx, col_idx]
+
+                sns.barplot( data=target_df,
+                              x="group",
+                              y=metric,
+                              hue="technique",
+                              order=group_order,
+                              hue_order=tech_order,
+                              errorbar="sd",
+                              ax=ax,
+                          )
+
+                ax.set_title(f"CNN {metric_title} — target={target_name}")
+                ax.set_xlabel("Gruppo")
+                ax.set_ylabel(f"{metric} (media ± dev. std)")
+                ax.tick_params(axis="x", rotation=15)
+
+                if metric == "del_gain":
+                    ax.axhline(0, color="black", linestyle="--", linewidth=0.8)
+
+                ax.legend(title="Tecnica", loc="best")
+
+        fig.suptitle(main_title, fontsize=14)
+        fig.tight_layout()
+
+        if save_path is not None:
+            save_fig( fig,
+                      cfg,
+                      Path(f"{save_path}.png"),
+                      pdf=pdf,
+                      show_plot=show_plot,
+                      dpi=150,
+                      bbox_inches="tight",
+                  )
+
+        if show_text_in_pdf and pdf is not None:
+            text_to_pdf_page( pdf,
+                              title=main_title,
+                              text="COMMENTO DEL GRAFICO",
+                              show_plot=False,
+                          )
+
+    finally:
+        plt.close(fig)
+
+    summary = ( df.dropna(subset=["del_auc", "del_gain"])
+                .groupby(["group", "model", "target_name", "technique"])[
+                    ["mask_share", "focus_ratio", "del_auc", "del_gain", "agreement_spearman_mean"]
+                ]
+                .agg(["count", "mean", "std", "median"])
+            )
+
+    if save_path is not None:
+        df.to_csv(f"{save_path}.csv", index=False, encoding="utf-8")
+
+    return summary
+    
+def plot_metrics_xai_all_old(cfg,
                          filename=None,
                          save_path=None,
                          pdf=None,

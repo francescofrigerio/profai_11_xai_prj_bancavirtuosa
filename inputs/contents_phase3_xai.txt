@@ -38,12 +38,42 @@ focus ratio (misura i pixels salienti rispetto alla regione considerata rilevant
 
 5. (fedelta' al modello) Quanto la tecnica XAI è fedele al modello? del_auc , del_gain
 Definizione operativa/formula da cui si apisce subito che un valore più basso indica un risultato più favorevole.
+La deletion sostituisce progressivamente con la baseline i pixel selezionati come più importanti. 
+L’output misurato è la probabilità della classe target: se la mappa mette in cima pixel importanti per quella predizione, 
+ci aspettiamo che la probabilità diminuisca man mano che vengono sostituiti.
+
+del_gain viene calcolato con la seguente formula
+del_gain = random_auc - auc
+quindi uyn del_auc più basso indica che la curva della tecnica è rimasta mediamente più bassa durante la perturbazione: 
+è un risultato coerente con una deletion più efficace.
+del_gain positivo indica che l’AUC della tecnica è inferiore a quella della selezione casuale; 
+negativo indica che è superiore alla baseline casuale.
+
+la deletion valuta i contributi positivi, non l’effetto dei contributi negativi per scelta metodologica deliberata
+quindi dobbiamo tenerce conto nell’interpretare i risultati. 
+Grad-CAM è l'unica tecnica XAI unsigned, segue invece un trattamento diverso.
+
+
 
 6.1 Se rimuovo i pixel considerati importanti, la probabilità associata alla classe spiegata diminuisce? 
 del_auc L’asse verticale della curva è la probabilità residua e una discesa più rapida corrisponde a un AUC più basso.
 
 6.2 Quanto è migliore la tecnica rispetto a una selezione casuale ? 
 del_gain 
+
+CONCLUSIONE PROVVISORIA(in attesa di modificare il grafico sul target aggregato)
+
+Nel riepilogo attuale, aggregato tra i target, 
+SHAP ha medie di del_auc inferiori alle altre tecniche, soprattutto in lr_ok_cnn_ko e both_ko; 
+anche del_gain medio è più positivo in alcuni gruppi. Questo è coerente con una deletion più efficace di SHAP in quei dati aggregati. 
+Le curve di both_ko che hai condiviso mostrano a loro volta una discesa marcata di SHAP in alcuni esempi.
+
+Non concluderei però che SHAP sia generalmente più fedele: le deviazioni standard sono ampie e, nel grafico corrente, 
+i due target sono mescolati. Dopo averli separati, verifica se il segnale si mantiene in entrambi 
+o se è concentrato in uno solo. La conclusione più solida, al momento, è che SHAP mostra un’indicazione favorevole 
+su questa specifica metrica, ma variabile tra campioni e non ancora sufficiente per stabilire 
+una superiorità generale.
+
 
 7. (accordo/disaccordo) In che misura le diverse tecniche concordano tra loro? agreement_spearman/top_k_iou	      
 Spearman confronta l’ordinamento/intensità delle mappe; 
