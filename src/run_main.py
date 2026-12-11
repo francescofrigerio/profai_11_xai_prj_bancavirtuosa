@@ -623,7 +623,7 @@ def analysis_3_xai(cfg,
     logger.debug("5 elaborazione grafici summary ")
     
 
-    if cfg.COMPUTE_FAITHFULNESS:
+    if cfg.FLAG_COMPUTE_FAITHFULNESS:
         
         df = pd.read_csv(out_path / "deletion_curves_all.csv", encoding="utf-8")
         df = df.where(df.notna(), None)
