@@ -133,9 +133,7 @@ def generate_2_xai( cfg,
     if len(list_img) == 0 :
         raise ValueError("list_img non può essere vuota")
 
-    callback = None
-    if cfg.PLOT_DEBUG_ON:
-        callback = make_gradcam_callback(cfg,val_loader_cnn, device, out_path , list_img , logger)
+    callback = make_gradcam_callback(cfg,val_loader_cnn, device, out_path , list_img , logger)
                                       
     # Cnn DenseNet
     model , info_cnn , history = get_trained_model(cfg,
@@ -167,8 +165,7 @@ def generate_2_xai( cfg,
                                                     cfg.CHECK_CLASSES, 
                                                     out_path )
     
-    if cfg.PLOT_DEBUG_ON:
-        plot_quadrants_balance_info(out_path / "quadrants_distribution.png", 
+    plot_quadrants_balance_info(out_path / "quadrants_distribution.png", 
                                     quadrants_info, 
                                     logger)
 
@@ -810,7 +807,6 @@ def phase_4_explain_by_design(cfg,
     logger.debug(f"Val Accuracy (Logistic Regression): {val_accuracy_lr}")
     logger.debug(f"Test Accuracy (Logistic Regression): {test_accuracy_lr}")
 
-    # if cfg.PLOT_DEBUG_ON:
     lr.plot_lr_coefficients(cfg.OUTPUT_DIR / "explain_coefficients_lr.png")
     plot_logistic_graph(lr.get_model(), cfg, cfg.OUTPUT_DIR, c=CONFIG.LR_C)
     plot_predict_info(y_test_lr, 
@@ -1029,14 +1025,12 @@ def phase_1_train(cfg,
     if len(list_img) == 0 :
         raise ValueError("list_img non può essere vuota")
 
-    callback = None
-    if cfg.PLOT_DEBUG_ON:
-        callback = make_gradcam_callback(cfg,
-                                         val_loader_cnn, 
-                                         device, 
-                                         out_path , 
-                                         list_img , 
-                                         logger)
+    callback = make_gradcam_callback(cfg,
+                                     val_loader_cnn, 
+                                     device, 
+                                     out_path , 
+                                     list_img , 
+                                     logger)
                                     
     # Cnn DenseNet
     _ , info_cnn , history = get_trained_model(cfg,
@@ -1067,13 +1061,12 @@ def phase_1_train(cfg,
        
 
     # alwais with test data
-    if cfg.PLOT_DEBUG_ON:
-        plot_predict_info(info_cnn["y_true"], 
-                        info_cnn["y_pred"],
-                        "CLASSIFIER CNN ON MNIST DATASET " , 
-                        "TEST",
-                        cfg,
-                        "cnn")
+    plot_predict_info(info_cnn["y_true"], 
+                      info_cnn["y_pred"],
+                      "CLASSIFIER CNN ON MNIST DATASET " , 
+                      "TEST",
+                      cfg,
+                      "cnn")
         
     y_pred_cnn = info_cnn["y_pred"]
     test_accuracy_cnn = info_cnn["test_accuracy"]
