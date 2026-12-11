@@ -25,7 +25,8 @@ if not hasattr(np, "trapz"):
 
 from matplotlib.backends.backend_pdf import PdfPages
 
-from baseline import fit_baseline
+from lr_baseline import fit_baseline
+from lr_explainer import fit_explainer
 from config import CONFIG 
 from constants import GROUPS_RESULT_OK_KO , GROUPS_RESULT_BOTH_OK , GROUPS_RESULT_BOTH_KO
 from constants import GROUPS_RESULT_LR_OK_CNN_KO , GROUPS_RESULT_LR_KO_CNN_OK 
@@ -36,7 +37,7 @@ from utility import  load_images_by_class , read_text_for_html
 
 from logger import LOGGER
 from metrics import accuracy, confusion, macro_f1, quadrants  
-from outputs import plot_predict_info , plot_quadrants_balance_info
+from outputs import plot_predict_info , plot_quadrants_balance_info , plot_logistic_graph
 from outputs import section_display_title , section_display_content 
 from training import get_device, get_trained_model , evaluate_model
 
@@ -743,7 +744,7 @@ def compare_2_xai(cfg,
     return 
 
 
-def phase_4_model_x_by_design(cfg,
+def phase_4_explain_by_design(cfg,
                             logger,
                             inp_path,
                             out_path ) -> None :
@@ -755,7 +756,7 @@ def phase_4_model_x_by_design(cfg,
     metrics = {}
 
     if cfg.SECTION_DISPLAY_ON:
-                section_display_title( "Fase2:Training CNN - Eseguire solo con GPU", 
+        section_display_title( "Fase2:Training CNN - Eseguire solo con GPU", 
                                        "Training/Test Debug GradCam , Metriche , Matrice di Confusione , Grafico a Barre F1_SCORE per Classi")
                 
     t_start = time.time()
@@ -790,7 +791,7 @@ def phase_4_model_x_by_design(cfg,
                                                  cfg.IMAGE_SIZE)
     
     # Logistic regression (train indices only)
-    lr = fit_baseline(X_train_lr, y_train_lr, X_val_lr, y_val_lr,cfg,logger)
+    lr = fit_explainer(X_train_lr, y_train_lr, X_val_lr, y_val_lr,cfg,logger)
 
     # run reproducibility check
     repro_results = lr.check_reproducibility(X_train_lr, y_train_lr, cfg)
@@ -810,6 +811,7 @@ def phase_4_model_x_by_design(cfg,
     logger.debug(f"Test Accuracy (Logistic Regression): {test_accuracy_lr}")
 
     # if cfg.PLOT_DEBUG_ON:
+    lr.plot_lr_coefficients(cfg.OUTPUT_DIR / "explain_coefficients_lr.png")
     plot_logistic_graph(lr.get_model(), cfg, cfg.OUTPUT_DIR, c=CONFIG.LR_C)
     plot_predict_info(y_test_lr, 
                       y_pred_test_lr,
@@ -1187,7 +1189,7 @@ def main(cfg=CONFIG, logger=LOGGER):
         phase_3_xai(cfg, logger, inp , out)
         
     if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_4 ):
-        phase_4_model_x_by_design(cfg, logger, inp , out) 
+        phase_4_explain_by_design(cfg, logger, inp , out) 
         
     logger.info("Programma Terminato")
 

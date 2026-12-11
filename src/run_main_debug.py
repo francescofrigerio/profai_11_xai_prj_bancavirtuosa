@@ -14,7 +14,7 @@ import torch
 
 import numpy as np
 
-from baseline import fit_baseline
+from lr_baseline import fit_baseline
 from config import CONFIG 
 
 from data import data_to_input_lr, load_datasets

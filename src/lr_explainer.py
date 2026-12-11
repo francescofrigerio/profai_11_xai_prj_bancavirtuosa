@@ -24,7 +24,7 @@ def lr_kwargs(cfg) -> dict:
 
 # Build the auto-Costructor
 @dataclass
-class LRExplain:
+class LRExplainer:
     model: any
     cfg: any
     logger: any
@@ -228,18 +228,18 @@ class LRExplain:
         """
         This is an important function of documenting intrinsic interpretability.
         It can extract the coefficients from the logistic regression (LR) 
-        model and visualize them as 28×28 maps—one for each class.
+        model and visualize them as 28ï¿½28 mapsï¿½one for each class.
         """
         classes = self.model.classes_
         n_classes = len(classes)
 
         fig, axes = plt.subplots( 2,5,figsize=(15, 7),squeeze=False)
 
-        vmax = np.abs(model.coef_).max()
+        vmax = np.abs(self.model.coef_).max()
 
         for i, ax in enumerate(axes.flat):
 
-            coef_map = model.coef_[i].reshape(28, 28)
+            coef_map = self.model.coef_[i].reshape(28, 28)
 
             im = ax.imshow(coef_map,cmap="RdBu_r",vmin=-vmax,vmax=vmax)
 
@@ -265,7 +265,7 @@ class LRExplain:
 # End of Class    
 
 
-def fit_exp_by_design(X_t, y_t, X_v, y_v, cfg, logger) -> "LRBaseline":
+def fit_explainer(X_t, y_t, X_v, y_v, cfg, logger) -> "LRBaseline":
     """
         Add initial test data
         Fit on train A ConvergenceWarning is re-emitted, never swallowed.
@@ -338,10 +338,10 @@ def fit_exp_by_design(X_t, y_t, X_v, y_v, cfg, logger) -> "LRBaseline":
                 f"val_acc={diagnostics['val_accuracy']:.6f}"
                 )
 
-    return LRExplainByDesign( model=model,
-                            cfg=cfg,
-                            logger=logger,
-                            diagnostics=diagnostics
+    return LRExplainer( model=model,
+                        cfg=cfg,
+                        logger=logger,
+                        diagnostics=diagnostics
                         )
 
 
