@@ -1,12 +1,15 @@
 """
     Lime Explainer
 """
+import time
 import inspect
 import numpy as np
 import torch
 import torch.nn.functional as F
 from lime import lime_image
-from skimage.segmentation import quickshift
+from skimage.segmentation import quickshift # pylint: disable=no-name-in-module
+from skimage.segmentation import relabel_sequential # pylint: disable=no-name-in-module
+from skimage.transform import resize # pylint: disable=no-name-in-module
 
 from utility import denormalize_imagenet, normalize_imagenet , normalize_imagenet_np
 from xai.explainer import Explainer
@@ -155,8 +158,8 @@ class LimeExplainer(Explainer):
         return out
 
   
-def inspect_lime_segments(segments, image_28):
-    """
+    def inspect_lime_segments( self , segments, image_28):
+        """
         check for quickshift
         segments: segment matrix 128x128
         image_28: original image MNIST 28x28
@@ -164,65 +167,65 @@ def inspect_lime_segments(segments, image_28):
         We want know if the segments has the same figure of the digit
         or if they produce regions thta merge too much digit or too much background.
         The issue is when they became mayority and they are not interpretable by vision.
-    """
-    from skimage.transform import resize
+        """
+        
 
-    foreground = image_28 > 0.1
+        foreground = image_28 > 0.1
 
-    foreground_128 = resize( foreground.astype(float),
+        foreground_128 = resize( foreground.astype(float),
                             segments.shape,
                             order=0,
                             preserve_range=True,
                             anti_aliasing=False
                         ) > 0.5
 
-    segment_ids = np.unique(segments)
+        segment_ids = np.unique(segments)
 
-    informative = 0
-    background_only = 0
-    mixed = 0
+        informative = 0
+        background_only = 0
+        mixed = 0
 
-    for segment_id in segment_ids:
-        region = segments == segment_id
+        for segment_id in segment_ids:
+            region = segments == segment_id
 
-        digit_fraction = foreground_128[region].mean()
+            digit_fraction = foreground_128[region].mean()
 
-        if digit_fraction == 0:
-            background_only += 1
-        elif digit_fraction == 1:
-            informative += 1
-        else:
-            mixed += 1
+            if digit_fraction == 0:
+                background_only += 1
+            elif digit_fraction == 1:
+                informative += 1
+            else:
+                mixed += 1
 
-    return { "n_segments": len(segment_ids),
+        return { "n_segments": len(segment_ids),
               "digit_only": informative,
               "background_only": background_only,
               "mixed": mixed
-          }
+              }
       
-def attribute_quickshift(self, input_img, input_label):
-    """ 
-         Adaptive algoritm 
-    """
-    cfg, model, device = self.cfg, self.model, input_img.device
+    def attribute_quickshift(self, input_img, input_label):
+        """ 
+        Adaptive algoritm 
+        """
+        cfg, model, device = self.cfg, self.model, input_img.device
 
-    # Denormalize: (1, 3, 128, 128) -> (128, 128, 3)
-    img = ( denormalize_imagenet(input_img)[0]
-            .permute(1, 2, 0)
-            .clamp(0, 1)
-            .detach()
-            .cpu()
-            .numpy()
-            .astype(np.float64)
-        )
+        # Denormalize: (1, 3, 128, 128) -> (128, 128, 3)
+        img = ( denormalize_imagenet(input_img)[0]
+                    .permute(1, 2, 0)
+                    .clamp(0, 1)
+                    .detach()
+                    .cpu()
+                    .numpy()
+                    .astype(np.float64)
+                )
 
-    # Quickshift explicit: segmentation adaptive
-    # kernel_size e max_dist ha an impact on segment size
-    # while ratio balance color and spacial similarity  
-    # The image has 3 channels but are three copy of the same image with different grey scale
-    # so convert2lab=False avoid 
-    # a trasformation that not add cromatic information.
-    qs_kwargs = dict( kernel_size=4,
+        # Quickshift explicit: segmentation adaptive
+        # kernel_size e max_dist ha an impact on segment size
+        # while ratio balance color and spacial similarity  
+        # The image has 3 channels but are three copy of the same image with different grey scale
+        # so convert2lab=False avoid 
+        # a trasformation that not add cromatic information.
+        qs_kwargs = dict( kernel_size=4,
                       max_dist=200,
                       ratio=0.2,
                       sigma=0,
@@ -230,44 +233,40 @@ def attribute_quickshift(self, input_img, input_label):
                       channel_axis=-1
                   )
 
-    # different version for scikit-image:
-    # recently version: rng; 
-    # old version : random_seed
-    import inspect
-    if "rng" in inspect.signature(quickshift).parameters:
-        qs_kwargs["rng"] = cfg.SEED
-    else:
-        qs_kwargs["random_seed"] = cfg.SEED
+        # different version for scikit-image:
+        # recently version: rng; 
+        # old version : random_seed
+        if "rng" in inspect.signature(quickshift).parameters:
+            qs_kwargs["rng"] = cfg.SEED
+        else:
+            qs_kwargs["random_seed"] = cfg.SEED
 
-    segments = quickshift(img, **qs_kwargs)
+        segments = quickshift(img, **qs_kwargs)
 
-    # make labels continuos : 0, 1, 2, ...
-    from skimage.segmentation import relabel_sequential
-    segments, _, _ = relabel_sequential(segments)
+        # make labels continuos : 0, 1, 2, ...
+        segments, _, _ = relabel_sequential(segments)
 
-    def classifier_fn(batch):
-        # Input LIME: NHWC, RGB, values [0,1]
-        norm_images = normalize_imagenet_np(batch)
+        def classifier_fn(batch):
+            # Input LIME: NHWC, RGB, values [0,1]
+            norm_images = normalize_imagenet_np(batch)
 
-        tensor_in = ( torch.from_numpy(norm_images)
+            tensor_in = ( torch.from_numpy(norm_images)
                       .float()
                       .permute(0, 3, 1, 2)
                       .to(device)
                   )
 
-        outputs = []
-        with torch.no_grad():
-            for i in range(0, len(tensor_in), 64):
-                logits = model(tensor_in[i:i + 64])
-                outputs.append(F.softmax(logits, dim=1).cpu())
+            outputs = []
+            with torch.no_grad():
+                for i in range(0, len(tensor_in), 64):
+                    logits = model(tensor_in[i:i + 64])
+                    outputs.append(F.softmax(logits, dim=1).cpu())
 
-        return torch.cat(outputs).numpy()
+            return torch.cat(outputs).numpy()
 
-    explainer = lime_image.LimeImageExplainer(
-        random_state=cfg.SEED
-    )
+        explainer = lime_image.LimeImageExplainer(random_state=cfg.SEED)
 
-    explanation = explainer.explain_instance( image=img,
+        explanation = explainer.explain_instance( image=img,
                                               classifier_fn=classifier_fn,
                                               labels=(int(input_label),),
                                               top_labels=None,
@@ -278,18 +277,17 @@ def attribute_quickshift(self, input_img, input_label):
                                               random_seed=cfg.SEED
                                           )
 
-    # rebuild map pixel-level from weights to superpixels
-    segments = explanation.segments
-    weights = dict(explanation.local_exp[int(input_label)])
+        # rebuild map pixel-level from weights to superpixels
+        segments = explanation.segments
+        weights = dict(explanation.local_exp[int(input_label)])
 
-    out = np.zeros(segments.shape, dtype=np.float32)
+        out = np.zeros(segments.shape, dtype=np.float32)
 
-    for segment_id, weight in weights.items():
-        out[segments == segment_id] = weight
+        for segment_id, weight in weights.items():
+            out[segments == segment_id] = weight
 
-    return out
-
-
+        return out
+    
     def attribute_grid(self, input_img, input_label):
         """
             get Captum Lime map

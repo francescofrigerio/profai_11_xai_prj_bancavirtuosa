@@ -178,7 +178,7 @@ class LRExplainer:
 
         target_idx = np.where(classes == target_class)[0][0]
 
-        scores = model.decision_function(x.reshape(1, -1))[0]
+        scores = self.model.decision_function(x.reshape(1, -1))[0]
 
         if reference_class is None:
             # it choice the second class with more high score
@@ -205,7 +205,7 @@ class LRExplainer:
         intercept_contribution_diff = intercept_target - intercept_reference
 
         # to verify recostruction and actual difference
-        reconstructed_difference = ( contributions.sum() + intercept_contribution )
+        reconstructed_difference = ( contributions.sum() + intercept_contribution_diff )
 
         actual_difference = scores[target_idx] - scores[reference_idx]
 
