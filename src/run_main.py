@@ -80,7 +80,7 @@ def generate_2_xai( cfg,
         
         - For Integrated Gradients, it also saves the completeness error:
     """
-    # t_start = time.time()
+    t_start = time.time()
     
     device, warning = get_device(cfg)
     if warning:
