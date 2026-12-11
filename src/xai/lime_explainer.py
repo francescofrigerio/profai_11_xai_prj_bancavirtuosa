@@ -49,6 +49,7 @@ class LimeExplainer(Explainer):
     # but does not define what the sign represents
     signed = True
     output_space = "probability"
+    debug_time = False
 
     def attribute(self, input_img, input_label):
         """
@@ -61,13 +62,36 @@ class LimeExplainer(Explainer):
              the inference workload for each explanation by approximately ten. 
              It is therefore advisable to also measure the average time per image, 
              in order to strike a reasonable balance between quality and computational cost.
+             
+              LIME seconds grid 1.4488362020000523
+              LIME seconds grid 1.3308130240000082
+              LIME seconds grid 1.320721608000099
+              LIME seconds grid 1.5959160889999566
+              LIME seconds grid 1.3260020359999771
+              LIME seconds grid 1.580944086000045
+              LIME seconds grid 1.3178725020000002
+              LIME seconds grid 1.359396361999984
+              LIME seconds grid 1.451725404000058
+              LIME seconds grid 1.337222980999968
+              LIME seconds grid 1.7554948020000438
+              LIME seconds grid 1.3417928060000577
+              LIME seconds grid 1.3831216280000262
+              LIME seconds grid 1.340353438999955
+              LIME seconds grid 1.3603000349999093
+              LIME seconds grid 1.7834155719999671
+              LIME seconds grid 1.3736744240000007
+              LIME seconds grid 1.3284989169999335
+              LIME seconds grid 1.3388849689999915
+              LIME seconds grid 1.3645886790000077
+              LIME seconds grid 1.7881218479999461
         """
 
         # Sincronicty GPU before measure time
         if input_img.is_cuda:
              torch.cuda.synchronize(input_img.device)
 
-        start_time = time.perf_counter()
+        if debug_time:
+            start_time = time.perf_counter()
     
         if self.cfg.LIME_METHOD == "quickshift":
             # return self.attribute_quickshift(input_img, input_label)
@@ -77,17 +101,15 @@ class LimeExplainer(Explainer):
             # return self.attribute_grid(input_img, input_label)
             result = self.attribute_grid(input_img, input_label)
         else:
-            raise ValueError(
-                f"Unknown LIME method: {self.cfg.LIME_METHOD}"
-            )
+            raise ValueError(f"Unknown LIME method: {self.cfg.LIME_METHOD}")
             
         # Sincronizzazione GPU dopo la misurazione
         if input_img.is_cuda:
             torch.cuda.synchronize(input_img.device)
 
-        elapsed_time = time.perf_counter() - start_time
-
-        print("LIME | method=%s | time=%.4f seconds",self.cfg.LIME_METHOD,elapsed_time)
+        if debug_time:
+            elapsed_time = time.perf_counter() - start_time
+            print("LIME | method=%s | time=%.4f seconds",self.cfg.LIME_METHOD,elapsed_time)
         
         return result
 

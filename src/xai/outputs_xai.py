@@ -330,13 +330,12 @@ def plot_deletion_curves( metrics, meta, fractions, path=None, logger=None, grou
     if path is not None or show_plot:
         fig, ax = plt.subplots(figsize=(8, 5))
         try:
-            ax.plot(
-                fractions,
-                random_curve,
-                linestyle="--",
-                color="black",
-                label="Random baseline",
-            )
+            ax.plot( fractions,
+                      random_curve,
+                      linestyle="--",
+                      color="black",
+                      label="Random baseline",
+                  )
 
             for name, curve in curves.items():
                 ax.plot(fractions, curve, marker="o", label=name)
@@ -353,9 +352,10 @@ def plot_deletion_curves( metrics, meta, fractions, path=None, logger=None, grou
             fig.tight_layout()
 
             if path is not None:
-                fig.savefig(path, dpi=150, bbox_inches="tight",show_plot=show_plot)
-            # if show_plot:
-            #    plt.show()
+                fig.savefig(path, dpi=150, bbox_inches="tight")
+                
+            if show_plot:
+                plt.show()
         finally:
             plt.close(fig)
 
