@@ -39,6 +39,7 @@ from logger import LOGGER
 from metrics import accuracy, confusion, macro_f1, quadrants  
 from outputs import plot_predict_info , plot_quadrants_balance_info , plot_logistic_graph
 from outputs import section_display_title , section_display_content 
+from outputs to_json_safe , parse_space_array , parse_curves_dict
 from training import get_device, get_trained_model , evaluate_model
 
 from utility import create_and_save_images_lists , require , save_quadrant_balance_to_json
@@ -263,10 +264,26 @@ def generate_2_xai( cfg,
             w.writerows(all_records_2)
             
     if records_del:
+        logger.debug("START write  deletion_curves_all csv new version ")
+        serialized_records = []
+        for rec in records_del:
+            row = dict(rec)
+            for col in ("fractions", "random_curve", "curves"):
+                if col in row and row[col] is not None:
+                    row[col] = json.dumps(_to_json_safe(row[col]))
+            serialized_records.append(row)
+        
+       
+       
         with open(out_path / "deletion_curves_all.csv", "w", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=list(records_del[0].keys()))
+            w = csv.DictWriter(f, fieldnames=list(serialized_records[0].keys()))
             w.writeheader()
-            w.writerows(records_del)
+            w.writerows(serialized_records)
+           
+        #with open(out_path / "deletion_curves_all.csv", "w", newline="", encoding="utf-8") as f:
+            # w = csv.DictWriter(f, fieldnames=list(records_del[0].keys()))
+            # w.writeheader()
+            # w.writerows(records_del)
 
     return X_val_lr , y_val_lr ,idx_val_lr , val_loader_lr
 
@@ -625,20 +642,39 @@ def analysis_3_xai(cfg,
 
     if cfg.FLAG_COMPUTE_FAITHFULNESS:
         logger.info("start deletion curve graph ")
-        df = pd.read_csv(out_path / "deletion_curves_all.csv", encoding="utf-8")
-        df = df.where(df.notna(), None)
-        records_del = df.to_dict(orient="records")
-                  
+        flag_temp = True
+        if flag_temp:
+            df = pd.read_csv(out_path / "deletion_curves_all.csv", encoding="utf-8")
+            if "fractions" in df.columns:
+                df["fractions"] = df["fractions"].apply(parse_space_array)
+            if "random_curve" in df.columns:
+                df["random_curve"] = df["random_curve"].apply(parse_space_array)
+            if "curves" in df.columns:
+                df["curves"] = df["curves"].apply(parse_curves_dict)
+
+            records_del = df.to_dict(orient="records")
+    
+        else:
+            df = pd.read_csv(out_path / "deletion_curves_all.csv", encoding="utf-8")
+            df = df.where(df.notna(), None)
+            for col in ("fractions", "random_curve", "curves"):
+                if col in df.columns:
+                    df[col] = df[col].apply(lambda v: json.loads(v) if isinstance(v, str) else v)
+            records_del = df.to_dict(orient="records")
+            
         for target_name in ("pred_cnn", "true"):
             logger.info(f"start deletion curve graph {target_name} ")
             plot_deletion_curves_all(cfg,
-                                 records=records_del,
-                                 target=target_name,
-                                 save_path=out_path / f"deletion_curves_all_{target_name}.png",
-                                 pdf=pdf_report,
-                                 show_plot=True, 
-                                 show_text_in_pdf=False 
-                                 )
+                                     records=records_del,
+                                     target=target_name,
+                                     save_path=out_path / f"deletion_curves_all_{target_name}.png",
+                                     pdf=pdf_report,
+                                     show_plot=True, 
+                                     show_text_in_pdf=False 
+                                     )
+                                 
+
+            
     
 
 

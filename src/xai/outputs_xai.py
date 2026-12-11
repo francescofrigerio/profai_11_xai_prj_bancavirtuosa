@@ -16,40 +16,9 @@ from IPython.display import Image, display
 
 from logger import LOGGER
 from utility import img28 , digit_mask , to_numpy_1d , to_grid28
-# from utility select_thin_thick_examples 
+from outputs to_json_value 
 from constants import TITLES , MASK_THRESHOLD_LIST
 from outputs import save_fig , text_to_pdf_page
-
-def to_json_value(obj):
-    """
-        Recursive Converts type NumPy/PyTorch into serializable JSON.
-    """
-
-    if obj is None or isinstance(obj, (bool, int, str)):
-        return obj
-
-    if isinstance(obj, float):
-        return obj if math.isfinite(obj) else None
-
-    if isinstance(obj, np.generic):
-        return to_json_value(obj.item())
-
-    if isinstance(obj, np.ndarray):
-        return to_json_value(obj.tolist())
-
-    if isinstance(obj, torch.Tensor):
-        return to_json_value(obj.detach().cpu().tolist())
-
-    if isinstance(obj, dict):
-        return {str(key): to_json_value(value) for key, value in obj.items()}
-
-    if isinstance(obj, (list, tuple)):
-        return [to_json_value(value) for value in obj]
-
-    raise TypeError(
-        f"Tipo non gestito nella serializzazione JSON: {type(obj).__name__}"
-    )
-
 
 def format_json_xai_rows(rows,include_maps=False):
     """

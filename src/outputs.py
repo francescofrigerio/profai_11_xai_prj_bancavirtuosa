@@ -1,6 +1,7 @@
 """
     Plot graph on main
 """
+import json
 import numpy as np
 import pandas as pd
 from pathlib import Path
@@ -16,6 +17,77 @@ import torch
 from sklearn.metrics import confusion_matrix
 from sklearn.metrics import classification_report
 
+import json
+import numpy as np
+
+def parse_space_array(val):
+    """
+        this function removes [] and parse number separated by spaces
+    """
+    if isinstance(val, (list, np.ndarray)):
+        return np.asarray(val, dtype=float)
+    if val is None or (isinstance(val, float) and np.isnan(val)):
+        return None
+    cleaned = str(val).strip().strip("[]")
+    return np.fromstring(cleaned, sep=" ", dtype=float)
+    
+def to_json_value(obj):
+    """
+        Recursive Converts type NumPy/PyTorch into serializable JSON.
+    """
+
+    if obj is None or isinstance(obj, (bool, int, str)):
+        return obj
+
+    if isinstance(obj, float):
+        return obj if math.isfinite(obj) else None
+
+    if isinstance(obj, np.generic):
+        return to_json_value(obj.item())
+
+    if isinstance(obj, np.ndarray):
+        return to_json_value(obj.tolist())
+
+    if isinstance(obj, torch.Tensor):
+        return to_json_value(obj.detach().cpu().tolist())
+
+    if isinstance(obj, dict):
+        return {str(key): to_json_value(value) for key, value in obj.items()}
+
+    if isinstance(obj, (list, tuple)):
+        return [to_json_value(value) for value in obj]
+
+    raise TypeError(
+        f"Tipo non gestito nella serializzazione JSON: {type(obj).__name__}"
+    )
+    
+def to_json_safe(obj):
+    """
+         Convert to json
+    """
+    if isinstance(obj, np.ndarray):
+        return obj.tolist()
+    if isinstance(obj, (np.floating, np.integer)):
+        return obj.item()
+    if isinstance(obj, dict):
+        return {k: _to_json_safe(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_to_json_safe(v) for v in obj]
+    return obj
+
+if records_del:
+    serialized_records = []
+    for rec in records_del:
+        row = dict(rec)
+        for col in ("fractions", "random_curve", "curves"):
+            if col in row and row[col] is not None:
+                row[col] = json.dumps(_to_json_safe(row[col]))
+        serialized_records.append(row)
+
+    with open(out_path / "deletion_curves_all.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(serialized_records[0].keys()))
+        w.writeheader()
+        w.writerows(serialized_records)
 
 def _plain_text(raw_txt: str) -> str:
     
