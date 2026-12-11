@@ -1,48 +1,84 @@
 
-4) Sistema spiegabile:
-   Descrizione di un sistema interpretabile per costruzione come la regressione logistica 
-   che può svolgere la stessa classificazione,
+Modello interpretabile per costruzione :
+permette di Confrontare trasparenza strutturale vs capacità rappresentativa su un compito ad alto impatto 
+come il contesto bancario di Banca Virtuosa.
+
+La regressione logistica come Sistema spiegabile per Costruzione:
+   Un sistema interpretabile per costruzione come la regressione logistica 
+   può svolgere la stessa classificazione
    con vantaggi e limiti rispetto alla rete neurale.
    La regressione logistica è interpretabile per costruzione (interpretable by design),
    visto che la struttura matematica del modello è intrinsicamente leggibile e ispezionabile,
    senza bisogno di algoritmi esterni di XAI (come Grad-CAM, LIME o SHAP) per capire come arriva alla decisione.
 
 Quando la regressione logistica viene usata come baseline, serve come termine di paragone semplice 
-per vedere quanto guadagna in accuratezza 
+per vedere il guadagna in accuratezza e il costo computazionale tra
 la DenseNet rispetto a un modello lineare classico. 
+In fase 3 abbiamo confrontatoo le mappe della LR con quelle della CNN per capire dove "guardano" i due modelli.
+
 Quando la regressione lineare viene usata come modello interpretabile per costruzione , 
 serve a mettere in evidenza che la struttura matematica del modello è di per sé leggibile e ispezionabile, 
 senza bisogno di algoritmi esterni di XAI (come Grad-CAM, LIME o SHAP) per capire 
 come arriva alla decisione.
 
+La distinzione fondamentale tra una spiegazione XAI e una spiegazione data intrinsicamente dal modello è questa:
+- CNN + XAI: il modello è complesso e le spiegazioni vengono generate successivamente con tecniche 
+come Grad-CAM, Integrated Gradients, SHAP, LIME e Occlusion.
 
-Scopo del confronto	            Baseline: 
-                                Verificare il salto di accuratezza (es. ~92.2% vs ~96.8% della DenseNet) e il costo computazionale.	
+- Logistic Regression: la spiegabilità deriva direttamente dalla struttura matematica del modello. 
+Si ispezionano direttamente i pesi w e l'intercetta b 
+(e il contributo lineare diretto di ciascun pixel o feature alla log-odds / probabilità).
 
-                                Modello interpretabile per costruzione :
-                                Confrontare trasparenza strutturale vs capacità rappresentativa su un compito ad alto impatto 
-                                come il contesto bancario.
+I coefficienti permettono di 
+capire come ciascuna feature contribuisce alla decisione.
+Quindi, oltre a Spearman e IoU visti in fase come confronto tra CNN e LR 
+è possibile aggiungere un'analisi dei coefficienti, delle feature più influenti, della stabilità dei coefficienti e delle predizioni.
+Questi elementi permettono di descrivere e documentare concretamente perché LR è interpretabile per costruzione.
+1. cosa rende la LR interpretabile ?
+le immagini MNIST vengono trasformate in vettori di 784 pixel. 
+La Logistic Regression calcola, per ogni classe c, uno score
+dato da z(c) = Bj + Sommatoria(j=1 -> j=784) W{cj} * Xj
 
-Come si spiega la decisione     Baseline:
-                                Spesso si confrontano le sue mappe con quelle della CNN per capire dove "guardano" i due modelli.
-                                
-                                Modello interpretabile per costruzione :
-                                Si ispezionano direttamente i pesi w e l'intercetta b 
-                                (e il contributo lineare diretto di ciascun pixel o feature alla log-odds / probabilità).
+Dove:
+- Xj è il valore del pixel;
+- w{c,j} è il coefficiente associato al pixel per la classe c;
+- Bj è l'intercetta della classe.
+Questo significa che si può ricostruire esattamente il contributo di ogni pixel allo score di una classe. 
+Non c'è bisogno di un algoritmo XAI esterno per ottenere questa spiegazione.
+
+Attenzione a una distinzione: i coefficienti W{c,j} descrivono 
+l'importanza globale e appresa di ciascun pixel per una classe
+mentre il prodotto Xj * W{c,j} descrive invece il contributo locale del pixel in una specifica immagine.
+
+2. Come si fa ad analizzare importanza globale e contributo locale di ogni pixel ?
+E' importante analizzare entrambi.
+Bisogna Aggiungere le spiegazioni locali direttamente dalla LR
+Per confrontare la LR con le mappe XAI della CNN si costruisce 
+una mappa locale basata sulla differenza tra lo score della classe spiegata c e quello di una classe concorrente r.
+ad esempio scegliamo come riferimento r la seconda classe più probabile
+C_j(x) = Xj( W{c,j} - W{r,j})
+
+Questa mappa mostra quali pixel favoriscono la classe c rispetto alla classe concorrente r.
+- Valori positivi: sono i pixel che favoriscono (c).
+- Valori negativi: sono pixel che favoriscono (r).
+- Valori vicini a zero sono i pixel che danno un contributo ridotto alla differenza tra i due score.
+È una spiegazione particolarmente interessante perché la somma dei contributi, 
+aggiungendo la differenza tra le intercette, ricostruisce esattamente la differenza tra i due score della LR.
+
+La funzione presuppone che il modello sia una Logistic Regression multiclass con coefficienti organizzati per classe, 
+come nel caso MNIST. La ricostruzione è particolarmente diretta con la configurazione multinomiale di scikit-learn.
+
+Perché è utile: e' possibile visualizzare la mappa firmata, quella positiva e quella negativa e verificare 
+che la spiegazione ricostruisca lo score della LR.
+La decomposition_error dovrebbe essere prossima a zero, 
+salvo piccoli errori numerici.                              
 
 
-Ruolo della XAI post-hoc	Baseline:
-                                Serve per analizzare entrambi o spiegare la CNN.	
-                                
-                                Modello interpretabile per costruzione :
-                                Non sono necessarie le tecniche XAI per comprendere la logica interna della LR il modello è la sua spiegazione.
-
-
-Struttura della descrizione del modello interpretabile per costruzione:
-1) Perché è interpretabile per costruzione
-Per ogni classe delle cifre c da 0 a 9  , la regressione logistica calcola uno score lineare 
-y = w*x + b (e poi una probabilità tramite softmax).I
-Il peso w{c,j} associato al pixel/feature j indica direttamente il segno e l'intensità con cui quel pixel 
+Da qui commento rivedere e togliere e integrare con quello sopra.
+Struttura del modello interpretabile per costruzione:
+1) Per ogni classe delle cifre c da 0 a 9  , la regressione logistica calcola uno score lineare 
+y = w*x + b (e poi una probabilità tramite softmax).
+Il peso w{c,j} associato al pixel/feature Xj indica direttamente il segno e l'intensità con cui quel pixel 
 spinge verso o contro la classe c: pesi positivi aumentano lo score della cifra c, pesi negativi 
 lo riducono (ad esempio penalizzando tratti tipici di altre cifre).
 

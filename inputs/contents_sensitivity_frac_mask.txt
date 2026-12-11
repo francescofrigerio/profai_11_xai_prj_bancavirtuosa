@@ -48,15 +48,68 @@ Immaginando che una spiegazione XAI evidenzi una regione intorno al bordo della 
 Questo significa che la valutazione dipende anche da come
 viene definita la maschera di riferimento e quindi dai parametri DILATION e THRESHOLD
 
-Non concluderei però che dilation=1 sia migliore di dilation=0:
-dipende da cosa vuoi considerare come regione appartenente alla cifra.
-La dilatazione potrebbe includere anche pixel di sfondo.
-
 DECISIONE FINALE
-La dilation pari a 1 è stata scelta come configurazione principale
+Scelta del parametro di dilatazione della maschera
+Nel progetto Banca Virtuosa XAI
+viene scelto di impostare il parametro dilation = 1 per aspetti qualitativi sia quantitativi.
+
+
+1. Controllo visivo della maschera
+Abbiamo verificato immagini con caratteristiche differenti, in particolare cifre 
+con tratti sottili e cifre con tratti più spessi. 
+Il passaggio da dilation = 0 a dilation = 1 non produce modifiche visivamente significative 
+alla regione identificata: la struttura della cifra viene preservata e non si osservano espansioni eccessive verso lo sfondo.
+
+ In primo luogo, è stato condotto un controllo visivo su immagini di cifre caratterizzate da tratti di diverso spessore, 
+includendo sia cifre sottili sia cifre più spesse. 
+Il confronto tra le maschere ottenute con dilation = 0 e dilation = 1 ha evidenziato 
+che la dilatazione di un solo pixel non determina modifiche visivamente significative alla regione identificata, 
+preservando la struttura della cifra senza produrre un'espansione eccessiva verso lo sfondo.
+La dilatazione infatti , modifica effettivamente alcuni pixel; 
+il punto è che l'effetto è limitato e non compromette la struttura della cifra. 
+
+
+2. Verifica quantitativa della maschera sul grafico di sensibilità
+Il confronto tra mask_fraction, mask_share e focus_ratio consente di verificare c
+he la dilatazione non comporti un'espansione sproporzionata della regione analizzata 
+e che l'importanza delle mappe XAI rimanga concentrata prevalentemente sulla cifra.
+ In secondo luogo, 
+la scelta è stata supportata dall'analisi quantitativa delle maschere, 
+attraverso il confronto della loro estensione (mask_fraction) e della quota di importanza delle mappe XAI ricadente al loro interno 
+(mask_share e focus_ratio).
+
+
+
+3. Robustezza della valutazione XAI
+La scelta di dilation = 1 consente di includere una piccola regione 
+di contorno, riducendo il rischio che pixel di bordo appartenenti alla cifra vengano 
+esclusi dalla maschera. In questo modo la valutazione della localizzazione 
+delle spiegazioni risulta meno sensibile alla definizione stretta del contorno.
+l'utilizzo di una dilatazione di un pixel permette di includere una sottile regione di contorno, 
+riducendo il rischio di escludere pixel appartenenti ai bordi dei tratti della cifra a causa della soglia utilizzata 
+nella costruzione della maschera.
+
+4. Un'ulteriore verifica ha riguardato la stabilità dei confronti tra le diverse tecniche XAI al variare del parametro di dilatazione. 
+Il confronto tra i risultati ottenuti con dilation = 0 e dilation = 1
+ non ha evidenziato variazioni sostanziali nelle relazioni di accordo tra le tecniche, valutate attraverso gli indici di correlazione 
+ di Spearman e Intersection over Union (IoU).
+
+In particolare, si è mantenuto il quadro generale già osservato: l'accordo tra Integrated Gradients e SHAP 
+risulta consistentemente più elevato rispetto a quello riscontrato in altre coppie di tecniche, mentre i confronti 
+che coinvolgono LIME, soprattutto con Grad-CAM e Occlusion, mostrano livelli di accordo generalmente più contenuti.
+
+Questa stabilità indica che le conclusioni comparative non dipendono in modo significativo 
+dalla scelta tra una maschera non dilatata e una dilatata di un pixel.
+
+Sulla base di queste considerazioni, 
+è stato scelto dilation = 1 come compromesso tra conservazione della geometria della cifra 
+e inclusione della regione di contorno, mantenendo una definizione sufficientemente 
+stabile della maschera per la successiva valutazione delle tecniche XAI.
+
+In conclusione La dilation pari a 1 è stata scelta come configurazione principale
  per includere un margine attorno al tratto della cifra nella regione di interesse.
  La sensibilità della frazione di maschera mostra che la dilation aumenta sensibilmente l’area selezionata,
   mentre il threshold ha un effetto più contenuto. Per verificare che i risultati sulle attribuzioni
   non dipendano soltanto dall’area della maschera, le metriche sono state confrontate sulle stesse mappe con dilation 0 e 1;
-A  mask_share è quindi interpretata insieme a focus_ratio e all’analisi di sensibilità.
+
 

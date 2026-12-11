@@ -33,14 +33,15 @@ class ConfigConstantsDefault:
     """
     RUN_MODE: str = "train"             # "train" | "load"
     RUN_PHASE: int = 9                  # 1 | 2 | 3 ..... | 9 
-    RUN_PHASE_1: int = 1                  
-    RUN_PHASE_2: int = 2                  
-    RUN_PHASE_3: int = 3                                    
-    RUN_PHASE_4: int = 4                                    
+    RUN_PHASE_1: int = 1  # training and test lr and cnn                
+    RUN_PHASE_2: int = 2  # generate xai map , show xai map               
+    RUN_PHASE_3: int = 3  # analysis and compare map xai and cnn with lr                                  
+    RUN_PHASE_4: int = 4  # lr as model interpretable by design
+                                       
     LR_EXPECTED_VAL_ACC = (0.90, 0.94)    # design: about 0.92 (phase 0: 0.9222)
     GAP_EXPECTED = (0.03, 0.07)           # design: 4-6 points (phase 0: 4.78 on validation)
     SECTION_DISPLAY_ON: bool = True      # True -> head only, display help online
-    PLOT_DEBUG_ON: bool = True      # True -> head only, display help online
+    # PLOT_DEBUG_ON: bool = True      # True -> head only, display help online
     
     # Reproducibility and environment
     SEED: int = 42
@@ -141,7 +142,7 @@ class ConfigConstantsDefault:
     MASK_MODE: str = "digit"   
     # intensity above which a pixel belongs to the digit          
     MASK_THRESHOLD: float = 0.1 # 0.1 , 0.2 , 0.25          
-    MASK_DILATION: int = 1   # test 1 OK
+    MASK_DILATION: int = 1   # test 1
     # MASK_DILATION: int = 0   # test 0 
     TOPK_FRACTION: float = 0.1  # or 0.2
     COMPUTE_FAITHFULNESS: bool = False   # deletion curves
