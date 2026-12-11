@@ -477,12 +477,12 @@ def inspect_digit_masks(positions, X_data, cfg):
     plt.close(fig) 
 
 
-def plot_metrics_xai_all_new( cfg,
-                              filename=None,
-                              save_path=None,
-                              pdf=None,
-                              show_plot=True,
-                              show_text_in_pdf=False,
+def plot_metrics_xai_all( cfg,
+                        filename=None,
+                        save_path=None,
+                        pdf=None,
+                        show_plot=True,
+                        show_text_in_pdf=False
                           ):
     """
         Plot metrics for final report separating target_name ('pred_cnn' vs 'true').
