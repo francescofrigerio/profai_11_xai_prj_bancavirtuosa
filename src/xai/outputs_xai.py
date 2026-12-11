@@ -16,7 +16,7 @@ from IPython.display import Image, display
 
 from logger import LOGGER
 from utility import img28 , digit_mask , to_numpy_1d , to_grid28
-from outputs to_json_value 
+from outputs import to_json_value 
 from constants import TITLES , MASK_THRESHOLD_LIST
 from outputs import save_fig , text_to_pdf_page
 

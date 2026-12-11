@@ -1,7 +1,8 @@
 """
     Plot graph on main
 """
-import json
+# import json
+import math
 import numpy as np
 import pandas as pd
 from pathlib import Path
@@ -30,6 +31,17 @@ def parse_space_array(val):
         return None
     cleaned = str(val).strip().strip("[]")
     return np.fromstring(cleaned, sep=" ", dtype=float)
+    
+def parse_curves_dict(val):
+    """
+         This function convert curves examining array with check mode
+    """
+    if isinstance(val, dict):
+        return {k: np.asarray(v, dtype=float) for k, v in val.items()}
+    if val is None or (isinstance(val, float) and np.isnan(val)):
+        return {}
+    parsed = eval(str(val), {"__builtins__": {}}, {"array": lambda x: np.asarray(x, dtype=float)})
+    return {k: np.asarray(v, dtype=float) for k, v in parsed.items()}
     
 def to_json_value(obj):
     """
@@ -70,24 +82,10 @@ def to_json_safe(obj):
     if isinstance(obj, (np.floating, np.integer)):
         return obj.item()
     if isinstance(obj, dict):
-        return {k: _to_json_safe(v) for k, v in obj.items()}
+        return {k: to_json_safe(v) for k, v in obj.items()}
     if isinstance(obj, (list, tuple)):
-        return [_to_json_safe(v) for v in obj]
+        return [to_json_safe(v) for v in obj]
     return obj
-
-if records_del:
-    serialized_records = []
-    for rec in records_del:
-        row = dict(rec)
-        for col in ("fractions", "random_curve", "curves"):
-            if col in row and row[col] is not None:
-                row[col] = json.dumps(_to_json_safe(row[col]))
-        serialized_records.append(row)
-
-    with open(out_path / "deletion_curves_all.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=list(serialized_records[0].keys()))
-        w.writeheader()
-        w.writerows(serialized_records)
 
 def _plain_text(raw_txt: str) -> str:
     
