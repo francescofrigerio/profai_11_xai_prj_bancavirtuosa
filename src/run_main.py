@@ -80,7 +80,7 @@ def generate_2_xai( cfg,
         
         - For Integrated Gradients, it also saves the completeness error:
     """
-    t_start = time.time()
+    # t_start = time.time()
     
     device, warning = get_device(cfg)
     if warning:
@@ -916,6 +916,8 @@ def phase_2_xai( cfg,
                                 content_html=content_html,
                                 content_txt=content_txt )
    
+    t_start = time.time()
+    
     x_data , y_data , idx_val , dataloader_lr = None , None , None , None
                     
     if cfg.FLAG_PHASE2_GENERATE_ACTION:  #  fix to True in prod
