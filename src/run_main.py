@@ -620,23 +620,24 @@ def analysis_3_xai(cfg,
                              )
                              
        
-    logger.debug("5 elaborazione grafici summary ")
+    logger.info("5 elaborazione grafici summary ")
     
 
     if cfg.FLAG_COMPUTE_FAITHFULNESS:
-        
+        logger.info("start deletion curve graph ")
         df = pd.read_csv(out_path / "deletion_curves_all.csv", encoding="utf-8")
         df = df.where(df.notna(), None)
         records_del = df.to_dict(orient="records")
                   
         for target_name in ("pred_cnn", "true"):
+            logger.info(f"start deletion curve graph {target_name} ")
             plot_deletion_curves_all(cfg,
                                  records=records_del,
                                  target=target_name,
                                  save_path=out_path / f"deletion_curves_all_{target_name}.png",
                                  pdf=pdf_report,
                                  show_plot=True, 
-                                 show_text_in_pdf=True 
+                                 show_text_in_pdf=False 
                                  )
     
 

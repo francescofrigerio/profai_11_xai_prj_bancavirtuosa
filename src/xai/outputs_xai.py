@@ -167,10 +167,9 @@ def format_json_xai_maps_rows( rows,
                 # add to debug
             
             
-                maps_cnn_json[target_name][technique_name] = {
-                    "map": to_json_value(res.map),
-                    "signed": bool(res.signed),
-                }
+                maps_cnn_json[target_name][technique_name] = { "map": to_json_value(res.map),
+                                                              "signed": bool(res.signed),
+                                                          }
 
         maps_lr_json = {
             target_name: to_json_value(lr_map)
@@ -192,7 +191,7 @@ def format_json_xai_maps_rows( rows,
         formatted_images.append(img_entry)
 
     # it could be add the number for maps_lr
-    logger.info("Mappe: %d; dimensione array grezzi %.1f MB; shape: %s",n_maps,maps_bytes / (1024 ** 2),shapes )
+    logger.debug("Mappe: %d; dimensione array grezzi %.1f MB; shape: %s",n_maps,maps_bytes / (1024 ** 2),shapes )
 
     return { "group": group,
               "label": label,

@@ -230,7 +230,7 @@ def run_generate_group_xai(cfg, logger, model, device, techniques, lr, ctx, grou
                 row["ig_error"] = to_valid_float(ig.meta["completeness_error"])
                 row["ig_unreliable"] = bool(ig.meta["completeness_error"] > ig_max)
             rows.append(row)
-            logger.info("[%s] idx %d pos %d true %d CNN %d LR %d",
+            logger.debug("[%s] idx %d pos %d true %d CNN %d LR %d",
                         group, original_idx, position, true, pred_cnn,pred_lr)
 
     # Lime Shap stability of Explanation
@@ -974,7 +974,7 @@ def run_generate_group_xai_2(cfg,
             }
         
     t0 = time.perf_counter()
-    logger.info("Before format_json_xai_maps_rows")
+    logger.debug("Before format_json_xai_maps_rows")
     maps_payload = format_json_xai_maps_rows( rows,
                                               group=group,
                                               label=label,
