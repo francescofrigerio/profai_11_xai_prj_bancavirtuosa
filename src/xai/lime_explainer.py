@@ -90,7 +90,7 @@ class LimeExplainer(Explainer):
         if input_img.is_cuda:
              torch.cuda.synchronize(input_img.device)
 
-        if debug_time:
+        if self.debug_time:
             start_time = time.perf_counter()
     
         if self.cfg.LIME_METHOD == "quickshift":
@@ -107,7 +107,7 @@ class LimeExplainer(Explainer):
         if input_img.is_cuda:
             torch.cuda.synchronize(input_img.device)
 
-        if debug_time:
+        if self.debug_time:
             elapsed_time = time.perf_counter() - start_time
             print("LIME | method=%s | time=%.4f seconds",self.cfg.LIME_METHOD,elapsed_time)
         
