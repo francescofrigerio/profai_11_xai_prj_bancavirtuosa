@@ -572,7 +572,9 @@ def plot_metrics_xai_all( cfg,
         if save_path is not None:
             df.to_csv(f"{save_path}.csv", index=False, encoding="utf-8")
 
-        print("END plot_metrics_xai_all after write csv")
+            print(f"END plot_metrics_xai_all after write csv {save_path}")
+            
+        print("END FUNCTION")
     
     finally:
         plt.close(fig)
