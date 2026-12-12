@@ -1772,7 +1772,8 @@ def plot_xai_comparison_statistics( cfg,
     
     
     
-def plot_paired_bootstrap_comparisons( ci_gain,
+def plot_paired_bootstrap_comparisons( cfg,
+                                      ci_gain,
                                       ci_auc,
                                       group_order=("both_ok", "lr_ko_cnn_ok", "lr_ok_cnn_ko", "both_ko"),
                                       target_order=("pred_cnn", "true"),
@@ -1784,7 +1785,7 @@ def plot_paired_bootstrap_comparisons( ci_gain,
     """
       View paired differences between SHAP and other techniques,
       with bootstrap confidence intervals.
-      Positive values ​​favor SHAP.
+      Positive values favor SHAP.
       
       For each group and target, compare SHAP against another technique using the same samples. 
       The bootstrapping process must resample the images as pairs: 
@@ -1921,7 +1922,9 @@ def plot_paired_bootstrap_comparisons( ci_gain,
                      bbox_inches="tight")
         
         if show_text_in_pdf and pdf is not None:
-            text_to_pdf_page( pdf,title=title,text="COMMENTO DEL GRAFICO",show_plot=False)
+            text_to_pdf_page( pdf,
+                             title=f"{metric} — target={target}",
+                             text="COMMENTO DEL GRAFICO",show_plot=False)
 
     finally:
         plt.close(fig)

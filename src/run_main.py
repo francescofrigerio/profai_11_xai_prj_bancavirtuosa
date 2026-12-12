@@ -573,7 +573,8 @@ def analysis_3_xai(cfg,
     ci_gain = paired_bootstrap_shap(df,metric="del_gain",sample_col="index")
     ci_auc = paired_bootstrap_shap(df,metric="del_auc",sample_col="index")
 
-    plot_paired_bootstrap_comparisons( ci_gain=ci_gain,
+    plot_paired_bootstrap_comparisons( cfg,
+                                      ci_gain=ci_gain,
                                       ci_auc=ci_auc,
                                       save_path="paired_bootstrap_deletion.png",
                                       show_plot=True

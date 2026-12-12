@@ -3,6 +3,7 @@
 """
 import json
 import numpy as np
+import pandas as pd
 from pathlib import Path
 
 from xai import TECHNIQUE_NAMES
@@ -309,9 +310,9 @@ def paired_bootstrap_shap( df,
                       ):
     """
         This function get the Paired percentile bootstrap confidence interval for 
-        the SHAP difference – another technique,
-        oriented such that positive values ​​favor SHAP.
-        
+        the SHAP difference with another technique,
+        oriented such that positive values favor shap.
+
         Return:
         Returns one row per group, target, and comparison technique.
     """
