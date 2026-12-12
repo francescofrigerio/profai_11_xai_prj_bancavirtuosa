@@ -576,7 +576,7 @@ def analysis_3_xai(cfg,
     plot_paired_bootstrap_comparisons( cfg,
                                       ci_gain=ci_gain,
                                       ci_auc=ci_auc,
-                                      save_path="paired_bootstrap_deletion.png",
+                                      save_path=out_path / "paired_bootstrap_deletion.png",
                                       pdf=pdf_report,
                                       show_plot=True, 
                                       show_text_in_pdf=False

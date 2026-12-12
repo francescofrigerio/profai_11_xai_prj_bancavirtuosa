@@ -487,7 +487,7 @@ def plot_metrics_xai_all( cfg,
     """
         Plot metrics for final report separating target_name ('pred_cnn' vs 'true').
     """
-    print("START plot_metrics_xai_all")
+    # print("START plot_metrics_xai_all")
     df = pd.read_csv(filename)
 
     valid = df.dropna(subset=["del_auc", "del_gain", "del_auc_random"]).copy()
@@ -562,7 +562,7 @@ def plot_metrics_xai_all( cfg,
 
     
 
-        print("END plot_metrics_xai_all write csv")
+        # print("END plot_metrics_xai_all write csv")
         summary = ( df.dropna(subset=["del_auc", "del_gain"])
                       .groupby(["group", "model", "target_name", "technique"])[
                                ["mask_share", "focus_ratio", "del_auc", "del_gain", "agreement_spearman_mean"]
@@ -572,9 +572,9 @@ def plot_metrics_xai_all( cfg,
         if save_path is not None:
             df.to_csv(f"{save_path}.csv", index=False, encoding="utf-8")
 
-            print(f"END plot_metrics_xai_all after write csv {save_path}")
+            # print(f"END plot_metrics_xai_all after write csv {save_path}")
             
-        print("END FUNCTION")
+        # print("END FUNCTION")
     
     finally:
         plt.close(fig)
@@ -1818,6 +1818,7 @@ def plot_paired_bootstrap_comparisons( cfg,
                 "mean_difference_favoring_shap",
                 "ci_2.5%",
                 "ci_97.5%",
+                "n_paired"
             }
     missing = required - set(ci.columns)
     if missing:
@@ -1893,13 +1894,37 @@ def plot_paired_bootstrap_comparisons( cfg,
                                         upper - means,
                                     ])
 
-                    ax.errorbar( x,
-                                means,
-                                yerr=yerr,
-                                fmt="o",
-                                capsize=4,
-                                label=technique,
-                            )
+                    # ax.errorbar( x,
+                    #            means,
+                    #            yerr=yerr,
+                    #            fmt="o",
+                    #            capsize=4,
+                    #            label=technique,
+                    #        )
+                    ns = np.array([tech_data.loc[group, "n_paired"]
+                                  for group in present_groups
+                              ])
+
+                    ax.errorbar(
+                        x,
+                        means,
+                        yerr=yerr,
+                        fmt="o",
+                        capsize=4,
+                        label=technique,
+                    )
+                    
+                    for xi, upper_ci, n in zip(x, upper, ns):
+                        ax.annotate( f"n={int(n)}",
+                                      xy=(xi, upper_ci),
+                                      xytext=(0, 4),
+                                      textcoords="offset points",
+                                      ha="center",
+                                      va="bottom",
+                                      fontsize=7,
+                                  )
+                    
+    
 
                 ax.axhline(0, color="black", linestyle="--", linewidth=0.9)
                 ax.set_xticks(x_positions)
@@ -1909,6 +1934,7 @@ def plot_paired_bootstrap_comparisons( cfg,
                 ax.set_ylabel("Differenza orientata a favore di SHAP")
                 ax.grid(True, axis="y", alpha=0.3)
                 ax.legend(title="Confronto con SHAP")
+                ax.margins(y=0.18)
 
         fig.suptitle( "Confronti appaiati SHAP vs altre tecniche — IC bootstrap 95%",
                     y=1.02,
