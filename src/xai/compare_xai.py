@@ -301,7 +301,90 @@ def run_comparison_cnn_lr( cfg,dataloader,json_path,logger):
     return comparisons
 
              
+def paired_bootstrap_shap( df,
+                          metric="del_gain",
+                          sample_col="index",
+                          n_boot=10_000,
+                          seed=42,
+                      ):
+    """
+        This function get the Paired percentile bootstrap confidence interval for 
+        the SHAP difference – another technique,
+        oriented such that positive values ​​favor SHAP.
         
+        Return:
+        Returns one row per group, target, and comparison technique.
+    """
+
+    if metric not in {"del_gain", "del_auc"}:
+        raise ValueError("metric deve essere 'del_gain' oppure 'del_auc'")
+
+    required = { "group", "model", "target_name", "technique",
+                  sample_col, metric,
+              }
+    missing = required - set(df.columns)
+    if missing:
+        raise ValueError(f"Colonne mancanti: {sorted(missing)}")
+
+    # filter analysis of cnn explains to the row with data available
+    data = df.loc[ (df["model"] == "cnn") & df[metric].notna(),
+                    ["group", "target_name", "technique", sample_col, metric],
+                ].copy()
+
+    rng = np.random.default_rng(seed)
+    results = []
+
+    for (group, target), subset in data.groupby( ["group", "target_name"], dropna=False):
+        
+        # a cell for sample and technique is manadatory for pair compare
+        if subset.duplicated([sample_col, "technique"]).any():
+            raise ValueError( f"Righe duplicate per campione e tecnica in "
+                              f"group={group}, target={target}. "
+                              "Verifica il CSV prima del pivot."
+                          )
+
+        wide = subset.pivot( index=sample_col,
+                              columns="technique",
+                              values=metric,
+                          )
+
+        if "shap" not in wide.columns:
+            continue
+
+        for technique in wide.columns:
+            if technique == "shap":
+                continue
+
+            paired = wide[["shap", technique]].dropna()
+            n = len(paired)
+
+            if n < 2:
+                continue
+
+            # positive difference is a score favour for shap
+            if metric == "del_gain":
+                diff = ( paired["shap"].to_numpy()- paired[technique].to_numpy())
+            else:  # del_auc: AUC più bassa è favorevole
+                diff = (paired[technique].to_numpy()- paired["shap"].to_numpy())
+
+            # resample images with replace and maintain pair
+            # the difference for each image
+            boot_means = np.empty(n_boot)
+            for b in range(n_boot):
+                sample_idx = rng.integers(0, n, size=n)
+                boot_means[b] = diff[sample_idx].mean()
+
+            results.append({ "group": group,
+                            "target_name": target,
+                            "metric": metric,
+                            "comparison": f"shap vs {technique}",
+                            "n_paired": n,
+                            "mean_difference_favoring_shap": diff.mean(),
+                            "ci_2.5%": np.quantile(boot_means, 0.025),
+                            "ci_97.5%": np.quantile(boot_means, 0.975),
+                        })
+
+    return pd.DataFrame(results)      
         
         
                             

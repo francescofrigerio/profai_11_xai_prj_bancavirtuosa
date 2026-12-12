@@ -1,0 +1,31 @@
+Questo nuovo grafico permette una lettura più precisa perché separa pred_cnn da true. La prima evidenza descrittiva è a favore di SHAP, soprattutto nei gruppi in cui la CNN è errata. Non la considererei però ancora una prova di superiorità generale: le barre indicano media ± deviazione standard, che è ampia in diversi gruppi, e non sono intervalli di confidenza.
+
+Target pred_cnn
+La metrica è calcolata sulla classe predetta dalla CNN. Secondo la tua definizione, un del_auc più basso e un del_gain positivo sono coerenti con una maggiore diminuzione della probabilità target rispetto alla selezione casuale.
+
+In both_ok, le tecniche hanno valori di del_auc abbastanza vicini; SHAP è un po’ più basso e il suo del_gain medio è positivo, ma contenuto.
+In lr_ko_cnn_ok, SHAP ha un del_auc più basso delle altre tecniche e un del_gain medio positivo più evidente.
+In lr_ok_cnn_ko e both_ko, la differenza descrittiva a favore di SHAP è più marcata: la sua AUC è inferiore e il suo del_gain medio è positivo, mentre le altre tecniche sono più vicine a zero.
+Quindi, per la classe predetta dalla CNN, il grafico non sembra supportare più l’idea che tutte le tecniche si comportino allo stesso modo: SHAP mostra un segnale favorevole, in particolare quando la CNN sbaglia.
+
+Target true
+I pannelli both_ok e lr_ko_cnn_ok non mostrano barre. Sono combinazioni per cui non risultano valori validi per questo target nel CSV: non vanno interpretate come AUC o gain pari a zero.
+
+Nei gruppi visibili, dove la CNN è errata (lr_ok_cnn_ko e both_ko), SHAP ha valori medi di del_auc più bassi e del_gain positivo. Le altre tecniche hanno medie del gain vicine o inferiori a zero. Anche questo è un segnale descrittivo a favore di SHAP per la procedura implementata.
+
+Quanto è solida questa indicazione?
+Le barre d’errore sono deviazioni standard: mostrano la dispersione tra campioni, non l’incertezza della media. Il fatto che siano ampie e in parte attraversino lo zero per del_gain suggerisce che il risultato varia molto da immagine a immagine. La loro sovrapposizione, da sola, non stabilisce se le tecniche differiscano statisticamente.
+
+Per rafforzare la conclusione, calcola per ogni combinazione gruppo-target la differenza appaiata del_gain_SHAP - del_gain_tecnica sullo stesso campione, e stimane l’intervallo di confidenza con bootstrap. Riporta anche il numero di campioni per combinazione. Questo sfrutta il fatto che le tecniche sono valutate sugli stessi esempi, invece di confrontare soltanto medie aggregate.
+
+Ricorda inoltre che il test misura l’effetto di sostituire con la baseline i pixel selezionati come più importanti. Per le mappe signed stai selezionando principalmente i contributi positivi; quindi la conclusione riguarda questa specifica versione della deletion, non ogni aspetto della fedeltà XAI. Nel commento metodologico conviene esplicitare anche questa scelta.
+
+Una conclusione prudente per il notebook potrebbe essere:
+
+«Separando i target, SHAP presenta medie di del_auc inferiori e del_gain più positivi 
+soprattutto nei gruppi in cui la CNN è errata. Il risultato è coerente con una deletion 
+più efficace delle regioni selezionate da SHAP rispetto alla baseline casuale, nella procedura adottata. 
+La variabilità tra campioni è tuttavia ampia; pertanto questa evidenza è descrittiva 
+e non basta, da sola, a stabilire una superiorità generale. 
+Le differenze andranno verificate con confronti appaiati e intervalli di confidenza.»
+

@@ -848,12 +848,6 @@ def run_generate_group_xai_2(cfg,
             # we don't calculate a CNN map for 8—that would constitute 
             # an additional analysis of the CNN for a target it did not predict, 
             # rather than an explanation of its actual decision.
-            # plot_deletion_curves(metrics_del, 
-            #                      meta_del, 
-            #                      fractions, 
-            #                      out_path / f"deletion_curves_{group}_{org_idx}_{target_name}_cnn.png",
-            #                      logger
-            #                      )
             record_del = plot_deletion_curves(metrics_del, 
                                               meta_del, 
                                               fractions, 
@@ -869,14 +863,6 @@ def run_generate_group_xai_2(cfg,
         rows.append(result_row)
         logger.debug("[%s] idx %d pos %d: deletion CNN completata",group,org_idx,position)
     
-    
-    # for target_name in ("pred_cnn", "true"):
-    #    plot_deletion_curves_all(records=deletion_records,
-    #                            target=target_name,
-    #                            save_path=out_path / f"deletion_curves_all_{target_name}.png",
-    #                            show_plot=True
-    #                            )
-        
     # creates records for the CSV;
     records_dest = []
     for r in rows:

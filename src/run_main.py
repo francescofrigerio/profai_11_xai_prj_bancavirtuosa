@@ -53,9 +53,10 @@ from xai.outputs_xai import plot_mask_sensitivity
 from xai.outputs_xai import plot_mask_sensitivity_frac_mask , plot_mask_sensitivity_all
 from xai.outputs_xai import plot_masks_for_image , plot_mask_metrics_all
 from xai.outputs_xai import plot_metrics_xai_all , plot_spearman_vs_iou 
-from xai.outputs_xai import plot_xai_comparison_statistics 
+from xai.outputs_xai import plot_xai_comparison_statistics , plot_paired_bootstrap_comparisons
 from xai.outputs_xai import inspect_digit_masks , plot_deletion_curves_all
-from xai.compare_xai import run_comparison_maps_cnn , run_comparison_cnn_lr
+from xai.compare_xai import run_comparison_maps_cnn , run_comparison_cnn_lr 
+from xai.compare_xai import paired_bootstrap_shap
 from xai.metrics_xai import summarize_xai_comparisons
 
 from xai import build_techniques
@@ -567,6 +568,17 @@ def analysis_3_xai(cfg,
                         pdf=pdf_report,
                         show_plot=True, 
                         show_text_in_pdf=False )
+                        
+    df = pd.read_csv("xai_cnn_deletion_summary.csv")
+    ci_gain = paired_bootstrap_shap(df,metric="del_gain",sample_col="index")
+    ci_auc = paired_bootstrap_shap(df,metric="del_auc",sample_col="index")
+
+    plot_paired_bootstrap_comparisons( ci_gain=ci_gain,
+                                      ci_auc=ci_auc,
+                                      save_path="paired_bootstrap_deletion.png",
+                                      show_plot=True
+                                      )
+                                      
         
     logger.debug("2 elaborazione grafici summary ")
     plot_mask_sensitivity_frac_mask(json_paths_by_group=json_paths_by_group,
@@ -637,7 +649,8 @@ def analysis_3_xai(cfg,
                              )
                              
        
-    logger.info("5 elaborazione grafici summary ")
+    
+    logger.info("elaborazione grafici summary ")
     
 
     if cfg.FLAG_COMPUTE_FAITHFULNESS:
@@ -678,7 +691,7 @@ def analysis_3_xai(cfg,
     
 
 
-def compare_2_xai(cfg,
+def compare_3_xai(cfg,
                    logger,
                    out_path,
                    x_data=None,
@@ -774,7 +787,7 @@ def compare_2_xai(cfg,
                                             show_text_in_pdf=False)
                                                                             
         logger.debug(f"end {_json_path}") 
-                
+         
     return 
 
 
@@ -916,7 +929,7 @@ def phase_3_xai( cfg,
                                         show_text_in_pdf=True
                                         )
             
-            compare_2_xai(cfg,logger,out_path,x_data,idx_val,pdf_report)
+            compare_3_xai(cfg,logger,out_path,x_data,idx_val,pdf_report)
         
         
             if cfg.SECTION_DISPLAY_ON:

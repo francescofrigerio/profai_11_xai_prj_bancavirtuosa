@@ -1769,6 +1769,163 @@ def plot_xai_comparison_statistics( cfg,
             text_to_pdf_page( pdf,title=title,text="COMMENTO DEL GRAFICO",show_plot=False)
                     
     # plt.show()
+    
+    
+    
+def plot_paired_bootstrap_comparisons( ci_gain,
+                                      ci_auc,
+                                      group_order=("both_ok", "lr_ko_cnn_ok", "lr_ok_cnn_ko", "both_ko"),
+                                      target_order=("pred_cnn", "true"),
+                                      save_path=None,
+                                      pdf=None,
+                                      show_plot=True, 
+                                      show_text_in_pdf=False
+                                  ):
+    """
+      View paired differences between SHAP and other techniques,
+      with bootstrap confidence intervals.
+      Positive values ​​favor SHAP.
+      
+      For each group and target, compare SHAP against another technique using the same samples. 
+      The bootstrapping process must resample the images as pairs: 
+      if an image is selected, both its SHAP value and the value from the comparison technique 
+      are included. This preserves the pairing, allowing for the estimation of a confidence interval 
+      for the mean difference.
+
+      To ensure the sign is intuitive, we define the difference such that a positive value favors SHAP:
+
+      for del_gain: SHAP - other_technique — a higher value is better (relative to a random baseline);
+      for del_auc: other_technique - SHAP — a lower AUC indicates a more effective deletion.
+       In our case, both differences share the same sign, 
+       because del_gain = random_auc - del_auc; 
+       and the random component—which is common to both techniques for any given sample—cancels 
+       is out during the comparison.
+    """
+
+    ci = pd.concat([ci_gain, ci_auc], ignore_index=True)
+
+    required = { "group",
+                "target_name",
+                "metric",
+                "comparison",
+                "mean_difference_favoring_shap",
+                "ci_2.5%",
+                "ci_97.5%",
+            }
+    missing = required - set(ci.columns)
+    if missing:
+        raise ValueError(f"Colonne mancanti: {sorted(missing)}")
+
+    metric_order = ["del_gain", "del_auc"]
+    technique_order = [ "gradcam",
+                        "integrated_gradients",
+                        "occlusion",
+                        "lime",
+                    ]
+
+    fig, axes = plt.subplots( nrows=len(target_order),
+                              ncols=len(metric_order),
+                              figsize=(15, 9),
+                              squeeze=False,
+                          )
+
+    try:
+        for row_idx, target in enumerate(target_order):
+            for col_idx, metric in enumerate(metric_order):
+                ax = axes[row_idx, col_idx]
+
+                subset = ci[ (ci["target_name"] == target)
+                              & (ci["metric"] == metric)
+                          ].copy()
+
+                if subset.empty:
+                    ax.set_visible(False)
+                    continue
+
+                subset["technique"] = ( subset["comparison"]
+                                        .str.replace("shap vs ", "", regex=False)
+                                    )
+
+                groups = [ group for group in group_order
+                            if group in set(subset["group"])
+                        ]
+
+                techniques = [ technique for technique in technique_order
+                                  if technique in set(subset["technique"])
+                              ]
+
+                x_positions = np.arange(len(groups))
+                width = 0.8 / max(len(techniques), 1)
+                offsets = ( np.arange(len(techniques)) - (len(techniques) - 1) / 2 ) * width
+
+                for tech_idx, technique in enumerate(techniques):
+                    tech_data = (subset[subset["technique"] == technique].set_index("group"))
+
+                    present_groups = [
+                        group for group in groups
+                        if group in tech_data.index
+                    ]
+                    if not present_groups:
+                        continue
+
+                    x = np.array([ x_positions[groups.index(group)] + offsets[tech_idx]
+                                    for group in present_groups
+                                    ])
+
+                    means = np.array([ tech_data.loc[group, "mean_difference_favoring_shap"]
+                                            for group in present_groups
+                                    ])
+                    lower = np.array([ tech_data.loc[group, "ci_2.5%"]
+                                        for group in present_groups
+                                    ])
+                    upper = np.array([ tech_data.loc[group, "ci_97.5%"]
+                                        for group in present_groups
+                                    ])
+
+                    yerr = np.vstack([ means - lower,
+                                        upper - means,
+                                    ])
+
+                    ax.errorbar( x,
+                                means,
+                                yerr=yerr,
+                                fmt="o",
+                                capsize=4,
+                                label=technique,
+                            )
+
+                ax.axhline(0, color="black", linestyle="--", linewidth=0.9)
+                ax.set_xticks(x_positions)
+                ax.set_xticklabels(groups, rotation=15)
+                ax.set_title(f"{metric} — target={target}")
+                ax.set_xlabel("Gruppo")
+                ax.set_ylabel("Differenza orientata a favore di SHAP")
+                ax.grid(True, axis="y", alpha=0.3)
+                ax.legend(title="Confronto con SHAP")
+
+        fig.suptitle( "Confronti appaiati SHAP vs altre tecniche — IC bootstrap 95%",
+                    y=1.02,
+                    )
+        fig.tight_layout()
+
+        # if save_path is not None:
+        #    fig.savefig(save_path, dpi=150, bbox_inches="tight")
+        # if show_plot:
+        #    plt.show()
+        if save_path is not None:
+            save_fig(fig,cfg,
+                     save_path,
+                     pdf=pdf, 
+                     show_plot=show_plot,
+                     dpi=150, 
+                     bbox_inches="tight")
+        
+        if show_text_in_pdf and pdf is not None:
+            text_to_pdf_page( pdf,title=title,text="COMMENTO DEL GRAFICO",show_plot=False)
+
+    finally:
+        plt.close(fig)
+
 
 
     
