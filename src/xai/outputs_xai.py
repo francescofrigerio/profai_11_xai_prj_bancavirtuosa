@@ -487,6 +487,7 @@ def plot_metrics_xai_all( cfg,
     """
         Plot metrics for final report separating target_name ('pred_cnn' vs 'true').
     """
+    print("START plot_metrics_xai_all")
     df = pd.read_csv(filename)
 
     valid = df.dropna(subset=["del_auc", "del_gain", "del_auc_random"]).copy()
@@ -559,19 +560,22 @@ def plot_metrics_xai_all( cfg,
                               show_plot=False,
                           )
 
+    
+
+        print("END plot_metrics_xai_all write csv")
+        summary = ( df.dropna(subset=["del_auc", "del_gain"])
+                      .groupby(["group", "model", "target_name", "technique"])[
+                               ["mask_share", "focus_ratio", "del_auc", "del_gain", "agreement_spearman_mean"]
+                       ].agg(["count", "mean", "std", "median"])
+                    )
+
+        if save_path is not None:
+            df.to_csv(f"{save_path}.csv", index=False, encoding="utf-8")
+
+        print("END plot_metrics_xai_all after write csv")
+    
     finally:
         plt.close(fig)
-
-    summary = ( df.dropna(subset=["del_auc", "del_gain"])
-                .groupby(["group", "model", "target_name", "technique"])[
-                    ["mask_share", "focus_ratio", "del_auc", "del_gain", "agreement_spearman_mean"]
-                ]
-                .agg(["count", "mean", "std", "median"])
-            )
-
-    if save_path is not None:
-        df.to_csv(f"{save_path}.csv", index=False, encoding="utf-8")
-
     return summary
     
 def plot_metrics_xai_all_old(cfg,
