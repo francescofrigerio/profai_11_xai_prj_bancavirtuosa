@@ -654,11 +654,7 @@ def analysis_3_xai(cfg,
                              
        
     
-    logger.info("elaborazione grafici summary ")
-    
-
-    
-    logger.info("start deletion curve graph ")
+    logger.debug("5 elaborazione grafici summary ")
     
     flag_temp = False
     if flag_temp:
@@ -673,12 +669,25 @@ def analysis_3_xai(cfg,
         records_del = df.to_dict(orient="records")
     
     else:
+        logger.info("5 start elaborazione grafici summary ")
         df = pd.read_csv(out_path / "deletion_curves_all.csv", encoding="utf-8")
+        logger.info("5 start elaborazione grafici summary df {df.head()}")
         df = df.where(df.notna(), None)
+        
+        for col in ("fractions", "random_curve", "curves"):
+            if col in row and row[col] is not None:
+            val = to_json_safe(row[col])
+            if isinstance(val, str) and "array(" in val:
+                raise ValueError(f"Già stringa non JSON in {col}: {val[:120]}")
+            row[col] = json.dumps(val)
+        
+        raise ValueError("mi fermo x debug")
+        
         for col in ("fractions", "random_curve", "curves"):
                 if col in df.columns:
                     df[col] = df[col].apply(lambda v: json.loads(v) if isinstance(v, str) else v)
         records_del = df.to_dict(orient="records")
+        logger.info("5 end elaborazione grafici summary ")
             
     for target_name in ("pred_cnn", "true"):
         logger.info(f"start deletion curve graph {target_name} ")
