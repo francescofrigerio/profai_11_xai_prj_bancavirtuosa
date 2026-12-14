@@ -1016,10 +1016,10 @@ def phase_1_train(cfg,
         plot bar based and order on F1_Score metrics for different classes ) 
     """
 
-    if not cfg.FLAG_PHASE1_TRAINING_ACTION:
-        return
-
     metrics = {}
+
+    if not cfg.FLAG_PHASE1_TRAINING_ACTION:
+        return metrics
 
     if cfg.SECTION_DISPLAY_ON:
                 section_display_title( "Fase2:Training CNN - Eseguire solo con GPU", 
