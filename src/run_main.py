@@ -991,11 +991,11 @@ def phase_2_xai( cfg,
     
     x_data , y_data , idx_val , dataloader_lr = None , None , None , None
                     
-    if cfg.FLAG_PHASE2_GENERATE_ACTION:  #  fix to True in prod
+    if cfg.FLAG_PHASE2_GENERATE_ACTION:  
         x_data,y_data,idx_val , dataloader_lr = generate_2_xai(cfg,logger,out_path)
         
     selected_images , position_images  = {} , []
-    if cfg.FLAG_PHASE2_INSPECT_ACTION: # fix to False in prod
+    if cfg.FLAG_PHASE2_INSPECT_ACTION: 
 
         
         
@@ -1015,6 +1015,9 @@ def phase_1_train(cfg,
         - At The end show/save different outputs (confusion matrix , classification repors
         plot bar based and order on F1_Score metrics for different classes ) 
     """
+
+    if not cfg.FLAG_PHASE1_TRAINING_ACTION:
+        return
 
     metrics = {}
 
