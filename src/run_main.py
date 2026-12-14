@@ -55,7 +55,7 @@ from xai.outputs_xai import plot_masks_for_image , plot_mask_metrics_all
 from xai.outputs_xai import plot_metrics_xai_all , plot_spearman_vs_iou 
 from xai.outputs_xai import plot_xai_comparison_statistics , plot_paired_bootstrap_comparisons
 from xai.outputs_xai import inspect_digit_masks , plot_deletion_curves_all
-from xai.outputs_xai import plot_ig_completeness_errors
+from xai.outputs_xai import plot_ig_completeness_errors , plot_stability_group
 from xai.compare_xai import run_comparison_maps_cnn , run_comparison_cnn_lr 
 from xai.compare_xai import paired_bootstrap_shap
 from xai.metrics_xai import summarize_xai_comparisons
@@ -241,7 +241,7 @@ def generate_2_xai( cfg,
         
         plot_stability_group(cfg,
                              json_path=out_path / f"stage2_compare1_results_{group}.json", 
-                             out_path=out_path / f"stability_lime_shap_pred_cnn_{group}.png", 
+                             save_path=out_path / f"stability_lime_shap_pred_cnn_{group}.png", 
                              target="pred_cnn",
                              tech_names=("lime", "shap"), 
                              log_rel=False
@@ -657,46 +657,46 @@ def analysis_3_xai(cfg,
     logger.info("elaborazione grafici summary ")
     
 
-    if cfg.FLAG_COMPUTE_FAITHFULNESS:
-        logger.info("start deletion curve graph ")
-        # abbassare al prossimo generate
-        flag_temp = True
-        if flag_temp:
-            df = pd.read_csv(out_path / "deletion_curves_all.csv", encoding="utf-8")
-            if "fractions" in df.columns:
-                df["fractions"] = df["fractions"].apply(parse_space_array)
-            if "random_curve" in df.columns:
-                df["random_curve"] = df["random_curve"].apply(parse_space_array)
-            if "curves" in df.columns:
-                df["curves"] = df["curves"].apply(parse_curves_dict)
-
-            records_del = df.to_dict(orient="records")
     
-        else:
-            df = pd.read_csv(out_path / "deletion_curves_all.csv", encoding="utf-8")
-            df = df.where(df.notna(), None)
-            for col in ("fractions", "random_curve", "curves"):
+    logger.info("start deletion curve graph ")
+    
+    flag_temp = False
+    if flag_temp:
+        df = pd.read_csv(out_path / "deletion_curves_all.csv", encoding="utf-8")
+        if "fractions" in df.columns:
+            df["fractions"] = df["fractions"].apply(parse_space_array)
+        if "random_curve" in df.columns:
+            df["random_curve"] = df["random_curve"].apply(parse_space_array)
+        if "curves" in df.columns:
+            df["curves"] = df["curves"].apply(parse_curves_dict)
+
+        records_del = df.to_dict(orient="records")
+    
+    else:
+        df = pd.read_csv(out_path / "deletion_curves_all.csv", encoding="utf-8")
+        df = df.where(df.notna(), None)
+        for col in ("fractions", "random_curve", "curves"):
                 if col in df.columns:
                     df[col] = df[col].apply(lambda v: json.loads(v) if isinstance(v, str) else v)
-            records_del = df.to_dict(orient="records")
+        records_del = df.to_dict(orient="records")
             
-        for target_name in ("pred_cnn", "true"):
-            logger.info(f"start deletion curve graph {target_name} ")
-            plot_deletion_curves_all(cfg,
-                                     records=records_del,
-                                     target=target_name,
-                                     save_path=out_path / f"deletion_curves_all_{target_name}.png",
-                                     pdf=pdf_report,
-                                     show_plot=True, 
-                                     show_text_in_pdf=False 
-                                     )
+    for target_name in ("pred_cnn", "true"):
+        logger.info(f"start deletion curve graph {target_name} ")
+        plot_deletion_curves_all(cfg,
+                                records=records_del,
+                                target=target_name,
+                                save_path=out_path / f"deletion_curves_all_{target_name}.png",
+                                pdf=pdf_report,
+                                show_plot=True, 
+                                show_text_in_pdf=False 
+                                )
                                      
         plot_metrics_xai_all(cfg,
-                         filename=out_path / "xai_metrics_all_2.csv",
-                        save_path=out_path / "xai_cnn_deletion_summary",
-                        pdf=pdf_report,
-                        show_plot=True, 
-                        show_text_in_pdf=False )
+                            filename=out_path / "xai_metrics_all_2.csv",
+                            save_path=out_path / "xai_cnn_deletion_summary",
+                            pdf=pdf_report,
+                            show_plot=True, 
+                            show_text_in_pdf=False )
                         
         df = pd.read_csv(out_path / "xai_cnn_deletion_summary.csv")
         ci_gain = paired_bootstrap_shap(df,metric="del_gain",sample_col="index")

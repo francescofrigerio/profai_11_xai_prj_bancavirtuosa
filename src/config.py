@@ -181,12 +181,12 @@ class ConfigConstantsDefault:
 
     IN_NOTEBOOK = "ipykernel" in sys.modules
     FLAG_PHASE1_TRAINING_ACTION: bool = False # True in prod
-    FLAG_PHASE2_GENERATE_ACTION: bool = False # True in prod
+    FLAG_PHASE2_GENERATE_ACTION: bool = True # True in prod
     FLAG_PHASE2_INSPECT_ACTION: bool = False # False in prod ?
     
     FLAG_PHASE3_ANALYSIS_ACTION: bool = True # True in prod
     FLAG_PHASE3_COMPARE_ACTION: bool = True # True in prod
-    FLAG_COMPUTE_FAITHFULNESS: bool = True   # deletion curves
+    # FLAG_COMPUTE_FAITHFULNESS: bool = True   # deletion curves
     FLAG_PHASE4_INTERPRETABLE_BY_DESIGN_ACTION : bool = False
 
     THRESHOLDS = { 
