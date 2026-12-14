@@ -676,10 +676,10 @@ def analysis_3_xai(cfg,
         
         for col in ("fractions", "random_curve", "curves"):
             if col in row and row[col] is not None:
-            val = to_json_safe(row[col])
-            if isinstance(val, str) and "array(" in val:
-                raise ValueError(f"Già stringa non JSON in {col}: {val[:120]}")
-            row[col] = json.dumps(val)
+                val = to_json_safe(row[col])
+                if isinstance(val, str) and "array(" in val:
+                    raise ValueError(f"Già stringa non JSON in {col}: {val[:120]}")
+                row[col] = json.dumps(val)
         
         raise ValueError("mi fermo x debug")
         
