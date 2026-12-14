@@ -21,6 +21,31 @@ from sklearn.metrics import classification_report
 import json
 import numpy as np
 
+import ast
+import re
+
+def numpy_array_to_list(match: re.Match) -> str:
+    content = match.group(1).strip()
+    content = re.sub(r"\s+", ",", content)
+    return f"[{content}]"
+
+def parse_cell(val):
+    if val is None or (isinstance(val, float) and np.isnan(val)):
+        return None
+    if not isinstance(val, str):
+        return val
+    s = val.strip()
+    if not s:
+        return None
+    try:
+        return json.loads(s)
+    except json.JSONDecodeError:
+        s_clean = re.sub(r"array\(\s*(\[[\s\S]*?\])\s*\)", numpy_array_to_list, s)
+        if s_clean.startswith("[") and s_clean.endswith("]") and "," not in s_clean:
+            inner = re.sub(r"\s+", ",", s_clean[1:-1].strip())
+            s_clean = f"[{inner}]"
+        return ast.literal_eval(s_clean)
+        
 def parse_space_array(val):
     """
         this function removes [] and parse number separated by spaces

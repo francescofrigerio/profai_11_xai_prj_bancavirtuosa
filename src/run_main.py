@@ -40,6 +40,7 @@ from metrics import accuracy, confusion, macro_f1, quadrants
 from outputs import plot_predict_info , plot_quadrants_balance_info , plot_logistic_graph
 from outputs import section_display_title , section_display_content 
 from outputs import to_json_safe , parse_space_array , parse_curves_dict
+from outputs import parse_cell 
 from training import get_device, get_trained_model , evaluate_model
 
 from utility import create_and_save_images_lists , require , save_quadrant_balance_to_json
@@ -674,21 +675,26 @@ def analysis_3_xai(cfg,
         logger.info(f"5 start elaborazione grafici summary df {df.head()}")
         df = df.where(df.notna(), None)
         
-        for col in ("fractions", "random_curve", "curves"):
-            logger.info(f"5 start elaborazione grafici summary col {col}")
-            logger.info(f"5 start elaborazione grafici summary col {df.columns}")
+        # for col in ("fractions", "random_curve", "curves"):
+        #     logger.info(f"5 start elaborazione grafici summary col {col}")
+        #     logger.info(f"5 start elaborazione grafici summary col {df.columns}")
             # if col in row and row[col] is not None:
-            if col in df.columns:
-                val = to_json_safe(df[col])
-                if isinstance(val, str) and "array(" in val:
-                    raise ValueError(f"Già stringa non JSON in {col}: {val[:120]}")
-                row[col] = json.dumps(val)
-        
-        raise ValueError("mi fermo x debug")
-        
+        #     if col in df.columns:
+        #         val = to_json_safe(df[col])
+        #         if isinstance(val, str) and "array(" in val:
+        #             raise ValueError(f"Già stringa non JSON in {col}: {val[:120]}")
+        #         row[col] = json.dumps(val)
+        # 
+        # raise ValueError("mi fermo x debug")
+        # 
+        # for col in ("fractions", "random_curve", "curves"):
+        #         if col in df.columns:
+        #             df[col] = df[col].apply(lambda v: json.loads(v) if isinstance(v, str) else v)
+        #             
         for col in ("fractions", "random_curve", "curves"):
-                if col in df.columns:
-                    df[col] = df[col].apply(lambda v: json.loads(v) if isinstance(v, str) else v)
+            if col in df.columns:
+                df[col] = df[col].apply(parse_cell)            
+                    
         records_del = df.to_dict(orient="records")
         logger.info("5 end elaborazione grafici summary ")
             
