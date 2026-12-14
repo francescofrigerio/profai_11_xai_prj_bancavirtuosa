@@ -714,7 +714,7 @@ def temp_seed(cfg, seed):
         object.__setattr__(cfg, "SEED", old)
 
 
-def compute_stability_cnn_new(cfg, 
+def compute_stability_cnn(cfg, 
                                 techniques, 
                                 rows, 
                                 device,
