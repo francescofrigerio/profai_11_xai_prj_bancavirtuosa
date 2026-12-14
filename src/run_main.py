@@ -55,6 +55,7 @@ from xai.outputs_xai import plot_masks_for_image , plot_mask_metrics_all
 from xai.outputs_xai import plot_metrics_xai_all , plot_spearman_vs_iou 
 from xai.outputs_xai import plot_xai_comparison_statistics , plot_paired_bootstrap_comparisons
 from xai.outputs_xai import inspect_digit_masks , plot_deletion_curves_all
+from xai.outputs_xai import plot_ig_completeness_errors
 from xai.compare_xai import run_comparison_maps_cnn , run_comparison_cnn_lr 
 from xai.compare_xai import paired_bootstrap_shap
 from xai.metrics_xai import summarize_xai_comparisons
@@ -237,6 +238,24 @@ def generate_2_xai( cfg,
                                                             
         all_results_1[group] = results_1
         all_records_1 += records_1
+        
+        plot_stability_group(cfg,
+                             json_path=out_path / f"stage2_compare1_results_{group}.json", 
+                             out_path=out_path / f"stability_lime_shap_pred_cnn_{group}.png", 
+                             target="pred_cnn",
+                             tech_names=("lime", "shap"), 
+                             log_rel=False
+                             )
+                         
+        ig_records, ig_summary = plot_ig_completeness_errors(cfg,
+                                                             json_path=out_path / f"stage2_compare1_results_{group}.json",
+                                                             threshold=cfg.IG_MAX_COMPLETENESS_ERROR,
+                                                             save_path=out_path / f"ig_completeness_errors_{group}.png"
+                                                            )
+
+        if ig_summary is not None:
+            print(ig_summary)       
+            
 
         logger.debug("START run_generate_group_xai_2 ")
         results_2, records_2 , records_del = run_generate_group_xai_2( cfg, 
@@ -251,6 +270,9 @@ def generate_2_xai( cfg,
 
         all_results_2[group] = results_2
         all_records_2 += records_2
+        
+        
+        
     
     if all_records_1:
         with open(out_path / "xai_metrics_all_1.csv", "w", newline="", encoding="utf-8") as f:
@@ -561,28 +583,7 @@ def analysis_3_xai(cfg,
     json_paths_by_group = { group: out_path / f"stage2_maps_{group}.json"
                                 for group in active_groups
                           }
-                      
-    plot_metrics_xai_all(cfg,
-                         filename=out_path / "xai_metrics_all_2.csv",
-                        save_path=out_path / "xai_cnn_deletion_summary",
-                        pdf=pdf_report,
-                        show_plot=True, 
-                        show_text_in_pdf=False )
-                        
-    df = pd.read_csv(out_path / "xai_cnn_deletion_summary.csv")
-    ci_gain = paired_bootstrap_shap(df,metric="del_gain",sample_col="index")
-    ci_auc = paired_bootstrap_shap(df,metric="del_auc",sample_col="index")
-
-    plot_paired_bootstrap_comparisons( cfg,
-                                      ci_gain=ci_gain,
-                                      ci_auc=ci_auc,
-                                      save_path=out_path / "paired_bootstrap_deletion.png",
-                                      pdf=pdf_report,
-                                      show_plot=True, 
-                                      show_text_in_pdf=False
-                                      )
-                                      
-        
+                                            
     logger.debug("2 elaborazione grafici summary ")
     plot_mask_sensitivity_frac_mask(json_paths_by_group=json_paths_by_group,
                                         X_data=X_val_lr,
@@ -658,6 +659,7 @@ def analysis_3_xai(cfg,
 
     if cfg.FLAG_COMPUTE_FAITHFULNESS:
         logger.info("start deletion curve graph ")
+        # abbassare al prossimo generate
         flag_temp = True
         if flag_temp:
             df = pd.read_csv(out_path / "deletion_curves_all.csv", encoding="utf-8")
@@ -688,11 +690,27 @@ def analysis_3_xai(cfg,
                                      show_plot=True, 
                                      show_text_in_pdf=False 
                                      )
+                                     
+        plot_metrics_xai_all(cfg,
+                         filename=out_path / "xai_metrics_all_2.csv",
+                        save_path=out_path / "xai_cnn_deletion_summary",
+                        pdf=pdf_report,
+                        show_plot=True, 
+                        show_text_in_pdf=False )
+                        
+        df = pd.read_csv(out_path / "xai_cnn_deletion_summary.csv")
+        ci_gain = paired_bootstrap_shap(df,metric="del_gain",sample_col="index")
+        ci_auc = paired_bootstrap_shap(df,metric="del_auc",sample_col="index")
+
+        plot_paired_bootstrap_comparisons( cfg,
+                                            ci_gain=ci_gain,
+                                            ci_auc=ci_auc,
+                                            save_path=out_path / "paired_bootstrap_deletion.png",
+                                            pdf=pdf_report,
+                                            show_plot=True, 
+                                            show_text_in_pdf=False
+                                            )
                                  
-
-            
-    
-
 
 def compare_3_xai(cfg,
                    logger,
@@ -981,7 +999,10 @@ def phase_2_xai( cfg,
 
         
         
-        selected_images , position_images = inspect_2_xai( cfg, x_data,y_data,idx_val)    
+        selected_images , position_images = inspect_2_xai( cfg, x_data,y_data,idx_val) 
+        
+         
+       
        
 def phase_1_train(cfg,
                 logger,

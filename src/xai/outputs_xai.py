@@ -17,7 +17,7 @@ from IPython.display import Image, display
 from logger import LOGGER
 from utility import img28 , digit_mask , to_numpy_1d , to_grid28
 from outputs import to_json_value 
-from constants import TITLES , MASK_THRESHOLD_LIST
+from constants import TITLES , MASK_THRESHOLD_LIST , TECH_COLORS
 from outputs import save_fig , text_to_pdf_page
 
 def format_json_xai_rows(rows,include_maps=False):
@@ -1831,12 +1831,6 @@ def plot_paired_bootstrap_comparisons( cfg,
                         "lime",
                     ]
 
-    # START MODIFICA 2
-    # fig, axes = plt.subplots( nrows=len(target_order),
-    #                           ncols=len(metric_order),
-    #                          figsize=(15, 9),
-    #                           squeeze=False,
-    #                      )
     fig = plt.figure(figsize=(16, 12))
     gs = fig.add_gridspec( nrows=3,
                             ncols=2,
@@ -1849,8 +1843,7 @@ def plot_paired_bootstrap_comparisons( cfg,
 
     table_ax = fig.add_subplot(gs[2, :])
     table_ax.axis("off")
-    # END MODIFICA 2
-
+    
     try:
         for row_idx, target in enumerate(target_order):
             for col_idx, metric in enumerate(metric_order):
@@ -1909,14 +1902,6 @@ def plot_paired_bootstrap_comparisons( cfg,
                                     ])
                                     
                                     
-                    # START MODIFICA 1
-                    # ax.errorbar( x,
-                    #            means,
-                    #            yerr=yerr,
-                    #            fmt="o",
-                    #            capsize=4,
-                    #            label=technique,
-                    #        )
                     ns = np.array([tech_data.loc[group, "n_paired"]
                                   for group in present_groups
                               ])
@@ -1939,7 +1924,6 @@ def plot_paired_bootstrap_comparisons( cfg,
                                       va="bottom",
                                       fontsize=7,
                                   )
-                    # END MODIFICA 2
                     
                 ax.axhline(0, color="black", linestyle="--", linewidth=0.9)
                 ax.set_xticks(x_positions)
@@ -1952,18 +1936,6 @@ def plot_paired_bootstrap_comparisons( cfg,
                 ax.margins(y=0.18)
 
 
-
-
-
-
-
-
-        # START MODIFICA 3
-        # fig.suptitle( "Confronti appaiati SHAP vs altre tecniche — IC bootstrap 95%",
-        #             y=1.02,
-        #             )
-        # fig.tight_layout()
-        # 
         # the countere are the same for del_auc and del_gain .
         # Using a single table derived from dataframe del_gain
         counts = ci_gain.pivot_table( index=["target_name", "group"],
@@ -1972,8 +1944,7 @@ def plot_paired_bootstrap_comparisons( cfg,
                                             aggfunc="first",
                                         )
 
-        # group_order = ["both_ok", "lr_ko_cnn_ok", "lr_ok_cnn_ko", "both_ko"]
-        # target_order = ["pred_cnn", "true"]
+        
         comparison_order = [ "shap vs gradcam",
                               "shap vs integrated_gradients",
                               "shap vs occlusion",
@@ -2020,13 +1991,7 @@ def plot_paired_bootstrap_comparisons( cfg,
                             hspace=0.45,
                             wspace=0.25,
                         )
-        # END MODIFICA 3
         
-
-        # if save_path is not None:
-        #    fig.savefig(save_path, dpi=150, bbox_inches="tight")
-        # if show_plot:
-        #    plt.show()
         if save_path is not None:
             save_fig(fig,cfg,
                      save_path,
@@ -2042,6 +2007,284 @@ def plot_paired_bootstrap_comparisons( cfg,
 
     finally:
         plt.close(fig)
+        
+        
+def plot_ig_completeness_errors(cfg,
+                                json_path,
+                                threshold,
+                                save_path=None,
+                                pdf=None,
+                                show_plot=True, 
+                                show_text_in_pdf=False
+                            ):
+    """
+        The completeness_error how much the attribution is near to the difference 
+        between the output's model on image and one of baseline. 
+        It's not a demostration that the sia semantic correctly and that show the importance area
+    """
+
+    res = json.loads(Path(json_path).read_text(encoding="utf-8"))
+    df = pd.DataFrame(res)
+    
+    # filter on record CNN
+    if "model" in df.columns:
+        df = df[df["model"] == "cnn"].copy()
+
+    if "technique" in df.columns:
+        df = df[df["technique"] == "integrated_gradients"].copy()
+
+    records = []
+
+    # a pair of col for target
+    for _, row in df.iterrows():
+
+        records.append({ "index": row["index"],
+                        "group": row["group"],
+                        "target": row["target_name"],
+                        "error": row["ig_error"],
+                        "unreliable": row["ig_unreliable"]
+                    })
+
+    result_df = pd.DataFrame(records)
+
+    if result_df.empty:
+        return None
+
+    result_df["error"] = pd.to_numeric(result_df["error"],errors="coerce")
+
+    result_df = result_df.dropna(subset=["error"])
+
+    if result_df.empty:
+        return None
+
+    # Converte anche eventuali stringhe "True"/"False" del CSV
+    def parse_bool(value):
+        if pd.isna(value):
+            return None
+        if isinstance(value, (bool, np.bool_)):
+            return bool(value)
+        if str(value).strip().lower() in ("true", "1", "yes"):
+            return True
+        if str(value).strip().lower() in ("false", "0", "no"):
+            return False
+        return None
+
+    
+    # result_df["unreliable"] = result_df["unreliable"].apply(parse_bool)
+    # if the flag is not availabnle use the treshold
+    # miss_flag = result_df["unreliable"].isna()
+    # result_df.loc[miss_flag, "unreliable"] = (result_df.loc[miss_flag, "error"] > threshold)
+    parsed_unreliable = result_df["unreliable"].apply(parse_bool)
+    miss_flag = parsed_unreliable.isna()
+    parsed_unreliable = parsed_unreliable.where(~miss_flag,
+                                                result_df["error"] > threshold,
+                                            )
+    result_df["unreliable"] = parsed_unreliable.astype(bool)
+
+    # if there is not error over the theshold not visualize
+    if not result_df["unreliable"].any():
+        return None
+
+    targets = [t for t in ("pred_cnn", "true")
+                    if t in result_df["target"].unique()
+                ]
+                
+    if not targets:
+        return None
+      
+    fig, axes = plt.subplots(1,
+                            len(targets),
+                            figsize=(8 * len(targets), 5),
+                            squeeze=False
+                        )
+                                
+    try:
+                       
+        for i, target in enumerate(targets):
+
+            ax = axes[0, i]
+            subset = result_df[result_df["target"] == target].copy()
+
+            for group in sorted(subset["group"].unique()):
+                group_df = subset[subset["group"] == group]
+                ok_df = group_df[~group_df["unreliable"]]
+
+                ko_df = group_df[ group_df["unreliable"]]
+
+                ax.scatter( ok_df["index"],
+                            ok_df["error"],
+                            label=f"{group} - OK",
+                            marker="o",
+                            alpha=0.75
+                        )
+
+                ax.scatter( ko_df["index"],
+                            ko_df["error"],
+                            label=f"{group} - KO",
+                            marker="X",
+                            color="red",
+                            s=90
+                        )
+
+            ax.axhline( threshold,
+                        color="black",
+                        linestyle="--",
+                        label=f"Threshold = {threshold:g}"
+                    )
+
+            ax.set_title(f"Integrated Gradients - {target}")
+            ax.set_xlabel("Image index")
+            ax.set_ylabel("Completeness error")
+            ax.grid(alpha=0.3)
+            ax.legend(fontsize=8)
+
+        fig.suptitle("Integrated Gradients - Completeness error analysis")
+        fig.tight_layout()
+
+        if save_path is not None:
+            save_fig(fig,
+                     cfg,
+                     save_path,
+                     pdf=pdf, 
+                     show_plot=show_plot,
+                     dpi=300, 
+                     bbox_inches="tight")
+        
+        if show_text_in_pdf and pdf is not None:
+             text_to_pdf_page( pdf,
+                               title="Integrated Gradients - Completeness error analysis",
+                               text="COMMENTO DEL GRAFICO",show_plot=False)
+
+    finally:
+        plt.close(fig)
+        
+    # Statistiche descrittive per gruppo e target
+    summary = ( result_df
+              .groupby(["group", "target"])["error"]
+              .agg(
+                  count="count",
+                  mean="mean",
+                  median="median",
+                  std="std",
+                  q1=lambda x: x.quantile(0.25),
+                  q3=lambda x: x.quantile(0.75)
+              )
+              .reset_index()
+            )
+    
+    summary["IQR"] = summary["q3"] - summary["q1"]
+
+    return result_df, summary
+    
+    
+def plot_stability_group(cfg,
+                        json_path, 
+                         save_path=None, 
+                         target="pred_cnn",
+                         tech_names=("lime", "shap"), 
+                         log_rel=False, 
+                         pdf=None,
+                         show_plot=True, 
+                         show_text_in_pdf=False):
+    """
+        plot stability for each group
+    """
+    res = json.loads(Path(json_path).read_text(encoding="utf-8"))
+    stab = res.get("stability_cnn", {}).get(target, {})
+    techs = [t for t in tech_names if t in stab]
+
+    fig = plt.figure(figsize=(16, 5)) 
+    try:
+        
+        if not techs:
+            ax = fig.subplots()
+            ax.text(0.5, 0.5, f"no stability data for '{target}'", ha="center")
+            ax.axis("off")
+            return fig
+
+        ax1, ax2, ax3 = fig.subplots(1, 3)
+        thr = stab[techs[0]].get("threshold_rel")
+        x = np.arange(len(techs))
+        rng = np.random.default_rng(0)                      # fixed jitter
+
+        def items_of(t):
+            return stab[t].get("for_image") or stab[t].get("per_image") or []
+
+        # 1) aggregates
+        w = 0.25
+        for j, (key, col) in enumerate((("mean_rel_diff", "tab:blue"),
+                                        ("median_rel_diff", "tab:green"),
+                                        ("max_rel_diff", "tab:red"))):
+            vals = [stab[t][key] for t in techs]
+            bars = ax1.bar(x + (j - 1) * w, vals, w, label=key, color=col)
+            for b, v in zip(bars, vals):
+                ax1.text(b.get_x() + b.get_width() / 2, v, f"{v:.3f}",
+                         ha="center", va="bottom", fontsize=7)
+        if thr is not None:
+            ax1.axhline(thr, color="k", ls="--", lw=1, label=f"threshold {thr}")
+        ax1.set_xticks(x, [f"{t.upper()}\nok {stab[t]['n_ok']}/{stab[t]['n']}"
+                           f"\nalt seed {stab[t]['alt_seed']}" for t in techs])
+        ax1.set_ylabel("relative diff = max|a-b| / max|a|")
+        ax1.set_title("Aggregates", fontsize=10)
+        ax1.legend(fontsize=7)
+
+        # 2) for image: relative diff
+        for i, t in enumerate(techs):
+             it = items_of(t)
+             v = np.array([k["rel_diff"] for k in it], dtype=float)
+             if log_rel:
+                 v = np.clip(v, 1e-6, None)
+             ok = np.array([k["ok"] for k in it])
+             xs = i + rng.uniform(-0.15, 0.15, len(v))
+             ax2.scatter(xs[ok], v[ok], c="tab:green", s=22, label="ok" if i == 0 else None)
+             ax2.scatter(xs[~ok], v[~ok], c="tab:red", s=22, label="not ok" if i == 0 else None)
+             ax2.hlines(np.median(v), i - 0.25, i + 0.25, color="k", lw=2)
+        if thr is not None:
+             ax2.axhline(thr, color="k", ls="--", lw=1)
+        if log_rel:
+             ax2.set_yscale("log")
+        ax2.set_xticks(x, [t.upper() for t in techs])
+        ax2.set_xlim(-0.6, len(techs) - 0.4)
+        ax2.set_ylabel("relative diff (black bar = median)")
+        ax2.set_title("Per image: relative difference", fontsize=10)
+        ax2.legend(fontsize=7)
+
+        # 3) for image: Spearman
+        for i, t in enumerate(techs):
+             rho = np.array([k["spearman"] for k in items_of(t)], dtype=float)
+             xs = i + rng.uniform(-0.15, 0.15, len(rho))
+             ax3.scatter(xs, rho, c=TECH_COLORS.get(t, "tab:blue"), s=22)
+             m = stab[t]["mean_spearman"]
+             ax3.hlines(m, i - 0.25, i + 0.25, color="k", lw=2)
+             ax3.text(i + 0.27, m, f"mean {m:.2f}", fontsize=8, va="center")
+        ax3.axhline(1.0, color="0.6", ls=":", lw=1)
+        ax3.set_xticks(x, [t.upper() for t in techs])
+        ax3.set_xlim(-0.6, len(techs) - 0.1)
+        ax3.set_ylabel("Spearman (ref map vs alt seed map)")
+        ax3.set_title("Per image: rank correlation", fontsize=10)
+
+        fig.suptitle(f"Stability vs alternative seed - {res.get('group')} "
+                     f"[{target}, n={stab[techs[0]]['n']}]",
+                     fontsize=13, fontweight="bold")
+
+       
+        if save_path is not None:
+            save_fig(fig,
+                     cfg,
+                     save_path,
+                     pdf=pdf, 
+                     show_plot=show_plot,
+                     dpi=300, 
+                     bbox_inches="tight")
+            
+        if show_text_in_pdf and pdf is not None:
+            text_to_pdf_page( pdf,
+                             title=f"Stability vs alternative seed ",
+                             text="COMMENTO DEL GRAFICO",show_plot=False)
+    finally:
+        plt.close(fig)         
+    
+    
 
 
 

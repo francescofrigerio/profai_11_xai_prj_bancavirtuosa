@@ -32,6 +32,7 @@ from xai.shap_explainer import make_background
 from xai.explain import explain_target , explain_target_1 , explain_target_2 , explain_shap_vs_ig
 from xai.metrics_xai import to_valid_float , compute_lr_metrics , signed_diags
 from xai.metrics_xai import spearman_agreement_matrix , compute_topk_iou
+from xai.metrics_xai import compute_stability_cnn
 
 # from scipy.ndimage import distance_transform_edt
 # install with pip
@@ -472,6 +473,7 @@ def run_generate_group_xai_1(cfg,
 
             row = { "index": org_idx, 
                     "pos": position, 
+                    "input_img": input_img.cpu(),
                     "true": true, 
                     "pred_cnn": pred_cnn,
                     "pred_lr": pred_lr, 
@@ -483,6 +485,10 @@ def run_generate_group_xai_1(cfg,
                     "mask_threshold": cfg.MASK_THRESHOLD, 
                     "maps_cnn": {}, 
                     "metrics_cnn": {}, 
+                    "ig_error_pred": None,
+                    "ig_unreliable_pred": None,
+                    "ig_error_true": None,
+                    "ig_unreliable_true": None,
                     "meta_cnn": {}, 
                     "maps_lr": {}, 
                     "metrics_lr": {},  
@@ -561,21 +567,25 @@ def run_generate_group_xai_1(cfg,
             # It does not measure 
             # how “correct” the map is, nor the extent 
             # to which it aligns with LR.
+            # MODIFICA 2
             ig_pred = row["maps_cnn"]["pred_cnn"].get("integrated_gradients")
             if ig_pred is not None:
                 err = ig_pred.meta.get("completeness_error")
-                if err is not None:
-                    row["ig_error_pred"] = to_valid_float(err)
-                    row["ig_unreliable_pred"] = bool(err > ig_max)
+                err_value = to_valid_float(err)
+                if err_value is not None:
+                    row["ig_error_pred"] = err_value
+                    row["ig_unreliable_pred"] = bool(err_value > ig_max)
 
             # exist only if cnn has wrong
             if "true" in row["maps_cnn"]:
                 ig_true = row["maps_cnn"]["true"].get("integrated_gradients")
                 if ig_true is not None:
                     err = ig_true.meta.get("completeness_error")
-                    if err is not None:
-                        row["ig_error_true"] = to_valid_float(err)
-                        row["ig_unreliable_true"] = bool(err > ig_max)
+                    err_value = to_valid_float(err)
+                    if err_value is not None:
+                        row["ig_error_true"] = err_value
+                        row["ig_unreliable_true"] = bool(err_value > ig_max)
+            # MODIFICA 2
 
             rows.append(row)
             logger.debug("[%s] idx %d pos %d true %d CNN %d LR %d",group, org_idx, position, true, pred_cnn,pred_lr)
@@ -584,16 +594,20 @@ def run_generate_group_xai_1(cfg,
     # stochastic techniques: same image explained twice
     # Check whether LIME and SHAP produce the same explanation 
     # when run twice on the same image.
-    stability_cnn = {} 
-    if rows:
-        for name in ("lime", "shap"):
-            if name in techniques:
-                again = techniques[name].explain(first_input, rows[0]["pred_cnn"]).map
-                diff = float(np.abs(again - rows[0]["maps_cnn"]["pred_cnn"][name].map).max())
-                # Of the difference is less than RELU_MAX_REF_DIFF, 
-                # the check is considered passed.
-                stability_cnn[name] = {"max_abs_diff": diff, "ok": bool(diff <= cfg.RELU_MAX_REF_DIFF)}
-
+    
+    # MODIFICA 1
+    # stability_cnn = {} 
+    # if rows:
+    #     for name in ("lime", "shap"):
+    #        if name in techniques:
+    #            again = techniques[name].explain(first_input, rows[0]["pred_cnn"]).map
+    #            diff = float(np.abs(again - rows[0]["maps_cnn"]["pred_cnn"][name].map).max())
+    #            # Of the difference is less than RELU_MAX_REF_DIFF, 
+    #            # the check is considered passed.
+    #            stability_cnn[name] = {"max_abs_diff": diff, "ok": bool(diff <= cfg.RELU_MAX_REF_DIFF)}
+    stability_cnn = compute_stability_cnn(cfg, techniques, rows, device) if rows else {}
+    # MODIFICA 1
+    
     #  generates map visualizations;
     label = GROUPS_RESULT_OK_KO[group]
     plot_maps_grid_dinamic(rows, "pred_cnn","maps_cnn", names_tech, cfg, X_data,
@@ -668,11 +682,23 @@ def run_generate_group_xai_1(cfg,
                                 "model": "cnn",
                                 "target_name": target_name, 
                                 "target_class": target_class , 
-                                "technique": name,
+                                "technique": tech_name,
                                 "mask_share": m["mask_share"], 
                                 "mask_frac": m["mask_frac"],
                                 "focus_ratio": m["focus_ratio"], 
                                 # meta_cnn not present if only lr is wrong
+                                # MODIFICA 2          
+                               "ig_error": (r["ig_error_pred"]
+                                              if target_name == "pred_cnn"
+                                              else 
+                                                r["ig_error_true"]
+                                            ),
+                                "ig_unreliable": ( r["ig_unreliable_pred"]
+                                                  if target_name == "pred_cnn"
+                                                  else 
+                                                    r["ig_unreliable_true"]
+                                                ),          
+                                # MODIFICA 2
                                 "agreement": r["meta_cnn"].get(target_name, {}).get("agreement_spearman"),
                                 "iou_top_05": m["iou_top_05"],
                                 "iou_top_10": m["iou_top_10"],

@@ -25,3 +25,5 @@ GROUPS_RESULT_LR_OK_CNN_KO = { "lr_ok_cnn_ko": "LR ok / CNN errata" }
 GROUPS_RESULT_LR_KO_CNN_OK = { "lr_ko_cnn_ok": "LR errata / CNN ok" }
 
 MASK_THRESHOLD_LIST = [0.05, 0.10, 0.15, 0.20]
+
+TECH_COLORS = {"lime": "tab:orange", "shap": "tab:purple"}

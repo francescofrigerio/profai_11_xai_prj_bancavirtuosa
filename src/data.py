@@ -118,8 +118,8 @@ def load_datasets(cfg=CONFIG,logger=LOGGER):
        because both use `test_base` directly, without a `Subset`.
 
        For train_lr, val_lr, `train_cnn`, and `val_cnn`, however, `idx` 
-       is relative to the `Subset`. If you wish to save the original indices 
-       for the training and validation sets as well, we will need 
+       is relative to the `Subset`. 
+       To save the original indices for the training and validation sets as well, we will need 
        to handle this case separately.
 
        """

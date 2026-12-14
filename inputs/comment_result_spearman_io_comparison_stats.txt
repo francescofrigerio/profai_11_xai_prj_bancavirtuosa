@@ -1,0 +1,102 @@
+
+1) CONFRONTI TRA TECNICHE XAI
+Confronto delle metriche aumentando il numero di esempi LIME da 100 a 500.
+
+Coppia	          Target	 Spearman, 100 ? 500	     IoU, 100 ? 500
+Occlusion–LIME	pred_cnn	       0,113 ? 0,298	      0,112 ? 0,222
+Occlusion–LIME	true	           0,075 ? 0,294	      0,098 ? 0,196
+Grad-CAM–LIME	pred_cnn	       0,065 ? 0,144	      0,085 ? 0,109
+Grad-CAM–LIME	true	           0,043 ? 0,125	      0,057 ? 0,089
+
+
+Il miglioramento maggiore riguarda quindi l’accordo Occlusion–LIME. 
+Anche Grad-CAM–LIME cresce, ma resta più contenuto. 
+L’accordo più alto continua a essere quello tra Integrated Gradients e SHAP, 
+che rimane pressoché stabile:
+
+pred_cnn: Spearman circa 0,60 e IoU circa 0,25 in entrambi i run;
+true: Spearman circa 0,60 e IoU circa 0,26 in entrambi i run.
+Per both_ko l’andamento descrittivo è simile: per Occlusion–LIME, Spearman 
+passa da circa 0,08 a 0,27 per pred_cnn e da 0,07 a 0,27 per true; l’IoU passa rispettivamente da circa 0,10 a 0,19 e da 0,11 a 0,24. 
+Anche Grad-CAM–LIME mostra valori medi più alti a 500. Qui, però, gli indici dei campioni nei due CSV non coincidono completamente: non è quindi possibile attribuire con sicurezza le differenze al solo aumento del numero di campioni LIME. Potrebbero contribuire anche le diverse immagini incluse nei due riepiloghi.
+
+Questi confronti tra medie descrivono il cambiamento osservato, ma non sono un test d’incertezza. 
+Per concludere che l’aumento sia statisticamente supportato servirebbe calcolare le differenze per immagine appaiata e, 
+ad esempio, un intervallo bootstrap di tali differenze
+
+Nei dati disponibili, Integrated Gradients–SHAP è la coppia più coerente e con il maggiore accordo medio. L’accordo di Occlusion–LIME migliora nel riepilogo a 500 campioni, ma non diventa il più elevato tra le coppie. Anche i grafici mostrano una dispersione tra immagini: l’accordo non è uniforme su tutti gli esempi.
+
+Spearman e IoU descrivono aspetti diversi:
+
+Spearman valuta quanto è simile l’ordinamento dell’importanza dei pixel;
+IoU valuta quanto si sovrappongono i pixel selezionati nel top 10%.
+Perciò una correlazione di Spearman moderata o buona può coesistere con un IoU più basso: le mappe possono assegnare importanze in ordine simile, ma non selezionare esattamente gli stessi pixel più rilevanti. Gli IoU vicini a zero, presenti in alcuni confronti individuali, confermano che la sovrapposizione spaziale varia molto da immagine a immagine.
+
+Le coppie che coinvolgono Grad-CAM sono più variabili: talvolta mostrano un accordo moderato, 
+ma non in modo stabile per tutti i campioni e target. Non concluderei quindi che Grad-CAM e un’altra 
+tecnica concordino generalmente molto, basandomi solo su alcuni picchi o su un singolo grafico.
+
+
+Fermarsi a 500 è una scelta metodologica difendibile come compromesso tra accordo osservato e 
+costo computazionale. Il dato più favorevole è che, almeno nel riepilogo lr_ok_cnn_ko, l’accordo con Occlusion cresce 
+sensibilmente rispetto a 100, mentre la coppia IG–SHAP rimane stabile. Non è però possibile dire che 500 sia il valore ottimale senza una prova ulteriore; puoi presentarlo come il budget scelto per l’analisi, non come una soglia ottimizzata.
+
+Nel prossimo addestramento, 
+aumentare da 20 a 25–30 immagini per gruppo darebbe più osservazioni — rispettivamente un incremento del 25% o del 50% — 
+e potrebbe rendere i riepiloghi meno dipendenti dai singoli esempi. Considera anche che il costo aumenterà ulteriormente
+ perché LIME verrà calcolato su più immagini. Mantieni gli stessi criteri di selezione, registra il numero effettivo 
+ di coppie valide per target e, quando possibile, usa un confronto appaiato.
+
+Grad-CAM, segno e magnitudine delle mappe
+Per l’accordo spaziale, il confronto sulle magnitudini fa perdere il segno delle attribuzioni firmate: applicando abs, un contributo negativo viene trattato come importanza positiva. Grad-CAM è invece unsigned: se la sua mappa è già non negativa, prenderne il valore assoluto non cambia i valori; il suo trattamento resta però diverso da quello delle mappe firmate, per cui il codice seleziona solo i contributi positivi e usa il valore assoluto come ripiego se non ne trova.
+
+Nel report specificherei quindi che l’analisi valuta principalmente la somiglianza spaziale delle intensità, 
+non l’accordo sulla direzione del contributo. Inoltre, la colonna chiamata spearman_abs contiene anche valori 
+negativi nei dati condivisi: se il coefficiente di Spearman mantiene il segno, 
+rinominerei la misura o ne spiegherei la definizione per evitare ambiguità.
+
+
+REPORT FINALE:
+«L’accordo spaziale tra le mappe è stato valutato mediante correlazione di Spearman 
+tra le magnitudini e IoU sui pixel del top 10%. Nei gruppi analizzati, Integrated Gradients–SHAP m
+ostra l’accordo medio più elevato e stabile: nei riepiloghi a 100 e 500 campioni LIME, 
+Spearman resta intorno a 0,54–0,60 e IoU intorno a 0,24–0,26. 
+L’aumento del budget LIME da 100 a 500 è associato a valori medi più alti 
+per l’accordo Occlusion–LIME; nel gruppo lr_ok_cnn_ko, ad esempio, 
+Spearman aumenta da circa 0,11 a 0,30 per pred_cnn e da 0,08 a 0,29 per true, 
+mentre l’IoU passa rispettivamente da circa 0,11 a 0,22 e da 0,10 a 0,20. 
+Anche l’accordo Grad-CAM–LIME cresce, 
+ma resta inferiore a quello osservato per Integrated Gradients–SHAP. 
+Nel gruppo both_ko si osserva un andamento descrittivo analogo
+tuttavia i risultati sono 
+da interpretare con cautela perché i campioni inclusi nei due run non coincidono completamente.(18 immagini
+di cui solo 10 in comune).
+I risultati sono descrittivi e non dimostrano una superiorità o una maggiore fedeltà generale di una tecnica; 
+inoltre, la variabilità tra immagini e i valori talvolta bassi di IoU indicano che l’accordo non è uniforme. 
+Poiché le mappe firmate sono confrontate tramite magnitudini, l’analisi non valuta la concordanza del segno delle attribuzioni. 
+Il budget di 500 campioni LIME è stato scelto come compromesso tra accordo osservato e costo computazionale, senza considerarlo 
+un valore ottimale dimostrato.»
+
+
+2) CONFRONTI TRA LA REGRESSIONE LOGISTICA E LE DIVERSE TECNICHE XAI.
+
+Nel gruppo both_ko, la somiglianza spaziale tra le mappe delle tecniche applicate alla CNN e lr_local_map è stata valutata 
+tramite correlazione di Spearman sulle magnitudini e IoU sui pixel del top 10%. 
+Per il target true (n=18), Integrated Gradients presenta l’accordo medio più elevato (Spearman=0,823; IoU=0,515), seguito da Occlusion (0,568; 0,337), 
+SHAP (0,477; 0,239), LIME (0,259; 0,193) e Grad-CAM (0,152; 0,099). I risultati di Grad-CAM sono inoltre eterogenei 
+tra le immagini, con valori di Spearman anche negativi. 
+Per il target predicted, l’ordine delle medie è simile, ma il confronto si basa 
+su soli quattro casi (n=4) e va quindi interpretato come esplorativo. 
+Spearman e IoU descrivono rispettivamente la somiglianza nell’ordinamento delle intensità e la sovrapposizione 
+dei pixel più rilevanti; non misurano direttamente la fedeltà delle spiegazioni. 
+I risultati sono descrittivi e non consentono di affermare una superiorità 
+generale delle tecniche né una significatività statistica.»
+
+Nota terminologica: 
+nel testo ho mantenuto la denominazione Spearman usata nel file. 
+Poiché la colonna si chiama spearman_abs ma 
+contiene anche valori negativi, 
+verifica nel codice se il coefficiente è calcolato 
+sulle mappe in valore assoluto oppure sulle mappe con segno; se è davvero calcolato sulle magnitudini, 
+il coefficiente può comunque essere negativo, ma conviene esplicitare questa definizione nel metodo.
+

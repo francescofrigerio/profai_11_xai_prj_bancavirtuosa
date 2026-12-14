@@ -9,6 +9,7 @@ from scipy.stats import rankdata
 from scipy.stats import spearmanr
 import math
 import pandas as pd
+from contextlib import contextmanager
 
 
 from utility import to_grid28
@@ -697,6 +698,72 @@ def summarize_xai_comparisons(df_metrics,save_path=None):
         summary.to_csv(save_path,index=False)
 
     return summary
+      
+@contextmanager
+def temp_seed(cfg, seed):
+    """
+        Only for stability check with repeat explain
+        for Shap and Lime
+    """
+    old = cfg.SEED
+    object.__setattr__(cfg, "SEED", seed)     # also ok for a frozen dataclass
+    try:
+        yield
+    finally:
+        # recover old seed for reproducibility
+        object.__setattr__(cfg, "SEED", old)
+
+
+def compute_stability_cnn_new(cfg, 
+                                techniques, 
+                                rows, 
+                                device,
+                                alt_seed=None, 
+                                tech_names=("lime", "shap")):
+    """
+        For EVERY row: explain again with a DIFFERENT seed and compare with the
+        stored map (computed with cfg.SEED).
+        rel_diff = max|a-b| / max|a|      rho = Spearman between the two maps
+    """
+    alt_seed = cfg.SEED + 1 if alt_seed is None else alt_seed
+    thr = cfg.LIME_SHAP_MAX_REL_DIFF          # new parameter: declare it in cfg (e.g. 0.10)
+    acc = {}                                  # (target, tech) -> list of dict
+
+    for row in rows:
+        x = row["input"].to(device)
+        for tname, tcls in row["targets_cnn"].items():
+            if tname != "pred_cnn":
+                continue
+        
+            for tech in tech_names:
+                ref = row["maps_cnn"][tname].get(tech)
+                if tech not in techniques or ref is None:
+                    continue
+                a = np.asarray(ref.map)
+                with temp_seed(cfg, alt_seed):
+                    b = np.asarray(techniques[tech].explain(x, tcls).map)
+                if a.shape != b.shape:
+                    raise ValueError(f"Map shape mismatch: {tech}, {tname}")
+
+                rel = float(np.abs(b - a).max() / max(np.abs(a).max(), 1e-12))
+                acc.setdefault((tname, tech), []).append(
+                    {"index": row["index"], "rel_diff": rel,
+                     "spearman": spearman(a, b), "ok": bool(rel <= thr)})
+
+    stability_cnn = {}
+    for (tname, tech), items in acc.items():
+        rel = np.array([i["rel_diff"] for i in items])
+        rho = np.array([i["spearman"] for i in items], dtype=float)
+        stability_cnn.setdefault(tname, {})[tech] = { "alt_seed": alt_seed, "threshold_rel": thr,
+                                                      "n": len(items), 
+                                                      "n_ok": int(sum(i["ok"] for i in items)),
+                                                      "all_ok": all(i["ok"] for i in items),
+                                                      "mean_rel_diff": float(rel.mean()),
+                                                      "median_rel_diff": float(np.median(rel)),
+                                                      "max_rel_diff": float(rel.max()),
+                                                      "mean_spearman": float(np.nanmean(rho)),
+                                                      "for_image": items}
+    return stability_cnn
 
 
 
