@@ -1,0 +1,68 @@
+Confronti appiati Shap vs Altre tecniche IC BOOSTRAP AL 95%  
+
+Il grafico affianca quello delle metriche con la deviazione standard di del_auc e del_gain 
+riportando l’intervallo appaiato come differenza SHAP–altra tecnica. 
+
+l’intervallo appaiato riguarda una differenza 
+tra due tecniche, non l’incertezza della media di una tecnica isolata.
+
+La funzione bootstrap orienta entrambe le metriche del_auc del_gain 
+in modo che un valore positivo favorisca SHAP:
+
+Per rendere il segno intuitivo, definisco la differenza in modo che un valore positivo favorisca SHAP:
+
+per del_gain: del_gain_SHAP - del_gain_altra;
+per del_auc: del_auc_altra - del_auc_SHAP.
+Quindi lo zero rappresenta “nessuna differenza”; un intervallo interamente sopra zero è compatibile con un risultato migliore per SHAP secondo la metric
+ 
+Come leggere l’output:
+
+intervallo interamente sopra zero: 
+evidenza compatibile con un del_gain maggiore — o un del_auc minore — per SHAP rispetto alla tecnica confrontata;
+intervallo che include zero: i dati non distinguono chiaramente la differenza da zero con questo intervallo;
+
+n_paired indica quante immagini erano disponibili per entrambe le tecniche. Se alcune mappe mancano, il numero può variare tra confronti.
+Nel nostro dataset, dato che certe mappe true sono presenti solo per alcuni esempi, il confronto per target_name="true" userà solo le immagini 
+in cui sono disponibili sia SHAP sia l’altra tecnica. È quindi importante riportare n_paired e non interpretare i gruppi 
+senza dati come se avessero valore zero.
+
+Infine, l’intervallo bootstrap non corregge automaticamente per i molti 
+confronti (più tecniche e gruppi). Lo presenterei come analisi di incertezza e manterrei prudente la conclusione, 
+soprattutto
+ se gli intervalli sono ampi o si basano su pochi campioni.
+ 
+ Nel grafico tutte le stime sono positive e tutti gli intervalli bootstrap 
+ mostrati restano sopra zero. Con la convenzione adottata — differenza positiva orientata 
+ a favore di SHAP — questo indica che, nel campione analizzato, SHAP ha mediamente un del_gain maggiore e un del_auc minore 
+ delle tecniche confrontate.
+
+Il segnale è più contenuto per target=pred_cnn nel gruppo both_ok e aumenta nei gruppi con errori della CNN, 
+soprattutto lr_ok_cnn_ko e both_ko. 
+Per target=true il confronto appare solo nei due gruppi in cui la CNN sbaglia: in questi dati SHAP risulta ancora favorito 
+rispetto alle altre tecniche, anche se l’ampiezza delle differenze varia tra gruppi e confronti. 
+Gli intervalli più ampi indicano una maggiore incertezza sulla dimensione della differenza.
+
+Importante: i pannelli del_gain e del_auc non sono due conferme indipendenti. 
+Se, come nel tuo codice, del_gain = random_auc - del_auc e le tecniche sono confrontate 
+sugli stessi campioni, allora:
+
+del_gain_SHAP - del_gain_altra = del_auc_altra - del_auc_SHAP
+Sono quindi la stessa differenza appaiata, espressa in due modi. 
+Puoi commentare entrambi, ma ai fini dell’evidenza statistica contano come un’unica analisi.
+
+Una formulazione prudente per il report potrebbe essere:
+
+«Nei confronti appaiati, le differenze medie tra SHAP e ciascuna delle altre tecniche 
+sono positive e gli intervalli bootstrap al 95% mostrati non includono lo zero. 
+Secondo la metrica di deletion adottata, ciò indica una maggiore efficacia media di SHAP 
+nel ridurre la probabilità della classe target rispetto alle altre tecniche, 
+in particolare nei gruppi con errori della CNN. Il risultato è descrittivo e va interpretato considerando la variabilità tra campioni, 
+il numero di confronti effettuati e il fatto che del_gain e del_auc esprimono la stessa differenza. 
+Per il target true, le conclusioni riguardano soltanto i gruppi in cui erano disponibili mappe della CNN per quel target.»
+
+Prima di presentarlo come risultato conclusivo, aggiungerei il numero di immagini appaiate per ogni confronto. 
+Inoltre, dato che stai confrontando più tecniche in più gruppi 
+e target, descriverei l’analisi come esplorativa 
+. Gli intervalli sopra zero sono evidenza 
+a favore di una differenza media nel campione e nel protocollo testato, 
+non una prova di superiorità generale di SHAP per qualsiasi modello o dataset.

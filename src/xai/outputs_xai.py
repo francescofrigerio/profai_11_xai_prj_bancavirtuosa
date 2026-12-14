@@ -1831,11 +1831,25 @@ def plot_paired_bootstrap_comparisons( cfg,
                         "lime",
                     ]
 
-    fig, axes = plt.subplots( nrows=len(target_order),
-                              ncols=len(metric_order),
-                              figsize=(15, 9),
-                              squeeze=False,
-                          )
+    # START MODIFICA 2
+    # fig, axes = plt.subplots( nrows=len(target_order),
+    #                           ncols=len(metric_order),
+    #                          figsize=(15, 9),
+    #                           squeeze=False,
+    #                      )
+    fig = plt.figure(figsize=(16, 12))
+    gs = fig.add_gridspec( nrows=3,
+                            ncols=2,
+                            height_ratios=[1, 1, 0.55],
+                        )
+
+    axes = np.array([[fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1])],
+                    [fig.add_subplot(gs[1, 0]), fig.add_subplot(gs[1, 1])],
+                    ])
+
+    table_ax = fig.add_subplot(gs[2, :])
+    table_ax.axis("off")
+    # END MODIFICA 2
 
     try:
         for row_idx, target in enumerate(target_order):
@@ -1893,7 +1907,9 @@ def plot_paired_bootstrap_comparisons( cfg,
                     yerr = np.vstack([ means - lower,
                                         upper - means,
                                     ])
-
+                                    
+                                    
+                    # START MODIFICA 1
                     # ax.errorbar( x,
                     #            means,
                     #            yerr=yerr,
@@ -1923,9 +1939,8 @@ def plot_paired_bootstrap_comparisons( cfg,
                                       va="bottom",
                                       fontsize=7,
                                   )
+                    # END MODIFICA 2
                     
-    
-
                 ax.axhline(0, color="black", linestyle="--", linewidth=0.9)
                 ax.set_xticks(x_positions)
                 ax.set_xticklabels(groups, rotation=15)
@@ -1936,10 +1951,77 @@ def plot_paired_bootstrap_comparisons( cfg,
                 ax.legend(title="Confronto con SHAP")
                 ax.margins(y=0.18)
 
-        fig.suptitle( "Confronti appaiati SHAP vs altre tecniche — IC bootstrap 95%",
-                    y=1.02,
-                    )
-        fig.tight_layout()
+
+
+
+
+
+
+
+        # START MODIFICA 3
+        # fig.suptitle( "Confronti appaiati SHAP vs altre tecniche — IC bootstrap 95%",
+        #             y=1.02,
+        #             )
+        # fig.tight_layout()
+        # 
+        # the countere are the same for del_auc and del_gain .
+        # Using a single table derived from dataframe del_gain
+        counts = ci_gain.pivot_table( index=["target_name", "group"],
+                                            columns="comparison",
+                                            values="n_paired",
+                                            aggfunc="first",
+                                        )
+
+        # group_order = ["both_ok", "lr_ko_cnn_ok", "lr_ok_cnn_ko", "both_ko"]
+        # target_order = ["pred_cnn", "true"]
+        comparison_order = [ "shap vs gradcam",
+                              "shap vs integrated_gradients",
+                              "shap vs occlusion",
+                              "shap vs lime",
+                          ]
+
+        # Mantiene solo le combinazioni effettivamente presenti.
+        rows = [ (target, group)
+                  for target in target_order
+                    for group in group_order
+                        if (target, group) in counts.index
+              ]
+        counts = counts.reindex(index=pd.MultiIndex.from_tuples(rows, 
+                                                                names=["target_name", 
+                                                                        "group"]
+                                                                )
+                                )
+
+        columns = [c for c in comparison_order if c in counts.columns]
+        cell_text = [ 
+                        [ "—" if pd.isna(value) else str(int(value))
+                                    for value in counts.loc[row, columns].tolist()
+                        ]
+                        for row in counts.index
+                    ]
+
+        row_labels = [f"{target} / {group}" for target, group in counts.index]
+        col_labels = [c.replace("shap vs ", "SHAP vs ") for c in columns]
+
+        table_ax.table( cellText=cell_text,
+                        rowLabels=row_labels,
+                        colLabels=col_labels,
+                        cellLoc="center",
+                        rowLoc="center",
+                        loc="center",
+                        )
+
+        table_ax.set_title("Numero di campioni appaiati per confronto", pad=8)
+        
+        fig.subplots_adjust( left=0.08,
+                            right=0.99,
+                            top=0.92,
+                            bottom=0.04,
+                            hspace=0.45,
+                            wspace=0.25,
+                        )
+        # END MODIFICA 3
+        
 
         # if save_path is not None:
         #    fig.savefig(save_path, dpi=150, bbox_inches="tight")
