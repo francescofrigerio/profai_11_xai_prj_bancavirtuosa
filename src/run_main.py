@@ -671,12 +671,15 @@ def analysis_3_xai(cfg,
     else:
         logger.info("5 start elaborazione grafici summary ")
         df = pd.read_csv(out_path / "deletion_curves_all.csv", encoding="utf-8")
-        logger.info("5 start elaborazione grafici summary df {df.head()}")
+        logger.info(f"5 start elaborazione grafici summary df {df.head()}")
         df = df.where(df.notna(), None)
         
         for col in ("fractions", "random_curve", "curves"):
-            if col in row and row[col] is not None:
-                val = to_json_safe(row[col])
+            logger.info(f"5 start elaborazione grafici summary col {col}")
+            logger.info(f"5 start elaborazione grafici summary col {df.columns}")
+            # if col in row and row[col] is not None:
+            if col in df.columns:
+                val = to_json_safe(df[col])
                 if isinstance(val, str) and "array(" in val:
                     raise ValueError(f"Già stringa non JSON in {col}: {val[:120]}")
                 row[col] = json.dumps(val)
