@@ -2012,7 +2012,7 @@ def plot_paired_bootstrap_comparisons( cfg,
                         )
 
         table_ax.set_title("Numero di campioni appaiati per confronto", pad=8)
-        
+        fig.suptitle( "Confronti appaiati SHAP vs altre tecniche — IC bootstrap 95%",y=0.97)
         fig.subplots_adjust( left=0.08,
                             right=0.99,
                             top=0.92,
