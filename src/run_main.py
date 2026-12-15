@@ -865,7 +865,7 @@ def phase_4_explain_by_design(cfg,
                                 
         plot_logistic_graph(lr.get_model(), 
                             cfg, 
-                            save_path = Path(cfg.OUTPUT_DIR) / "phase0_lr_global_maps.png"
+                            save_path = Path(cfg.OUTPUT_DIR) / "phase0_lr_global_maps.png",
                             pdf=pdf_report,
                             show_plot=True)
         
@@ -875,7 +875,7 @@ def phase_4_explain_by_design(cfg,
                           "TEST",
                           cfg,
                           "lr",
-                          save_path = Path(cfg.OUTPUT_DIR) / f"confusion_matrix_lr_fase4.png",.
+                          save_path = Path(cfg.OUTPUT_DIR) / "confusion_matrix_lr_fase4.png",
                           pdf=pdf_report,
                           show_plot=True)    
 
@@ -1075,7 +1075,7 @@ def phase_1_train(cfg,
                       "TEST",
                       cfg,
                       "lr",
-                       save_path = Path(cfg.OUTPUT_DIR) / f"confusion_matrix_lr_fase1.png",.
+                       save_path = Path(cfg.OUTPUT_DIR) / "confusion_matrix_lr_fase1.png",
                        pdf=pdf_report,
                        show_plot=True)
 
@@ -1142,7 +1142,7 @@ def phase_1_train(cfg,
                       "TEST",
                       cfg,
                       "cnn",
-                       save_path = Path(cfg.OUTPUT_DIR) / f"confusion_matrix_cnn_fase1.png",.
+                       save_path = Path(cfg.OUTPUT_DIR) / "confusion_matrix_cnn_fase1.png",
                        pdf=pdf_report,
                        show_plot=True)
         

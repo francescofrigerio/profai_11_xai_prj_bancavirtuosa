@@ -6,6 +6,7 @@ from sklearn.exceptions import ConvergenceWarning
 from sklearn.metrics import accuracy_score
 import numpy as np
 import matplotlib.pyplot as plt
+from outputs import save_fig , text_to_pdf_page
 
 def lr_kwargs(cfg) -> dict:
     """
@@ -224,7 +225,10 @@ class LRExplainer:
     
 
 
-    def plot_lr_coefficients(self, save_path=None):
+    def plot_lr_coefficients(self, 
+                             save_path=None,
+                             pdf=None,
+                             show_plot=True):
         """
         This is an important function of documenting intrinsic interpretability.
         It can extract the coefficients from the logistic regression (LR) 
@@ -234,34 +238,44 @@ class LRExplainer:
         n_classes = len(classes)
 
         fig, axes = plt.subplots( 2,5,figsize=(15, 7),squeeze=False)
+        try:
+            vmax = np.abs(self.model.coef_).max()
 
-        vmax = np.abs(self.model.coef_).max()
+            for i, ax in enumerate(axes.flat):
 
-        for i, ax in enumerate(axes.flat):
+                coef_map = self.model.coef_[i].reshape(28, 28)
 
-            coef_map = self.model.coef_[i].reshape(28, 28)
+                im = ax.imshow(coef_map,cmap="RdBu_r",vmin=-vmax,vmax=vmax)
 
-            im = ax.imshow(coef_map,cmap="RdBu_r",vmin=-vmax,vmax=vmax)
+                ax.set_title(f"Classe {classes[i]}")
+                ax.axis("off")
 
-            ax.set_title(f"Classe {classes[i]}")
-            ax.axis("off")
+            fig.colorbar( im,
+                          ax=axes.ravel().tolist(),
+                          label="Coefficiente LR",
+                          shrink=0.8
+                        )
 
-        fig.colorbar( im,
-                      ax=axes.ravel().tolist(),
-                      label="Coefficiente LR",
-                      shrink=0.8
-                    )
+            fig.suptitle("Logistic Regression - Coefficient maps")
 
-        fig.suptitle("Logistic Regression - Coefficient maps")
+            plt.tight_layout()
 
-        plt.tight_layout()
+            # if save_path is not None:
+            #     fig.savefig(save_path, dpi=300, bbox_inches="tight")
+            #plt.show()
+            #plt.close(fig)
+            if save_path is not None:
+                save_fig(fig,
+                        self.cfg,
+                        save_path,
+                        pdf=pdf, 
+                        show_plot=show_plot,
+                        dpi=300, 
+                        bbox_inches="tight")
 
-        if save_path is not None:
-             fig.savefig(save_path, dpi=300, bbox_inches="tight")
-
-        plt.show()
-        plt.close(fig)
-        
+        finally:
+            plt.close(fig)
+                    
 # End of Class    
 
 
