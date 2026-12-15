@@ -10,7 +10,7 @@ from scipy.stats import spearmanr
 import math
 import pandas as pd
 from contextlib import contextmanager
-
+from scipy.stats import rankdata
 
 from utility import to_grid28
 from config import CONFIG
@@ -714,6 +714,17 @@ def temp_seed(cfg, seed):
         object.__setattr__(cfg, "SEED", old)
 
 
+
+
+def spearman_any_shape(a, b):
+    """
+        Spearman between two maps of any shape (ravel + average rank on ties)
+    """
+    ra, rb = rankdata(np.ravel(a)), rankdata(np.ravel(b))
+    if ra.std() == 0 or rb.std() == 0:
+        return float("nan")
+    return float(np.corrcoef(ra, rb)[0, 1])
+    
 def compute_stability_cnn(cfg, 
                                 techniques, 
                                 rows, 
@@ -747,9 +758,10 @@ def compute_stability_cnn(cfg,
                     raise ValueError(f"Map shape mismatch: {tech}, {tname}")
 
                 rel = float(np.abs(b - a).max() / max(np.abs(a).max(), 1e-12))
-                acc.setdefault((tname, tech), []).append(
-                    {"index": row["index"], "rel_diff": rel,
-                     "spearman": spearmanr(a, b), "ok": bool(rel <= thr)})
+                # acc.setdefault((tname, tech), []).append({"index": row["index"], "rel_diff": rel,
+                #                                          "spearman": spearmanr(a, b), "ok": bool(rel <= thr)})
+                acc.setdefault((tname, tech), []).append({"index": row["index"], "rel_diff": rel,
+                                                          "spearman": spearman_any_shape(a, b), "ok": bool(rel <= thr)})
 
     stability_cnn = {}
     for (tname, tech), items in acc.items():
