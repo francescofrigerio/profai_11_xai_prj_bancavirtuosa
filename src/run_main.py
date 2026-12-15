@@ -247,17 +247,7 @@ def generate_2_xai( cfg,
                              tech_names=("lime", "shap"), 
                              log_rel=False
                              )
-                         
-        ig_records, ig_summary = plot_ig_completeness_errors(cfg,
-                                                             json_path=out_path / f"stage2_compare1_results_{group}.json",
-                                                             threshold=cfg.IG_MAX_COMPLETENESS_ERROR,
-                                                             save_path=out_path / f"ig_completeness_errors_{group}.png"
-                                                            )
-
-        if ig_summary is not None:
-            print(ig_summary)       
-            
-
+                        
         logger.debug("START run_generate_group_xai_2 ")
         results_2, records_2 , records_del = run_generate_group_xai_2( cfg, 
                                                                       logger, 
@@ -271,10 +261,20 @@ def generate_2_xai( cfg,
 
         all_results_2[group] = results_2
         all_records_2 += records_2
-        
-        
-        
-    
+         
+    logger.debug(f"active_groups {active_groups} ")
+    ig_records, ig_summary = plot_ig_completeness_errors(cfg,
+                                                        json_path=out_path / f"stage2_compare1_results_{group}.json",
+                                                        threshold=cfg.IG_MAX_COMPLETENESS_ERROR,
+                                                        group_order=("both_ok", "lr_ko_cnn_ok", "lr_ok_cnn_ko", "both_ko"),
+                                                        # group_order=active_groups,
+                                                        log_y=False,
+                                                        save_path=out_path / f"ig_completeness_errors_{group}.png"
+                                                        )
+
+    if ig_summary is not None:
+            print(ig_summary)       
+              
     if all_records_1:
         with open(out_path / "xai_metrics_all_1.csv", "w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=list(all_records_1[0]))
