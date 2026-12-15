@@ -1,6 +1,9 @@
 """
     Lime Explainer
 """
+import os
+os.environ["TQDM_DISABLE"] = "1"
+
 import time
 import inspect
 import numpy as np
