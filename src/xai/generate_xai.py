@@ -17,7 +17,7 @@ from matplotlib.figure import Figure
 from IPython.display import Image, display
 from xai.outputs_xai import plot_maps_grid , plot_deletion_curves ,plot_maps_grid_dinamic
 from xai.outputs_xai import format_json_xai_rows , inspect_digit_masks , format_json_xai_maps_rows
-from outputs import to_python
+from outputs import to_python , to_json_value
 
 from config import CONFIG
 # from constants import IMAGENET_MEAN_TRANSFORM , IMAGENET_STD_TRANSFORM
@@ -1017,7 +1017,7 @@ def run_generate_group_xai_2(cfg,
       
     del_path = out_path / "deletion_curves_all.json" 
     with del_path.open("w", encoding="utf-8") as f:
-        json.dump( to_json_value(records_del),f,indent=2,default=str,separators=(",", ":"))
+        json.dump( to_json_value(deletion_records),f,indent=2,default=str,separators=(",", ":"))
     
     # (out_path / "deletion_curves_all.json").write_text(json.dumps(to_python(records_del), 
     #                                                                   indent=2,default=str), 
