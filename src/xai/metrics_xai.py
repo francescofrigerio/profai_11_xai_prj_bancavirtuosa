@@ -726,8 +726,9 @@ def compute_stability_cnn(cfg,
         rel_diff = max|a-b| / max|a|      rho = Spearman between the two maps
     """
     alt_seed = cfg.SEED + 1 if alt_seed is None else alt_seed
-    thr = cfg.LIME_SHAP_MAX_REL_DIFF          # new parameter: declare it in cfg (e.g. 0.10)
-    acc = {}                                  # (target, tech) -> list of dict
+    thr = cfg.LIME_SHAP_MAX_REL_DIFF  
+    # (target, tech) -> list of dict        
+    acc = {}                                  
 
     for row in rows:
         x = row["input"].to(device)
