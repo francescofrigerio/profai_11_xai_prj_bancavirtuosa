@@ -397,7 +397,7 @@ def run_generate_group_xai_1(cfg,
         if the CNN’s prediction is incorrect—and then calculates quantitative metrics, 
         saving them in both JSON and CSV formats.
     """
-    
+    from tqdm.auto import tqdm
     t0 = time.time()
     out_path = ctx["out_path"]
     dataset = ctx["dataloader_cnn"].dataset
@@ -786,6 +786,7 @@ def run_generate_group_xai_2(cfg,
         saving them in both JSON and CSV formats.
        
     """
+    from tqdm.auto import tqdm
     t0 = time.time()
     out_path = ctx["out_path"]
     dataset = ctx["dataloader_cnn"].dataset

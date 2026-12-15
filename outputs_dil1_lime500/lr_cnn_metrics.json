@@ -1,0 +1,82 @@
+{
+  "densenet": {
+    "val_acc": 0.969,
+    "test_acc": 0.968,
+    "test_macro_f1": 0.9675269686221893,
+    "train_sec_cnn": 250.21077835799997,
+    "val_sec_cnn": 29.23936740099998
+  },
+  "lr": {
+    "val_acc": 0.922,
+    "test_acc": 0.9244,
+    "test_macro_f1": 0.9232530926865292,
+    "fit_seconds": 51.188011365999955,
+    "n_iter": 258
+  },
+  "quadrants": {
+    "both_correct": 9054,
+    "only_densenet": 626,
+    "only_lr": 190,
+    "both_wrong": 130
+  },
+  "gap_test_points": 4.359999999999998,
+  "model": {
+    "action": "train",
+    "reason": "RUN_MODE=train",
+    "path": "/content/profai_11_xai_prj_bancavirtuosa/checkpoints/densenet121_mnist.pt",
+    "device": "cuda"
+  },
+  "history": [
+    {
+      "epoch": 0,
+      "y_pred_val": "[1 9 3 ... 2 0 4]",
+      "y_true_val": "[1 9 3 ... 5 0 4]",
+      "idx_val": "[58886 22875 48551 ... 13829 40340 38131]",
+      "train_loss": 0.15554256737232208,
+      "val_acc": 0.9478333333333333,
+      "train_seconds": 52.54450842999995,
+      "val_seconds": 5.9317980849999685
+    },
+    {
+      "epoch": 1,
+      "y_pred_val": "[1 9 3 ... 2 0 4]",
+      "y_true_val": "[1 9 3 ... 5 0 4]",
+      "idx_val": "[58886 22875 48551 ... 13829 40340 38131]",
+      "train_loss": 0.18000338971614838,
+      "val_acc": 0.9588333333333333,
+      "train_seconds": 49.51446304199999,
+      "val_seconds": 5.741100115999984
+    },
+    {
+      "epoch": 2,
+      "y_pred_val": "[1 9 3 ... 2 0 4]",
+      "y_true_val": "[1 9 3 ... 5 0 4]",
+      "idx_val": "[58886 22875 48551 ... 13829 40340 38131]",
+      "train_loss": 0.11971116065979004,
+      "val_acc": 0.964,
+      "train_seconds": 49.307942583,
+      "val_seconds": 5.7762226830000145
+    },
+    {
+      "epoch": 3,
+      "y_pred_val": "[1 9 3 ... 2 0 4]",
+      "y_true_val": "[1 9 3 ... 5 0 4]",
+      "idx_val": "[58886 22875 48551 ... 13829 40340 38131]",
+      "train_loss": 0.1728944629430771,
+      "val_acc": 0.9653333333333334,
+      "train_seconds": 49.42987918799997,
+      "val_seconds": 5.853835025999956
+    },
+    {
+      "epoch": 4,
+      "y_pred_val": "[1 9 3 ... 2 0 4]",
+      "y_true_val": "[1 9 3 ... 5 0 4]",
+      "idx_val": "[58886 22875 48551 ... 13829 40340 38131]",
+      "train_loss": 0.20757712423801422,
+      "val_acc": 0.969,
+      "train_seconds": 49.41398511500006,
+      "val_seconds": 5.936411491000058
+    }
+  ],
+  "total_seconds": 361.2512164115906
+}
