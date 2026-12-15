@@ -731,7 +731,7 @@ def compute_stability_cnn(cfg,
     acc = {}                                  
 
     for row in rows:
-        x = row["input"].to(device)
+        x = row["input_img"].to(device)
         for tname, tcls in row["targets_cnn"].items():
             if tname != "pred_cnn":
                 continue

@@ -350,6 +350,7 @@ class LimeExplainer(Explainer):
         """
             get Captum Lime map
         """
+        from tqdm.auto import tqdm
         cfg, model, device = self.cfg, self.model, input_img.device
         size = input_img.shape[-1] # width = 128
 
