@@ -24,27 +24,41 @@ import numpy as np
 import ast
 import re
 
-def numpy_array_to_list(match: re.Match) -> str:
-    content = match.group(1).strip()
-    content = re.sub(r"\s+", ",", content)
-    return f"[{content}]"
+def to_python(obj):
+    """
+        This function convert recursively into numpy types Python, 
+    """
+      if isinstance(obj, np.ndarray):
+          return obj.tolist()
+      if isinstance(obj, (np.floating, np.integer)):
+          return obj.item()
+      if isinstance(obj, dict):
+          return {k: to_py(v) for k, v in obj.items()}
+      if isinstance(obj, (list, tuple)):
+          return [to_py(v) for v in obj]
+      return obj
+      
+# def numpy_array_to_list(match: re.Match) -> str:
+#     content = match.group(1).strip()
+#     content = re.sub(r"\s+", ",", content)
+#     return f"[{content}]"
 
-def parse_cell(val):
-    if val is None or (isinstance(val, float) and np.isnan(val)):
-        return None
-    if not isinstance(val, str):
-        return val
-    s = val.strip()
-    if not s:
-        return None
-    try:
-        return json.loads(s)
-    except json.JSONDecodeError:
-        s_clean = re.sub(r"array\(\s*(\[[\s\S]*?\])\s*\)", numpy_array_to_list, s)
-        if s_clean.startswith("[") and s_clean.endswith("]") and "," not in s_clean:
-            inner = re.sub(r"\s+", ",", s_clean[1:-1].strip())
-            s_clean = f"[{inner}]"
-        return ast.literal_eval(s_clean)
+# def parse_cell(val):
+#     if val is None or (isinstance(val, float) and np.isnan(val)):
+#         return None
+#     if not isinstance(val, str):
+#         return val
+#     s = val.strip()
+#     if not s:
+#         return None
+#     try:
+#         return json.loads(s)
+#     except json.JSONDecodeError:
+#         s_clean = re.sub(r"array\(\s*(\[[\s\S]*?\])\s*\)", numpy_array_to_list, s)
+#         if s_clean.startswith("[") and s_clean.endswith("]") and "," not in s_clean:
+#             inner = re.sub(r"\s+", ",", s_clean[1:-1].strip())
+#             s_clean = f"[{inner}]"
+#         return ast.literal_eval(s_clean)
         
 def parse_space_array(val):
     """

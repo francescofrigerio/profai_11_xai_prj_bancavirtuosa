@@ -40,7 +40,7 @@ from metrics import accuracy, confusion, macro_f1, quadrants
 from outputs import plot_predict_info , plot_quadrants_balance_info , plot_logistic_graph
 from outputs import section_display_title , section_display_content 
 from outputs import to_json_safe , parse_space_array , parse_curves_dict
-from outputs import parse_cell 
+from outputs import to_python
 from training import get_device, get_trained_model , evaluate_model
 
 from utility import create_and_save_images_lists , require , save_quadrant_balance_to_json
@@ -288,26 +288,24 @@ def generate_2_xai( cfg,
             w.writerows(all_records_2)
             
     if records_del:
-        logger.debug("START write  deletion_curves_all csv new version ")
-        serialized_records = []
-        for rec in records_del:
-            row = dict(rec)
-            for col in ("fractions", "random_curve", "curves"):
-                if col in row and row[col] is not None:
-                    row[col] = json.dumps(to_json_safe(row[col]))
-            serialized_records.append(row)
-        
-       
-       
-        with open(out_path / "deletion_curves_all.csv", "w", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=list(serialized_records[0].keys()))
-            w.writeheader()
-            w.writerows(serialized_records)
-           
-        #with open(out_path / "deletion_curves_all.csv", "w", newline="", encoding="utf-8") as f:
-            # w = csv.DictWriter(f, fieldnames=list(records_del[0].keys()))
-            # w.writeheader()
-            # w.writerows(records_del)
+        logger.debug("START write  deletion_curves_all json new version ")
+        # serialized_records = []
+        # for rec in records_del:
+        #     row = dict(rec)
+        #     for col in ("fractions", "random_curve", "curves"):
+        #         if col in row and row[col] is not None:
+        #             row[col] = json.dumps(to_json_safe(row[col]))
+        #     serialized_records.append(row)
+        #  
+        # with open(out_path / "deletion_curves_all.csv", "w", newline="", encoding="utf-8") as f:
+        #     w = csv.DictWriter(f, fieldnames=list(serialized_records[0].keys()))
+        #     w.writeheader()
+        #     w.writerows(serialized_records)
+        (out_path / "deletion_curves_all.json").write_text(json.dumps(to_python(records_del), 
+                                                                      indent=2), 
+                                                            encoding="utf-8"
+                                                            )   
+        logger.debug("END write  deletion_curves_all json new version ")
 
     return X_val_lr , y_val_lr ,idx_val_lr , val_loader_lr
 
@@ -655,49 +653,20 @@ def analysis_3_xai(cfg,
                              
        
     
-    logger.debug("5 elaborazione grafici summary ")
     
-    flag_temp = False
-    if flag_temp:
-        df = pd.read_csv(out_path / "deletion_curves_all.csv", encoding="utf-8")
-        if "fractions" in df.columns:
-            df["fractions"] = df["fractions"].apply(parse_space_array)
-        if "random_curve" in df.columns:
-            df["random_curve"] = df["random_curve"].apply(parse_space_array)
-        if "curves" in df.columns:
-            df["curves"] = df["curves"].apply(parse_curves_dict)
+    
+    # ERRORE BLOCCANTE
+    # df = pd.read_csv(out_path / "deletion_curves_all.csv", encoding="utf-8")
+    # records_del = df.to_dict(orient="records")
+    logger.info("5 start elaborazione grafici summary ")
+    records_del = json.loads((out_path / "deletion_curves_all.json").read_text(encoding="utf-8"))
+    logger.info("5 end elaborazione grafici summary ")
+    
+    print({r["group"] for r in records_del}, {r["target"] for r in records_del})
+    print(type(records_del[0]["curves"]["gradcam"]), len(records_del[0]["fractions"]))
 
-        records_del = df.to_dict(orient="records")
-    
-    else:
-        logger.info("5 start elaborazione grafici summary ")
-        df = pd.read_csv(out_path / "deletion_curves_all.csv", encoding="utf-8")
-        logger.info(f"5 start elaborazione grafici summary df {df.head()}")
-        df = df.where(df.notna(), None)
-        
-        # for col in ("fractions", "random_curve", "curves"):
-        #     logger.info(f"5 start elaborazione grafici summary col {col}")
-        #     logger.info(f"5 start elaborazione grafici summary col {df.columns}")
-            # if col in row and row[col] is not None:
-        #     if col in df.columns:
-        #         val = to_json_safe(df[col])
-        #         if isinstance(val, str) and "array(" in val:
-        #             raise ValueError(f"Già stringa non JSON in {col}: {val[:120]}")
-        #         row[col] = json.dumps(val)
-        # 
-        # raise ValueError("mi fermo x debug")
-        # 
-        # for col in ("fractions", "random_curve", "curves"):
-        #         if col in df.columns:
-        #             df[col] = df[col].apply(lambda v: json.loads(v) if isinstance(v, str) else v)
-        #             
-        for col in ("fractions", "random_curve", "curves"):
-            if col in df.columns:
-                df[col] = df[col].apply(parse_cell)            
-                    
-        records_del = df.to_dict(orient="records")
-        logger.info("5 end elaborazione grafici summary ")
-            
+    # ERRORE BLOCCANTE
+       
     for target_name in ("pred_cnn", "true"):
         logger.info(f"start deletion curve graph {target_name} ")
         plot_deletion_curves_all(cfg,
