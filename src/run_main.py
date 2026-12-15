@@ -40,7 +40,6 @@ from metrics import accuracy, confusion, macro_f1, quadrants
 from outputs import plot_predict_info , plot_quadrants_balance_info , plot_logistic_graph
 from outputs import section_display_title , section_display_content 
 from outputs import to_json_safe , parse_space_array , parse_curves_dict
-from outputs import to_python
 from training import get_device, get_trained_model , evaluate_model
 
 from utility import create_and_save_images_lists , require , save_quadrant_balance_to_json
@@ -287,30 +286,18 @@ def generate_2_xai( cfg,
             w.writeheader()
             w.writerows(all_records_2)
             
-    logger.info(f"START write records_del num elementi {len(records_del} num chiavi {len(records_del[0}")
+    logger.info(f"START write records_del num elementi {len(records_del)} num chiavi {len(records_del[0])}")
     if records_del:
         logger.info("START write  deletion_curves_all json new version ")
         
         print({r["group"] for r in records_del}, {r["target"] for r in records_del})
         print(type(records_del[0]["curves"]["gradcam"]), len(records_del[0]["fractions"]))
-        
-        # serialized_records = []
-        # for rec in records_del:
-        #     row = dict(rec)
-        #     for col in ("fractions", "random_curve", "curves"):
-        #         if col in row and row[col] is not None:
-        #             row[col] = json.dumps(to_json_safe(row[col]))
-        #     serialized_records.append(row)
-        #  
-        # with open(out_path / "deletion_curves_all.csv", "w", newline="", encoding="utf-8") as f:
-        #     w = csv.DictWriter(f, fieldnames=list(serialized_records[0].keys()))
-        #     w.writeheader()
-        #     w.writerows(serialized_records)
-        (out_path / "deletion_curves_all.json").write_text(json.dumps(to_python(records_del), 
-                                                                      indent=2), 
-                                                            encoding="utf-8"
-                                                            )   
-        logger.info("END write  deletion_curves_all json new version ")
+                                                          
+        # (out_path / "deletion_curves_all.json").write_text(json.dumps(to_python(records_del), 
+        #                                                               indent=2,default=str), 
+        #                                                     encoding="utf-8"
+        #                                                     )   
+        # logger.info("END write  deletion_curves_all json new version ")
 
     return X_val_lr , y_val_lr ,idx_val_lr , val_loader_lr
 
