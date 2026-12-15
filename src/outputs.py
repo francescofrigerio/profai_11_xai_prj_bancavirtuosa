@@ -349,9 +349,9 @@ def plot_predict_info(y_true_,
                       str_train_test,
                       cfg,
                       suffix_file,
+                      save_path=None,
                       pdf=None,
-                      show_plot=True,
-                      save_path=None):
+                      show_plot=True):
     """
          Plot Confusion Matrix Table
          Classification Report
@@ -360,24 +360,26 @@ def plot_predict_info(y_true_,
     """
 
     
-    if save_path is None:
-        save_path = Path(cfg.OUTPUT_DIR) / f"confusion_matrix_{suffix_file}_{str_train_test}.png"
+    # if save_path is None:
+    #     save_path = Path(cfg.OUTPUT_DIR) / f"confusion_matrix_{suffix_file}_{str_train_test}.png"
     # confusion_matrix
     cm = confusion_matrix(y_true_,y_pred_)
 
     fig, ax = plt.subplots(figsize=(7, 5))
-    # ax=ax associates heatmap to axis
-    sns.heatmap(cm, annot=True, fmt="d", cmap="Blues", cbar=False , ax=ax)
-    ax.set_xlabel('Predicted ' + str_train_test)
-    ax.set_ylabel('True ' + str_train_test)
-    ax.set_title(title + str_train_test)
     
-    save_fig(fig,cfg,save_path,pdf=pdf, show_plot=show_plot)
+    try:
+        # ax=ax associates heatmap to axis
+        sns.heatmap(cm, annot=True, fmt="d", cmap="Blues", cbar=False , ax=ax)
+        ax.set_xlabel('Predicted ' + str_train_test)
+        ax.set_ylabel('True ' + str_train_test)
+        ax.set_title(title + str_train_test)
+    
+        save_fig(fig,cfg,save_path,pdf=pdf, show_plot=show_plot)
 
-    # Classification report
-    class_labels = list(range(cfg.NUM_CLASSES))
+        # Classification report
+        class_labels = list(range(cfg.NUM_CLASSES))
 
-    report = classification_report( y_true_,
+        report = classification_report( y_true_,
                                     y_pred_,
                                     labels=class_labels,
                                     target_names=[str(i) for i in class_labels],
@@ -385,54 +387,57 @@ def plot_predict_info(y_true_,
                                     zero_division=0
                                 )
 
-    df_report = pd.DataFrame(report).T
-    report_str = df_report.round(4).to_string()
-    if show_plot:
-        print(report_str)
-        # print(df_report.round(4))
+        df_report = pd.DataFrame(report).T
+        report_str = df_report.round(4).to_string()
+        if show_plot:
+            print(report_str)
+            # print(df_report.round(4))
 
-    text_to_pdf_page( pdf,title=f"Report {title} {str_train_test}",text=report_str,show_plot=False)
+        text_to_pdf_page( pdf,title=f"Report {title} {str_train_test}",text=report_str,show_plot=False)
   
-    # Extraction f1 scores from report
-    f1_scores = [ report[str(i)]["f1-score"]
+        # Extraction f1 scores from report
+        f1_scores = [ report[str(i)]["f1-score"]
                     for i in class_labels
                 ]
 
-    # Order class for F1-score ascending
-    sorted_indices = np.argsort(f1_scores)
+        # Order class for F1-score ascending
+        sorted_indices = np.argsort(f1_scores)
 
-    class_labels_sorted = [str(class_labels[i]) for i in sorted_indices]
-    f1_scores_sorted = [f1_scores[i] for i in sorted_indices]
+        class_labels_sorted = [str(class_labels[i]) for i in sorted_indices]
+        f1_scores_sorted = [f1_scores[i] for i in sorted_indices]
 
 
-    # plot bar
-    fig, ax = plt.subplots(figsize=(9, 5))
+        # plot bar
+        fig, ax = plt.subplots(figsize=(9, 5))
 
-    bars = plt.bar(class_labels_sorted,
+        bars = plt.bar(class_labels_sorted,
                     f1_scores_sorted,
                     color="steelblue",
                     edgecolor="black"
                 )
 
-    ax.set_xlabel("MNIST Class (digit)")
-    ax.set_ylabel("F1-score")
-    ax.set_title(f"F1-score for class - {title} {str_train_test}")
-    ax.set_xticks(class_labels)
-    ax.set_ylim(0, 1.05)
-    ax.grid(axis="y", linestyle="--", alpha=0.4)
+        ax.set_xlabel("MNIST Class (digit)")
+        ax.set_ylabel("F1-score")
+        ax.set_title(f"F1-score for class - {title} {str_train_test}")
+        ax.set_xticks(class_labels)
+        ax.set_ylim(0, 1.05)
+        ax.grid(axis="y", linestyle="--", alpha=0.4)
 
-    # Numeric Value upon the bars
-    ax.bar_label(bars, fmt="%.3f", padding=3)
-    save_path = Path(cfg.OUTPUT_DIR) / f"f1_score_{suffix_file}_{str_train_test}.png"
-    save_fig(fig,cfg,save_path,pdf=pdf, show_plot=show_plot)
+        # Numeric Value upon the bars
+        ax.bar_label(bars, fmt="%.3f", padding=3)
+        save_path_f1_score = Path(cfg.OUTPUT_DIR) / f"f1_score_{suffix_file}_{str_train_test}.png"
+        save_fig(fig,cfg,save_path_f1_score,pdf=pdf, show_plot=show_plot)
+    
+    finally:
+        plt.close(fig)
+    
 
 def plot_logistic_graph(model_,
                         cfg , 
-                        out_dir , 
-                        c , 
+                        save_path=None,
                         pdf=None, 
-                        show_plot=True, 
-                        save_path=None):
+                        show_plot=True
+                        ):
     """
         The matrix model_.coef_ has the next shape [10 ,784]:
         so 10 classes = digits and 784 pixels for every classes
@@ -448,10 +453,10 @@ def plot_logistic_graph(model_,
 
     
     """
-    out_dir_path = Path(out_dir)  # Converte la stringa in Path
-    if save_path is None: 
-        save_path = Path(cfg.OUTPUT_DIR) / "phase0_lr_global_maps.png"
-        
+    out_dir_path = Path(cfg.OUTPUT_DIR)  # Converte la stringa in Path
+    # if save_path is None: 
+    #    save_path = Path(cfg.OUTPUT_DIR) / "phase0_lr_global_maps.png"
+    c=cfg.LR_C,    
     rel = model_.coef_ - model_.coef_.mean(axis=0, keepdims=True)
 
     # 2d-matrix with single graph
@@ -459,25 +464,32 @@ def plot_logistic_graph(model_,
     # axes[1,0], axes[1,1], ..., axes[1,4]
     fig, axes = plt.subplots(2, 5, figsize=(11, 4.6))
 
-    # axes.ravel() convert 2d-matrix in a 1d-array , reading
-    # elements from left to right from top to bottom .
-    # loop1: k = 0 e ax is the first graph at top left side
-    # loop2: k = 1 e ax is the second graph and so on .
-    for k, ax in enumerate(axes.ravel()):
+    try:
+        # axes.ravel() convert 2d-matrix in a 1d-array , reading
+        # elements from left to right from top to bottom .
+        # loop1: k = 0 e ax is the first graph at top left side
+        # loop2: k = 1 e ax is the second graph and so on .
+        for k, ax in enumerate(axes.ravel()):
 
-        # rel[k] seleziona tutti i coefficienti relativi della classe k: nel nostro esempio, 784 valori=pixels.
-        # np.abs(rel[k]) calcola il valore assoluto di ciascun coefficiente. Per esempio, -0.7 diventa 0.7.
-        # .max() trova il valore assoluto più grande tra tutti i pixel di quella classe.
-        a = max(np.abs(rel[k]).max(), 1e-12)
+            # rel[k] seleziona tutti i coefficienti relativi della classe k: nel nostro esempio, 784 valori=pixels.
+            # np.abs(rel[k]) calcola il valore assoluto di ciascun coefficiente. Per esempio, -0.7 diventa 0.7.
+            # .max() trova il valore assoluto più grande tra tutti i pixel di quella classe.
+            a = max(np.abs(rel[k]).max(), 1e-12)
 
-        # With reshape convert pixels from 1d-array to 2d matrix,
-        # to view the image .
-        ax.imshow(rel[k].reshape(cfg.IMAGE_SIZE, cfg.IMAGE_SIZE), cmap="seismic", vmin=-a, vmax=a)
-        ax.set_title(f"class {k}")
-        ax.axis("off")
+            # With reshape convert pixels from 1d-array to 2d matrix,
+            # to view the image .
+            ax.imshow(rel[k].reshape(cfg.IMAGE_SIZE, cfg.IMAGE_SIZE), cmap="seismic", vmin=-a, vmax=a)
+            ax.set_title(f"class {k}")
+            ax.axis("off")
 
-    fig.suptitle(f"LR global maps (relative coefficients), C={c}")
-    save_fig(fig,cfg,save_path,pdf=pdf, show_plot=show_plot)
+        fig.suptitle(f"LR global maps (relative coefficients), C={c}")
+    
+        if save_path is not None:
+            save_fig(fig,cfg,save_path,pdf=pdf,show_plot=show_plot)
+        
+    finally:
+        plt.close(fig)
+                     
     
 def plot_quadrants_info(path , counts_info , logger):
     """

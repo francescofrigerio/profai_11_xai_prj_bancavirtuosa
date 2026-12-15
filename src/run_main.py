@@ -69,7 +69,8 @@ warnings.filterwarnings('ignore', category=FutureWarning)
 
 def generate_2_xai( cfg,
                  logger,
-                 out_path ) -> None :
+                 out_path,
+                 pdf_report ) -> None :
     """
         Run xai Explainer to generate xai data: 
         - In this phase the model will be alwais pretrained
@@ -802,69 +803,81 @@ def phase_4_explain_by_design(cfg,
 
     metrics = {}
 
-    if cfg.SECTION_DISPLAY_ON:
-        section_display_title( "Fase4:Training LR Explain LR BY Costruction", 
+    with PdfPages(Path(cfg.OUTPUT_DIR) / "4_explain_by_design.pdf") as pdf_report:
+        if cfg.SECTION_DISPLAY_ON:
+            section_display_title( "Fase4:Training LR Explain LR BY Costruction", 
                                        "Training/Test ")
                 
-    t_start = time.time()
+        t_start = time.time()
     
-    logger.info(f"Fase 4 Output dir: {cfg.OUTPUT_DIR}")
+        logger.info(f"Fase 4 Output dir: {cfg.OUTPUT_DIR}")
     
-    device, warning = get_device(cfg)
-    if warning:
-        logger.debug(f"WARNING: {warning}")
+        device, warning = get_device(cfg)
+        if warning:
+             logger.debug(f"WARNING: {warning}")
     
-    _ , loaders_dict , _ = load_datasets()
+        _ , loaders_dict , _ = load_datasets()
     
-    # Load tensor for train and test baseline
-    train_loader_lr = loaders_dict["lr"]["train"]
-    val_loader_lr = loaders_dict["lr"]["val"]
-    test_loader_lr = loaders_dict["lr"]["test"]
+        # Load tensor for train and test baseline
+        train_loader_lr = loaders_dict["lr"]["train"]
+        val_loader_lr = loaders_dict["lr"]["val"]
+        test_loader_lr = loaders_dict["lr"]["test"]
     
-    # Load tensor for train and test cnn
-    train_loader_cnn = loaders_dict["cnn"]["train"]
-    val_loader_cnn = loaders_dict["cnn"]["val"]
-    test_loader_cnn = loaders_dict["cnn"]["test"]
+        # Load tensor for train and test cnn
+        train_loader_cnn = loaders_dict["cnn"]["train"]
+        val_loader_cnn = loaders_dict["cnn"]["val"]
+        test_loader_cnn = loaders_dict["cnn"]["test"]
 
-    X_train_lr , y_train_lr , _  = data_to_input_lr(train_loader_lr,1, 
+        X_train_lr , y_train_lr , _  = data_to_input_lr(train_loader_lr,1, 
                                                     cfg.IMAGE_SIZE, 
                                                     cfg.IMAGE_SIZE)
-    X_val_lr , y_val_lr , idx_val_lr = data_to_input_lr(val_loader_lr,1, 
+        X_val_lr , y_val_lr , idx_val_lr = data_to_input_lr(val_loader_lr,1, 
                                                cfg.IMAGE_SIZE, 
                                                cfg.IMAGE_SIZE)
         
-    X_test_lr , y_test_lr , idx_test = data_to_input_lr(test_loader_lr,1, 
+        X_test_lr , y_test_lr , idx_test = data_to_input_lr(test_loader_lr,1, 
                                                  cfg.IMAGE_SIZE, 
                                                  cfg.IMAGE_SIZE)
     
-    # Logistic regression (train indices only)
-    lr = fit_explainer(X_train_lr, y_train_lr, X_val_lr, y_val_lr,cfg,logger)
+        # Logistic regression (train indices only)
+        lr = fit_explainer(X_train_lr, y_train_lr, X_val_lr, y_val_lr,cfg,logger)
 
-    # run reproducibility check
-    repro_results = lr.check_reproducibility(X_train_lr, y_train_lr, cfg)
-    if not all(repro_results.values()):
-        failed_checks = [key for key, value in repro_results.items() if not value]
-        raise RuntimeError(f"Attenzione: test di riproducibilità fallito! {failed_checks}")
+        # run reproducibility check
+        repro_results = lr.check_reproducibility(X_train_lr, y_train_lr, cfg)
+        if not all(repro_results.values()):
+            failed_checks = [key for key, value in repro_results.items() if not value]
+            raise RuntimeError(f"Attenzione: test di riproducibilità fallito! {failed_checks}")
         
-    logger.debug("Test di riproducibilità superato con successo!")
+        logger.debug("Test di riproducibilità superato con successo!")
     
-    y_pred_val_lr = lr.predict(X_val_lr)
-    val_accuracy_lr = accuracy(y_val_lr,y_pred_val_lr)
+        y_pred_val_lr = lr.predict(X_val_lr)
+        val_accuracy_lr = accuracy(y_val_lr,y_pred_val_lr)
 
-    y_pred_test_lr = lr.predict(X_test_lr)
-    test_accuracy_lr = accuracy(y_test_lr, y_pred_test_lr)
+        y_pred_test_lr = lr.predict(X_test_lr)
+        test_accuracy_lr = accuracy(y_test_lr, y_pred_test_lr)
 
-    logger.debug(f"Val Accuracy (Logistic Regression): {val_accuracy_lr}")
-    logger.debug(f"Test Accuracy (Logistic Regression): {test_accuracy_lr}")
+        logger.debug(f"Val Accuracy (Logistic Regression): {val_accuracy_lr}")
+        logger.debug(f"Test Accuracy (Logistic Regression): {test_accuracy_lr}")
 
-    lr.plot_lr_coefficients(cfg.OUTPUT_DIR / "explain_coefficients_lr.png")
-    plot_logistic_graph(lr.get_model(), cfg, cfg.OUTPUT_DIR, c=CONFIG.LR_C)
-    plot_predict_info(y_test_lr, 
-                      y_pred_test_lr,
-                      "CLASSIFIER LR ON MNIST DATASET " , 
-                      "TEST",
-                      cfg,
-                      "lr")    
+        lr.plot_lr_coefficients(cfg.OUTPUT_DIR / "explain_coefficients_lr.png",
+                                pdf=pdf_report,
+                                show_plot=True)
+                                
+        plot_logistic_graph(lr.get_model(), 
+                            cfg, 
+                            save_path = Path(cfg.OUTPUT_DIR) / "phase0_lr_global_maps.png"
+                            pdf=pdf_report,
+                            show_plot=True)
+        
+        plot_predict_info(y_test_lr, 
+                          y_pred_test_lr,
+                          "CLASSIFIER LR ON MNIST DATASET " , 
+                          "TEST",
+                          cfg,
+                          "lr",
+                          save_path = Path(cfg.OUTPUT_DIR) / f"confusion_matrix_lr_fase4.png",.
+                          pdf=pdf_report,
+                          show_plot=True)    
 
 
 
@@ -878,7 +891,7 @@ def phase_3_xai( cfg,
          2 - compare images with Xai (valid for decision)
     """
 
-    with PdfPages(Path(cfg.OUTPUT_DIR) / "summary_report.pdf") as pdf_report:
+    with PdfPages(Path(cfg.OUTPUT_DIR) / "3_summary_report.pdf") as pdf_report:
     # e passerai pdf=pdf, show_plot=False quando vuoi solo il PDF senza intasare Colab.
     # EXPLORE AND COMPARE
         if cfg.SECTION_DISPLAY_ON:
@@ -959,26 +972,25 @@ def phase_2_xai( cfg,
          3 - analysy compare metrics for group (valid for decision)
          4 - compare images with Xai (valid for decision)
     """
-    # EXPLORE AND COMPARE
-    if cfg.SECTION_DISPLAY_ON:
-        content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE2_XAI)
-        section_display_content("Fase2:Inizio Elaborazione Xai", 
+    
+    with PdfPages(Path(cfg.OUTPUT_DIR) / "2_generate_xai.pdf") as pdf_report:
+        # EXPLORE AND COMPARE
+        if cfg.SECTION_DISPLAY_ON:
+            content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE2_XAI)
+            section_display_content("Fase2:Inizio Elaborazione Xai", 
                                 content_html=content_html,
                                 content_txt=content_txt )
    
-    t_start = time.time()
+        t_start = time.time()
     
-    x_data , y_data , idx_val , dataloader_lr = None , None , None , None
+        x_data , y_data , idx_val , dataloader_lr = None , None , None , None
                     
-    if cfg.FLAG_PHASE2_GENERATE_ACTION:  
-        x_data,y_data,idx_val , dataloader_lr = generate_2_xai(cfg,logger,out_path)
+        if cfg.FLAG_PHASE2_GENERATE_ACTION:  
+             x_data,y_data,idx_val , dataloader_lr = generate_2_xai(cfg,logger,out_path,pdf_report)
         
-    selected_images , position_images  = {} , []
-    if cfg.FLAG_PHASE2_INSPECT_ACTION: 
-
-        
-        
-        selected_images , position_images = inspect_2_xai( cfg, x_data,y_data,idx_val) 
+        selected_images , position_images  = {} , []
+        if cfg.FLAG_PHASE2_INSPECT_ACTION: 
+            selected_images , position_images = inspect_2_xai( cfg, x_data,y_data,idx_val) 
         
          
        
@@ -1000,69 +1012,74 @@ def phase_1_train(cfg,
     if not cfg.FLAG_PHASE1_TRAINING_ACTION:
         return metrics
 
-    if cfg.SECTION_DISPLAY_ON:
-                section_display_title( "Fase2:Training CNN - Eseguire solo con GPU", 
+    with PdfPages(Path(cfg.OUTPUT_DIR) / "1_train_cnn.pdf") as pdf_report:
+    
+        if cfg.SECTION_DISPLAY_ON:
+            section_display_title( "Fase2:Training CNN - Eseguire solo con GPU", 
                                        "Training/Test Debug GradCam , Metriche , Matrice di Confusione , Grafico a Barre F1_SCORE per Classi")
                 
-    t_start = time.time()
+        t_start = time.time()
     
-    logger.debug(f"Output dir: {cfg.OUTPUT_DIR}")
+        logger.debug(f"Output dir: {cfg.OUTPUT_DIR}")
     
-    device, warning = get_device(cfg)
-    if warning:
-        logger.debug(f"WARNING: {warning}")
+        device, warning = get_device(cfg)
+        if warning:
+            logger.debug(f"WARNING: {warning}")
     
-    _ , loaders_dict , _ = load_datasets()
+        _ , loaders_dict , _ = load_datasets()
     
-    # Load tensor for train and test baseline
-    train_loader_lr = loaders_dict["lr"]["train"]
-    val_loader_lr = loaders_dict["lr"]["val"]
-    test_loader_lr = loaders_dict["lr"]["test"]
+        # Load tensor for train and test baseline
+        train_loader_lr = loaders_dict["lr"]["train"]
+        val_loader_lr = loaders_dict["lr"]["val"]
+        test_loader_lr = loaders_dict["lr"]["test"]
     
-    # Load tensor for train and test cnn
-    train_loader_cnn = loaders_dict["cnn"]["train"]
-    val_loader_cnn = loaders_dict["cnn"]["val"]
-    test_loader_cnn = loaders_dict["cnn"]["test"]
+        # Load tensor for train and test cnn
+        train_loader_cnn = loaders_dict["cnn"]["train"]
+        val_loader_cnn = loaders_dict["cnn"]["val"]
+        test_loader_cnn = loaders_dict["cnn"]["test"]
 
-    X_train_lr , y_train_lr , _  = data_to_input_lr(train_loader_lr,1, 
+        X_train_lr , y_train_lr , _  = data_to_input_lr(train_loader_lr,1, 
                                                     cfg.IMAGE_SIZE, 
                                                     cfg.IMAGE_SIZE)
-    X_val_lr , y_val_lr , idx_val_lr = data_to_input_lr(val_loader_lr,1, 
+        X_val_lr , y_val_lr , idx_val_lr = data_to_input_lr(val_loader_lr,1, 
                                                cfg.IMAGE_SIZE, 
                                                cfg.IMAGE_SIZE)
         
-    X_test_lr , y_test_lr , idx_test = data_to_input_lr(test_loader_lr,1, 
+        X_test_lr , y_test_lr , idx_test = data_to_input_lr(test_loader_lr,1, 
                                                  cfg.IMAGE_SIZE, 
                                                  cfg.IMAGE_SIZE)
     
-    # Logistic regression (train indices only)
-    lr = fit_baseline(X_train_lr, y_train_lr, X_val_lr, y_val_lr,cfg,logger)
+        # Logistic regression (train indices only)
+        lr = fit_baseline(X_train_lr, y_train_lr, X_val_lr, y_val_lr,cfg,logger)
 
-    # run reproducibility check
-    repro_results = lr.check_reproducibility(X_train_lr, y_train_lr, cfg)
-    if not all(repro_results.values()):
-        failed_checks = [key for key, value in repro_results.items() if not value]
-        raise RuntimeError(f"Attenzione: test di riproducibilità fallito! {failed_checks}")
+        # run reproducibility check
+        repro_results = lr.check_reproducibility(X_train_lr, y_train_lr, cfg)
+        if not all(repro_results.values()):
+            failed_checks = [key for key, value in repro_results.items() if not value]
+            raise RuntimeError(f"Attenzione: test di riproducibilità fallito! {failed_checks}")
         
-    logger.debug("Test di riproducibilità superato con successo!")
+        logger.debug("Test di riproducibilità superato con successo!")
     
-    y_pred_val_lr = lr.predict(X_val_lr)
-    val_accuracy_lr = accuracy(y_val_lr,y_pred_val_lr)
+        y_pred_val_lr = lr.predict(X_val_lr)
+        val_accuracy_lr = accuracy(y_val_lr,y_pred_val_lr)
 
-    y_pred_test_lr = lr.predict(X_test_lr)
-    test_accuracy_lr = accuracy(y_test_lr, y_pred_test_lr)
+        y_pred_test_lr = lr.predict(X_test_lr)
+        test_accuracy_lr = accuracy(y_test_lr, y_pred_test_lr)
 
-    logger.debug(f"Val Accuracy (Logistic Regression): {val_accuracy_lr}")
-    logger.debug(f"Test Accuracy (Logistic Regression): {test_accuracy_lr}")
+        logger.debug(f"Val Accuracy (Logistic Regression): {val_accuracy_lr}")
+        logger.debug(f"Test Accuracy (Logistic Regression): {test_accuracy_lr}")
 
-    plot_predict_info(y_test_lr, 
+        plot_predict_info(y_test_lr, 
                       y_pred_test_lr,
                       "CLASSIFIER LR ON MNIST DATASET " , 
                       "TEST",
                       cfg,
-                      "lr")
+                      "lr",
+                       save_path = Path(cfg.OUTPUT_DIR) / f"confusion_matrix_lr_fase1.png",.
+                       pdf=pdf_report,
+                       show_plot=True)
 
-    create_and_save_images_lists( logger, 
+        create_and_save_images_lists( logger, 
                                 y_val_lr, 
                                 y_pred_val_lr, 
                                 idx_val_lr,
@@ -1074,24 +1091,24 @@ def phase_1_train(cfg,
                                 flag_before_ko=True)
     
     
-    list_img = []
-    if cfg.LIST_IMAGES_SEL_PHASE_1 == cfg.LIST_IMAGES_SEL_LR_OK:
-        list_img = load_images_by_class(logger,out_path / cfg.FILE_IMG_LR_OK,n_images_for_class = cfg.NUM_IMAGES_LOAD_FOR_CLASS)
-    elif cfg.LIST_IMAGES_SEL_PHASE_1 == cfg.LIST_IMAGES_SEL_LR_KO:
-        list_img = load_images_by_class(logger,out_path / cfg.FILE_IMG_LR_KO,n_images_for_class = cfg.NUM_IMAGES_LOAD_FOR_CLASS)
+        list_img = []
+        if cfg.LIST_IMAGES_SEL_PHASE_1 == cfg.LIST_IMAGES_SEL_LR_OK:
+            list_img = load_images_by_class(logger,out_path / cfg.FILE_IMG_LR_OK,n_images_for_class = cfg.NUM_IMAGES_LOAD_FOR_CLASS)
+        elif cfg.LIST_IMAGES_SEL_PHASE_1 == cfg.LIST_IMAGES_SEL_LR_KO:
+            list_img = load_images_by_class(logger,out_path / cfg.FILE_IMG_LR_KO,n_images_for_class = cfg.NUM_IMAGES_LOAD_FOR_CLASS)
 
-    if len(list_img) == 0 :
-        raise ValueError("list_img non può essere vuota")
+        if len(list_img) == 0 :
+            raise ValueError("list_img non può essere vuota")
 
-    callback = make_gradcam_callback(cfg,
+        callback = make_gradcam_callback(cfg,
                                      val_loader_cnn, 
                                      device, 
                                      out_path , 
                                      list_img , 
                                      logger)
                                     
-    # Cnn DenseNet
-    _ , info_cnn , history = get_trained_model(cfg,
+        # Cnn DenseNet
+        _ , info_cnn , history = get_trained_model(cfg,
                                                 logger, 
                                                 train_loader_cnn,
                                                 val_loader_cnn,
@@ -1100,12 +1117,12 @@ def phase_1_train(cfg,
                                                 pretrained=flag_pretrained,
                                                 epoch_callback=callback)
 
-    last = history[-1] if history else None
-    if last is None or "y_pred_val" not in last:
-        raise ValueError("history senza predizioni di validation: rifare il training")
+        last = history[-1] if history else None
+        if last is None or "y_pred_val" not in last:
+            raise ValueError("history senza predizioni di validation: rifare il training")
 
     
-    create_and_save_images_lists(  logger, 
+        create_and_save_images_lists(  logger, 
                                     last["y_true_val"],
                                     last["y_pred_val"],
                                     last["idx_val"],
@@ -1118,28 +1135,31 @@ def phase_1_train(cfg,
     
        
 
-    # alwais with test data
-    plot_predict_info(info_cnn["y_true"], 
+        # alwais with test data
+        plot_predict_info(info_cnn["y_true"], 
                       info_cnn["y_pred"],
                       "CLASSIFIER CNN ON MNIST DATASET " , 
                       "TEST",
                       cfg,
-                      "cnn")
+                      "cnn",
+                       save_path = Path(cfg.OUTPUT_DIR) / f"confusion_matrix_cnn_fase1.png",.
+                       pdf=pdf_report,
+                       show_plot=True)
         
-    y_pred_cnn = info_cnn["y_pred"]
-    test_accuracy_cnn = info_cnn["test_accuracy"]
-    val_acc_cnn = info_cnn["val_acc_history"]
+        y_pred_cnn = info_cnn["y_pred"]
+        test_accuracy_cnn = info_cnn["test_accuracy"]
+        val_acc_cnn = info_cnn["val_acc_history"]
             
-    train_sec_lr = lr.diagnostics["fit_seconds"]
-    train_sec_cnn = info_cnn["train_seconds"]
-    val_sec_cnn = info_cnn["val_seconds"]
+        train_sec_lr = lr.diagnostics["fit_seconds"]
+        train_sec_cnn = info_cnn["train_seconds"]
+        val_sec_cnn = info_cnn["val_seconds"]
         
-    gap = test_accuracy_cnn - test_accuracy_lr
+        gap = test_accuracy_cnn - test_accuracy_lr
        
-    q = quadrants(y_test_lr, y_pred_cnn, y_pred_test_lr)
+        q = quadrants(y_test_lr, y_pred_cnn, y_pred_test_lr)
         
     
-    metrics = {  "densenet": {
+        metrics = {  "densenet": {
                          "val_acc": val_acc_cnn, 
                          "test_acc": test_accuracy_cnn, 
                          "test_macro_f1": macro_f1(y_test_lr, y_pred_cnn, cfg.NUM_CLASSES),
@@ -1155,24 +1175,24 @@ def phase_1_train(cfg,
                          "history": info_cnn["history"], "total_seconds": time.time() - t_start 
                     }
         
-    # default=str converte gli oggetti Path in str
-    (out_path / "lr_cnn_metrics.json").write_text(json.dumps(metrics, indent=2, default=str))
+        # default=str converte gli oggetti Path in str
+        (out_path / "lr_cnn_metrics.json").write_text(json.dumps(metrics, indent=2, default=str))
             
-    np.savetxt(out_path / "confusion_densenet.csv", confusion(y_test_lr, y_pred_cnn, cfg.NUM_CLASSES), fmt="%d", delimiter=",")
-    np.savetxt(out_path / "confusion_lr.csv", confusion(y_test_lr, y_pred_test_lr, cfg.NUM_CLASSES), fmt="%d", delimiter=",")
+        np.savetxt(out_path / "confusion_densenet.csv", confusion(y_test_lr, y_pred_cnn, cfg.NUM_CLASSES), fmt="%d", delimiter=",")
+        np.savetxt(out_path / "confusion_lr.csv", confusion(y_test_lr, y_pred_test_lr, cfg.NUM_CLASSES), fmt="%d", delimiter=",")
         
-    logger.info(f"\nDenseNet: val {val_acc_cnn:.4f}   | " \
+        logger.info(f"\nDenseNet: val {val_acc_cnn:.4f}   | " \
                   f"test {test_accuracy_cnn:.4f} | " \
                   f"F1 {metrics['densenet']['test_macro_f1']:.4f} | {train_sec_cnn * 1000:.2f} ms/img")
             
-    logger.info(f"LR:       val {val_accuracy_lr:.4f}   | " \
+        logger.info(f"LR:       val {val_accuracy_lr:.4f}   | " \
                   f"test {test_accuracy_lr:.4f} | " \
                   f"F1 {metrics['lr']['test_macro_f1']:.4f} | {train_sec_lr * 1000:.3f} ms/img")
             
-    logger.info(f"gap on test: {gap * 100:.2f} points | quadrants: {q}")
-    # print(f"checkpoint: {info_cnn['path']}\n | total {time.time() - t_start:.0f}s")
-    logger.info(f"checkpoint: {info_cnn['path']}\n | total {time.perf_counter() - t_start:.0f}s")
-    return metrics
+        logger.info(f"gap on test: {gap * 100:.2f} points | quadrants: {q}")
+        # print(f"checkpoint: {info_cnn['path']}\n | total {time.time() - t_start:.0f}s")
+        logger.info(f"checkpoint: {info_cnn['path']}\n | total {time.perf_counter() - t_start:.0f}s")
+        return metrics
 
 def main(cfg=CONFIG, logger=LOGGER):
     """
