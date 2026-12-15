@@ -221,7 +221,7 @@ class ConfigConstantsDefault:
         # Choices
         one_of("DEVICE", ("auto", "cuda", "cpu"))
         one_of("RUN_MODE", ("auto", "train", "load"))
-        one_of("RUN_PHASE", (1,2,3,9))
+        one_of("RUN_PHASE", (1,2,3,4,9))
         one_of("SIGN_MODE", ("absolute", "positive"))
         one_of("MASK_MODE", ("digit", "full"))
         one_of("OPTIMIZER", ("adam",))
