@@ -1017,7 +1017,7 @@ def run_generate_group_xai_2(cfg,
       
     del_path = out_path / "deletion_curves_all.json" 
     with del_path.open("w", encoding="utf-8") as f:
-        json.dump( to_json_value(deletion_records),f,indent=2,default=str,separators=(",", ":"))
+        json.dump( to_json_value(deletion_records),f,default=str,separators=(",", ":"))
     
     # (out_path / "deletion_curves_all.json").write_text(json.dumps(to_python(records_del), 
     #                                                                   indent=2,default=str), 
