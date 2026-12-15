@@ -28,15 +28,15 @@ def to_python(obj):
     """
         This function convert recursively into numpy types Python, 
     """
-      if isinstance(obj, np.ndarray):
-          return obj.tolist()
-      if isinstance(obj, (np.floating, np.integer)):
-          return obj.item()
-      if isinstance(obj, dict):
-          return {k: to_py(v) for k, v in obj.items()}
-      if isinstance(obj, (list, tuple)):
-          return [to_py(v) for v in obj]
-      return obj
+    if isinstance(obj, np.ndarray):
+        return obj.tolist()
+    if isinstance(obj, (np.floating, np.integer)):
+        return obj.item()
+    if isinstance(obj, dict):
+        return {k: to_python(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [to_python(v) for v in obj]
+    return obj
       
 # def numpy_array_to_list(match: re.Match) -> str:
 #     content = match.group(1).strip()

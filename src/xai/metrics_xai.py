@@ -748,7 +748,7 @@ def compute_stability_cnn(cfg,
                 rel = float(np.abs(b - a).max() / max(np.abs(a).max(), 1e-12))
                 acc.setdefault((tname, tech), []).append(
                     {"index": row["index"], "rel_diff": rel,
-                     "spearman": spearman(a, b), "ok": bool(rel <= thr)})
+                     "spearman": spearmanr(a, b), "ok": bool(rel <= thr)})
 
     stability_cnn = {}
     for (tname, tech), items in acc.items():
