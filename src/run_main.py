@@ -287,8 +287,13 @@ def generate_2_xai( cfg,
             w.writeheader()
             w.writerows(all_records_2)
             
+    logger.info(f"START write records_del num elementi {len(records_del} num chiavi {len(records_del[0}")
     if records_del:
-        logger.debug("START write  deletion_curves_all json new version ")
+        logger.info("START write  deletion_curves_all json new version ")
+        
+        print({r["group"] for r in records_del}, {r["target"] for r in records_del})
+        print(type(records_del[0]["curves"]["gradcam"]), len(records_del[0]["fractions"]))
+        
         # serialized_records = []
         # for rec in records_del:
         #     row = dict(rec)
@@ -305,7 +310,7 @@ def generate_2_xai( cfg,
                                                                       indent=2), 
                                                             encoding="utf-8"
                                                             )   
-        logger.debug("END write  deletion_curves_all json new version ")
+        logger.info("END write  deletion_curves_all json new version ")
 
     return X_val_lr , y_val_lr ,idx_val_lr , val_loader_lr
 
