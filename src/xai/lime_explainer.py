@@ -3,8 +3,9 @@
 """
 import os
 os.environ["TQDM_DISABLE"] = "1"
-import tqdm as _tqdm_pkg
-import tqdm.auto as _tqdm_auto
+from functools import partial
+from tqdm.auto import tqdm as _tqdm
+
 
 import time
 import inspect
@@ -19,12 +20,9 @@ from skimage.transform import resize # pylint: disable=no-name-in-module
 from utility import denormalize_imagenet, normalize_imagenet , normalize_imagenet_np
 from xai.explainer import Explainer
 
-def _silent_tqdm(iterable=None, *args, **kwargs):
-    kwargs["disable"] = True
-    return _tqdm_pkg.tqdm(iterable, *args, **kwargs)
-
-_tqdm_pkg.tqdm = _silent_tqdm
-_tqdm_auto.tqdm = _silent_tqdm
+# LIME binds the name `tqdm` when it is imported: replace it THERE
+if hasattr(lime_image, "tqdm"):
+    lime_image.tqdm = partial(_tqdm, disable=True)
 
 def grid_segments(size: int, cells: int) -> np.ndarray:
     """
@@ -358,7 +356,7 @@ class LimeExplainer(Explainer):
         """
             get Captum Lime map
         """
-        from tqdm.auto import tqdm
+        # from tqdm.auto import tqdm
         cfg, model, device = self.cfg, self.model, input_img.device
         size = input_img.shape[-1] # width = 128
 
