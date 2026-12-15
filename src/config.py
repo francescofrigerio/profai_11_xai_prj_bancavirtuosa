@@ -128,6 +128,7 @@ class ConfigConstantsDefault:
     # quantitative sample;
 
     # Comparison
+    LIME_SHAP_MAX_REL_DIFF: float = 0.10
     # IG_COMPLETENESS_MAX = 0.05
     IG_MAX_COMPLETENESS_ERROR: float = 0.05
     # XAI_IMAGES_FOR_CLASS: int = 5 18/20 images for group

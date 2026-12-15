@@ -803,12 +803,12 @@ def phase_4_explain_by_design(cfg,
     metrics = {}
 
     if cfg.SECTION_DISPLAY_ON:
-        section_display_title( "Fase2:Training CNN - Eseguire solo con GPU", 
-                                       "Training/Test Debug GradCam , Metriche , Matrice di Confusione , Grafico a Barre F1_SCORE per Classi")
+        section_display_title( "Fase4:Training LR Explain LR BY Costruction", 
+                                       "Training/Test ")
                 
     t_start = time.time()
     
-    logger.debug(f"Output dir: {cfg.OUTPUT_DIR}")
+    logger.info(f"Fase 4 Output dir: {cfg.OUTPUT_DIR}")
     
     device, warning = get_device(cfg)
     if warning:
@@ -1217,7 +1217,7 @@ def main(cfg=CONFIG, logger=LOGGER):
     
     if flag_phase_to_run == cfg.RUN_PHASE:
         logger.debug("Fase da eseguire: TUTTE LE FASI (Default - 9)")
-    elif flag_phase_to_run in (1, 2, 3):
+    elif flag_phase_to_run in (1, 2, 3 ,4):
         logger.debug("Fase da eseguire: %d",flag_phase_to_run)
     else:
         raise ValueError(f"Attenzione!! Numero fase da eseguire non valido: {flag_phase_to_run}")
