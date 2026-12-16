@@ -833,7 +833,10 @@ def run_generate_group_xai_2(cfg,
         input_img = input_image.unsqueeze(0).to(device)
             
         # baseline: the value that will replace the removed pixels.
-        baseline = make_blurred_baseline(input_img, sigma=cfg.DELETION_SIGMA)
+        if cfg.DELETION_BASELINE_BLUR:
+            baseline = make_blurred_baseline(input_img, sigma=cfg.DELETION_SIGMA)
+        else:
+            baseline = black_baseline(device)
 
         # not modify source record 
         result_row = dict(source_row)

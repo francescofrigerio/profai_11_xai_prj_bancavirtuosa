@@ -135,6 +135,7 @@ class ConfigConstantsDefault:
     XAI_IMAGES_FOR_CLASS: int = 7 # 5,6,7 for 20,24,28 each group
     DELETION_FRACTIONS: tuple = (0.0, 0.05, 0.1, 0.2, 0.3, 0.5)
     DELETION_SIGMA: int = 1 # 1,2,3,.....
+    DELETION_BASELINE_BLUR: bool = True # if false it will be baseline black
     # Spearman and IoU
     COMPUTE_AGREEMENT: bool = True  
     # could be "absolute" or "positive"     
