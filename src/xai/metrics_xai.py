@@ -589,62 +589,6 @@ def compare_spatial_maps(map_a, map_b, top_fraction=0.10):
              "top_fraction": top_fraction,
            }
 
-
-def compare_spatial_maps_old(map_a, map_b, top_fraction=0.10):
-    """
-        This function accepts xai map and compare what i wish
-        for example spearman vs iou. 
-        
-        With top_fraction=0.1, 
-        the IoU depends on the selection threshold chosen. 
-        This is a valid choice, but the result does not describe the entire map: 
-        it only describes the overlap of the most important regions.
-        to test sensitivity could be positive try with 5% and 20%
-    """
-    a = np.asarray(map_a, dtype=float).squeeze()
-    b = np.asarray(map_b, dtype=float).squeeze()
-
-    if a.shape != b.shape:
-        raise ValueError(f"Mappe con shape diverse: {a.shape} != {b.shape}")
-    if a.ndim != 2:
-        raise ValueError(f"Le mappe devono essere 2D, ricevuta shape {a.shape}")
-    if not 0 < top_fraction <= 1:
-        raise ValueError("top_fraction deve essere nell'intervallo (0, 1]")
-
-    # Check the deal on importance localization by ignoring sign
-    a_abs = np.abs(a).ravel()
-    b_abs = np.abs(b).ravel()
-
-    rho = float(spearmanr(a_abs, b_abs)[0])
-
-    # Detect k-value from multiply
-    # the number of maps's element
-    # for top_fraction(0.1) then round.
-    k = max(1, math.ceil(top_fraction * a_abs.size))
-    
-    # np.argpartition(a_abs, -k) returns the indices of the elements, organized 
-    # such that the k largest values are placed at the end of the array
-    # [-k:] selects the indices of the last k elements—that is, 
-    # those corresponding to the largest values.
-    # a type set allowe to easily calculate intersections and unions.
-    top_a = set(np.argpartition(a_abs, -k)[-k:])
-    top_b = set(np.argpartition(b_abs, -k)[-k:])
-
-    # The actual calculation of the IoU 
-    # INTERSECTION  op_a & top_b:-> pixels selected by both maps.
-    # UNION         top_a | top_b-> pixels selected by at least one of the two maps.
-    union = top_a | top_b
-    # The ratio measures the extent to which the two regions overlap.
-    iou_top = len(top_a & top_b) / len(union) if union else 0.0
-
-    return {"spearman_abs": rho,
-            "iou_top": float(iou_top),
-            "top_fraction": top_fraction,
-        }
-
-
-
-
 def summarize_xai_comparisons(df_metrics,save_path=None):
     """
         For each pair—calculated separately for pred_cnn and true
@@ -735,6 +679,7 @@ def compute_stability_cnn(cfg,
         For EVERY row: explain again with a DIFFERENT seed and compare with the
         stored map (computed with cfg.SEED).
         rel_diff = max|a-b| / max|a|      rho = Spearman between the two maps
+        This functions runs only for pred_cnn to improve performance
     """
     alt_seed = cfg.SEED + 1 if alt_seed is None else alt_seed
     thr = cfg.LIME_SHAP_MAX_REL_DIFF  

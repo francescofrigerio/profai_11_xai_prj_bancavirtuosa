@@ -179,7 +179,7 @@
         "id_dataset": 7270,
         "y_true": 5,
         "y_pred": 8,
-        "y_pred_lr": 6
+        "y_pred_lr": 8
     },
     {
         "class": 5,

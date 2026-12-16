@@ -1020,7 +1020,7 @@ def run_generate_group_xai_2(cfg,
     with maps_path.open("w", encoding="utf-8") as f:
         json.dump( maps_payload,f,default=str,separators=(",", ":"))
     
-    logger.info("After json.dump maps_payload: %.1f s; file size %.1f MB",time.perf_counter() - t_dump,maps_path.stat().st_size / (1024 ** 2))
+    logger.debug("After json.dump maps_payload: %.1f s; file size %.1f MB",time.perf_counter() - t_dump,maps_path.stat().st_size / (1024 ** 2))
       
     del_path = out_path / "deletion_curves_all.json" 
     with del_path.open("w", encoding="utf-8") as f:
@@ -1036,7 +1036,7 @@ def run_generate_group_xai_2(cfg,
     #                                                                   indent=2,default=str), 
     #                                                         encoding="utf-8"
     #                                                         )   
-    logger.info("END write  deletion_curves_all json new version ")
+    logger.debug("END write  deletion_curves_all json new version ")
                                                                               
     return results_dest , records_dest , deletion_records
 
