@@ -344,7 +344,8 @@ def run_generate_group_xai(cfg, logger, model, device, techniques, lr, ctx, grou
                         }
     
     (out_path / f"stage2_results_{group}.json").write_text(json.dumps(results, 
-                                                                      indent=2, default=str))
+                                                                      # indent=2, 
+                                                                      default=str))
     return results, records
 
 
@@ -747,7 +748,7 @@ def run_generate_group_xai_1(cfg,
             }
     
     (out_path / f"stage2_compare1_results_{group}.json").write_text(json.dumps(results,
-                                                                                   indent=2, 
+                                                                                   # indent=2, 
                                                                                    default=str),
                                                                         encoding="utf-8"
                                                                         )
