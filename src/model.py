@@ -48,7 +48,7 @@ def check_model_params(cfg,logger,model):
 
     # for name, param in model.named_parameters():
     #    if param.requires_grad:
-    #        logger.info(f"{name} , {param.shape}")
+    #        logger.debug(f"{name} , {param.shape}")
 
 # Building
 def build_densenet(cfg,logger):

@@ -111,12 +111,12 @@ class LRBaseline:
 
 
         self.accuracy = accuracy_score(y_t, self.predict(X_t))
-        logger.info(f" test Accuracy (Logistic Regression): {self.accuracy}")
+        logger.debug(f" test Accuracy (Logistic Regression): {self.accuracy}")
         
         tag_diag = "LogisticRegression"
         low, high = cfg.THRESHOLDS["lr_expected_acc_range"]
 
-        logger.info( f"{tag_diag}: fit {self.diagnostics['fit_seconds']:.1f}s, "
+        logger.debug( f"{tag_diag}: fit {self.diagnostics['fit_seconds']:.1f}s, "
                      f"n_iter {self.diagnostics['n_iter']}, "
                      f"val acc {self.diagnostics['val_accuracy']:.4f}"
                     )
@@ -127,12 +127,12 @@ class LRBaseline:
                      f"consider raising LR_MAX_ITER (now {cfg.LR_MAX_ITER})"
                     )
         else:
-            logger.info(f"[OK] {tag_diag}: ConvergenceWarning=False")
+            logger.debug(f"[OK] {tag_diag}: ConvergenceWarning=False")
 
         # Validation accuracy
         acc = self.diagnostics["val_accuracy"]
         if low <= acc <= high:
-            logger.info( f"[OK] {tag_diag}: validation accuracy {acc:.4f} "
+            logger.debug( f"[OK] {tag_diag}: validation accuracy {acc:.4f} "
                          f"(expected ~0.92, range {low}-{high})"
                        )
         else:
@@ -141,13 +141,13 @@ class LRBaseline:
                        )
         # Classi
         if self.diagnostics["classes_ok"]:
-            logger.info(f"[OK] {tag_diag}: classes_ == 0..9 (coefficient rows aligned)")
+            logger.debug(f"[OK] {tag_diag}: classes_ == 0..9 (coefficient rows aligned)")
         else:
             logger.info(f"[FAIL] {tag_diag}: classes_ are not aligned with 0..9")
 
         # Altri warning
         for warning in self.diagnostics["other_warnings"]:
-            logger.info(f"[INFO] {tag_diag}: warning raised -> {warning}")
+            logger.debug(f"[INFO] {tag_diag}: warning raised -> {warning}")
 
 def fit_baseline_old(X_t, y_t, X_v , y_v, cfg , logger ) -> LRBaseline:
     """

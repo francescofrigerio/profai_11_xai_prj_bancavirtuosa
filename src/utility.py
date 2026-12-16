@@ -294,7 +294,7 @@ def load_images_balance_by_class(logger,
                 break
 
     tot_loaded = sum(len(v) for v in images_by_class.values())
-    logger.info("Caricate %d/%d immagini da %s", tot_loaded, target_total, path.name)
+    logger.debug("Caricate %d/%d immagini da %s", tot_loaded, target_total, path.name)
     return images_by_class
 
 def normalize_saliency_map(saliency_map: np.ndarray) -> np.ndarray:
@@ -691,8 +691,8 @@ def create_and_save_images_lists(logger,
     y_true = to_numpy(y_true)
     y_pred = to_numpy(y_pred)
     
-    logger.info(f"idx_dataset type before conversion: {type(idx_dataset)}")
-    logger.info(f"idx_dataset first element: {idx_dataset[0]}")
+    logger.debug(f"idx_dataset type before conversion: {type(idx_dataset)}")
+    logger.debug(f"idx_dataset first element: {idx_dataset[0]}")
 
     if y_true.ndim != 1 or y_pred.shape != y_true.shape or idx_dataset.shape != y_true.shape:
         raise ValueError(f"Attesi array 1D della stessa lunghezza, ottenuti "
@@ -756,10 +756,10 @@ def verify_output_files_exist(out_path: Path, cfg) -> bool:
 
 def print_inspect_function(logger,f_imported_defined):
     """
-        logger.info("Funzione: %s", make_gradcam_callback)
-        logger.info("Modulo: %s", make_gradcam_callback.__module__)logger.info("File: %s", inspect.getfile(make_gradcam_callback))
-        logger.info("Firma: %s", inspect.signature(make_gradcam_callback))
-        logger.info("Sorgente make_gradcam_callback:\n%s",inspect.getsource(make_gradcam_callback))    
+        logger.debug("Funzione: %s", make_gradcam_callback)
+        logger.debug("Modulo: %s", make_gradcam_callback.__module__)logger.info("File: %s", inspect.getfile(make_gradcam_callback))
+        logger.debug("Firma: %s", inspect.signature(make_gradcam_callback))
+        logger.debug("Sorgente make_gradcam_callback:\n%s",inspect.getsource(make_gradcam_callback))    
     """
     logger.info("Funzione: %s", f_imported_defined)
     logger.info("Modulo: %s", f_imported_defined.__module__)

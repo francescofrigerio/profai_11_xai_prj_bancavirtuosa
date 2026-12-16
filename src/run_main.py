@@ -661,7 +661,7 @@ def analysis_3_xai(cfg,
     # ERRORE BLOCCANTE
        
     for target_name in ("pred_cnn", "true"):
-        logger.info(f"start deletion curve graph {target_name} ")
+        logger.debug(f"start deletion curve graph {target_name} ")
         plot_deletion_curves_all(cfg,
                                 records=records_del,
                                 target=target_name,
@@ -767,7 +767,7 @@ def compare_3_xai(cfg,
         # compare cnn and lr 
         comparisons_cnn_lr = run_comparison_cnn_lr(cfg,val_loader_lr,_json_path,logger)  
         if len(comparisons_cnn_lr):
-            logger.info(f"start plot on  {_json_path}")
+            logger.debug(f"start plot on  {_json_path}")
             df_metrics = plot_spearman_vs_iou( cfg,
                                                f"{group} - ACCORDO LR CNN (Spearman e IoU top-k)", 
                                                 comparisons_cnn_lr,
@@ -1181,17 +1181,17 @@ def phase_1_train(cfg,
         np.savetxt(out_path / "confusion_densenet.csv", confusion(y_test_lr, y_pred_cnn, cfg.NUM_CLASSES), fmt="%d", delimiter=",")
         np.savetxt(out_path / "confusion_lr.csv", confusion(y_test_lr, y_pred_test_lr, cfg.NUM_CLASSES), fmt="%d", delimiter=",")
         
-        logger.info(f"\nDenseNet: val {val_acc_cnn:.4f}   | " \
+        logger.debug(f"\nDenseNet: val {val_acc_cnn:.4f}   | " \
                   f"test {test_accuracy_cnn:.4f} | " \
                   f"F1 {metrics['densenet']['test_macro_f1']:.4f} | {train_sec_cnn * 1000:.2f} ms/img")
             
-        logger.info(f"LR:       val {val_accuracy_lr:.4f}   | " \
+        logger.debug(f"LR:       val {val_accuracy_lr:.4f}   | " \
                   f"test {test_accuracy_lr:.4f} | " \
                   f"F1 {metrics['lr']['test_macro_f1']:.4f} | {train_sec_lr * 1000:.3f} ms/img")
             
-        logger.info(f"gap on test: {gap * 100:.2f} points | quadrants: {q}")
+        logger.debug(f"gap on test: {gap * 100:.2f} points | quadrants: {q}")
         # print(f"checkpoint: {info_cnn['path']}\n | total {time.time() - t_start:.0f}s")
-        logger.info(f"checkpoint: {info_cnn['path']}\n | total {time.perf_counter() - t_start:.0f}s")
+        logger.debug(f"checkpoint: {info_cnn['path']}\n | total {time.perf_counter() - t_start:.0f}s")
         return metrics
 
 def main(cfg=CONFIG, logger=LOGGER):
