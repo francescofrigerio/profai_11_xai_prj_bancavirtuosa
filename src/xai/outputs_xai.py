@@ -1632,15 +1632,14 @@ def plot_xai_comparison_statistics( cfg,
                 text_to_pdf_page( pdf,title=title,text="COMMENTO DEL GRAFICO",show_plot=False)
             
         
-        finally:
-            plt.close(fig) 
+    finally:
+        plt.close(fig) 
             
             
 def plot_cnn_lr_comparison_statistics(cfg,                            
                                       title,
                                       only_techniques=None,
                                       _csv_path=None,
-                                      only_techniques=None,
                                       save_path=None,
                                       pdf=None,
                                       show_plot=True,

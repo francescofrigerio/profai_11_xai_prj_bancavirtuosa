@@ -588,7 +588,7 @@ def compare_spatial_maps(map_a, map_b, top_fraction=0.10, mask=None):
     #        }
     out = {"spearman_abs": rho, 
            "iou_top": float(iou_top), 
-           "top_fraction": top_fraction
+           "top_fraction": top_fraction,
            "spearman_in_mask": None,
            "n_mask_pixels": None,
            "iou_top_in_mask": None

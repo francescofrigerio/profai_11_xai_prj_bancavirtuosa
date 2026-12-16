@@ -16,7 +16,8 @@ import numpy as np
 from matplotlib.figure import Figure
 from IPython.display import Image, display
 from xai.outputs_xai import plot_maps_grid , plot_deletion_curves ,plot_maps_grid_dinamic
-from xai.outputs_xai import format_json_xai_rows , inspect_digit_masks , format_json_xai_maps_rows
+from xai.outputs_xai import format_json_xai_rows , inspect_digit_masks
+from xai.outputs_xai import format_json_xai_maps_rows
 from outputs import to_python , to_json_value
 
 from config import CONFIG

@@ -8,11 +8,8 @@ from pathlib import Path
 
 from xai import TECHNIQUE_NAMES
 from xai.metrics_xai import compare_spatial_maps
-from utility import resize_map_to_28
-
-
-            
-            
+from utility import resize_map_to_28 , digit_mask , img28
+          
 def load_maps_cnn_for_pair(logger,row, technique_a, technique_b, target="pred_cnn"):
     """
         This function loads the 2 cnn maps of same sample and target
@@ -196,10 +193,7 @@ def run_comparison_cnn_lr(cfg, dataloader, json_path, logger, X_data=None, only_
         cnn_techniques = [ n for n in list(TECHNIQUE_NAMES)  if n != "saliency" ]
     
     
-    mask = None
-    if X_data is not None:
-        mask = digit_mask(img28(pos_expected, X_data, size=cfg.IMAGE_SIZE),
-                          cfg.MASK_THRESHOLD, cfg.MASK_DILATION)
+    
                           
     comparisons = []
 
@@ -223,7 +217,12 @@ def run_comparison_cnn_lr(cfg, dataloader, json_path, logger, X_data=None, only_
                 f"Il dataset alla posizione {pos_expected} restituisce "
                 f"index={dataset_index}, atteso {index}"
             )
-  
+
+        mask = None
+        if X_data is not None:
+            mask = digit_mask(img28(pos_expected, X_data, size=cfg.IMAGE_SIZE),
+                              cfg.MASK_THRESHOLD, cfg.MASK_DILATION)
+                
         maps_cnn = row.get("maps_cnn") or {}
         maps_lr = row.get("maps_lr") or {}
 
@@ -267,7 +266,7 @@ def run_comparison_cnn_lr(cfg, dataloader, json_path, logger, X_data=None, only_
             map_lr = load_maps_lr_for_target(row, target=target_lr)
             # maps already on 28x28
             # map_lr = resize_map_to_28(map_lr)
-            for technique_cnn in (only_techniques or cnn_techniques)
+            for technique_cnn in (only_techniques or cnn_techniques):
                 map_cnn = load_maps_cnn_for_technique(row,
                                                       technique=technique_cnn,
                                                       target=target_cnn,

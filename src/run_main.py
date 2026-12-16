@@ -798,8 +798,8 @@ def compare_3_xai(cfg,
                                               only_techniques=only_techs,
                                               _csv_path=out_path / f"comparison_stats_{group}_cnn_lr.csv",
                                               save_path=out_path / f"comparison_stats_{group}_cnn_lr",
-                                              pdf=pdf_report, s
-                                              how_plot=True, 
+                                              pdf=pdf_report, 
+                                              show_plot=True, 
                                               show_text_in_pdf=False)
                                                                             
         logger.info(f"end {_json_path}") 
