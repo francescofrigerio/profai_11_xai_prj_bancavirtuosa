@@ -53,12 +53,13 @@ from xai.outputs_xai import plot_mask_sensitivity
 from xai.outputs_xai import plot_mask_sensitivity_frac_mask , plot_mask_sensitivity_all
 from xai.outputs_xai import plot_masks_for_image , plot_mask_metrics_all
 from xai.outputs_xai import plot_metrics_xai_all , plot_spearman_vs_iou 
-from xai.outputs_xai import plot_xai_comparison_statistics , plot_paired_bootstrap_comparisons
+from xai.outputs_xai import plot_xai_comparison_statistics , plot_cnn_lr_comparison_statistics
+from xai.outputs_xai import plot_paired_bootstrap_comparisons 
 from xai.outputs_xai import inspect_digit_masks , plot_deletion_curves_all
 from xai.outputs_xai import plot_ig_completeness_errors , plot_stability_group
 from xai.compare_xai import run_comparison_maps_cnn , run_comparison_cnn_lr 
 from xai.compare_xai import paired_bootstrap_shap
-from xai.metrics_xai import summarize_xai_comparisons
+from xai.metrics_xai import summarize_xai_comparisons , summarize_cnn_lr_comparisons
 
 from xai import build_techniques
 from xai.shap_explainer import make_background
@@ -738,56 +739,70 @@ def compare_3_xai(cfg,
     active_groups = GROUP_SETS_BY_MODE[selected_mode]
     logger.debug("Selezione gruppi XAI attiva: mode=%s -> %s", selected_mode, list(active_groups.keys()))
     
+    only_techs=("gradcam","integrated_gradients","shap")
+                                                                   
     for group in active_groups:     
         _json_path = out_path / f"stage2_maps_{group}.json"  
-        logger.debug(f"start {_json_path}")
+        logger.info(f"start {_json_path}")
         
         # compare Integrated Gradients Shap ecc
         comparisons_maps_cnn = run_comparison_maps_cnn(cfg,val_loader_lr, _json_path,logger)
         if len(comparisons_maps_cnn):
+            logger.info(f"start plot_spearman_vs_iou {_json_path}")
             df_metrics = plot_spearman_vs_iou( cfg,
                                                 f"{group} - ACCORDO TRA MAPPE (Spearman e IoU top-k)", 
                                                 comparisons_maps_cnn,
+                                                comparison_mode="xai",
                                                 save_path=out_path / f"spearman_vs_iou_{group}_maps_cnn",
                                                 pdf=pdf_report,
                                                 show_plot=True, 
                                                 show_text_in_pdf=False ) 
                                   
             summarize_xai_comparisons(df_metrics,
-                                      save_path=out_path / f"xai_comparison_stats_{group}_maps_cnn.csv")  
+                                      save_path=out_path / f"comparison_stats_{group}_xai.csv")  
                                       
             plot_xai_comparison_statistics( cfg,
                                             f"Confronto statistico dell'accordo tra tecniche XAI - {group}",
-                                            _csv_path=out_path / f"xai_comparison_stats_{group}_maps_cnn.csv",
+                                            _csv_path=out_path / f"comparison_stats_{group}_xai.csv",
                                            save_path=out_path / f"xai_comparison_stats_{group}_maps_cnn",
                                            pdf=pdf_report,
                                            show_plot=True, 
                                            show_text_in_pdf=False)
             
         # compare cnn and lr 
-        comparisons_cnn_lr = run_comparison_cnn_lr(cfg,val_loader_lr,_json_path,logger)  
+        logger.info(f"start run_comparison_cnn_lr {_json_path}")
+        comparisons_cnn_lr = run_comparison_cnn_lr(cfg,val_loader_lr,
+                                                   _json_path,
+                                                   logger,
+                                                   X_data=X_val_lr, 
+                                                   only_techniques=only_techs)  
         if len(comparisons_cnn_lr):
-            logger.debug(f"start plot on  {_json_path}")
+            logger.info(f"start plot_spearman_vs_iou {_json_path}")
             df_metrics = plot_spearman_vs_iou( cfg,
                                                f"{group} - ACCORDO LR CNN (Spearman e IoU top-k)", 
                                                 comparisons_cnn_lr,
+                                                only_techniques=only_techs,
+                                                comparison_mode="cnn_lr",
                                                 save_path=out_path / f"spearman_vs_iou_{group}_cnn_lr",
                                                 pdf=pdf_report,
                                                 show_plot=True, 
                                                 show_text_in_pdf=False )  
                                    
-            summarize_xai_comparisons(df_metrics,
-                                      save_path=out_path / f"xai_comparison_stats_{group}_cnn_lr.csv")
-                                      
-            plot_xai_comparison_statistics( cfg,
-                                            f"Confronto statistico dell'accordo tra tecniche LR e CNN - {group}",
-                                            _csv_path=out_path / f"xai_comparison_stats_{group}_cnn_lr.csv",
-                                            save_path=out_path / f"xai_comparison_stats_{group}_cnn_lr",
-                                            pdf=pdf_report,
-                                            show_plot=True, 
-                                            show_text_in_pdf=False)
+            logger.info(f"start summarize_cnn_lr_comparisons {_json_path}")
+            summarize_cnn_lr_comparisons(df_metrics,
+                                             save_path=out_path / f"comparison_stats_{group}_cnn_lr.csv")
+                                                                     
+            logger.info(f"start plot_cnn_lr_comparison_statistics  {_json_path}")
+            plot_cnn_lr_comparison_statistics(cfg,                                  
+                                              f"Confronto statistico dell'accordo tra tecniche LR e CNN - {group}",
+                                              only_techniques=only_techs,
+                                              _csv_path=out_path / f"comparison_stats_{group}_cnn_lr.csv",
+                                              save_path=out_path / f"comparison_stats_{group}_cnn_lr",
+                                              pdf=pdf_report, s
+                                              how_plot=True, 
+                                              show_text_in_pdf=False)
                                                                             
-        logger.debug(f"end {_json_path}") 
+        logger.info(f"end {_json_path}") 
          
     return 
 

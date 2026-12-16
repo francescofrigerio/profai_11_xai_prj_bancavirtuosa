@@ -1305,8 +1305,6 @@ def plot_masks_for_image (  json_path,
         fig.tight_layout()
 
         if save_path is not None:
-            # print("Save fig masks for image")
-            # fig.savefig(save_path, dpi=150, bbox_inches="tight")
             save_fig(fig,cfg,
                      save_path,
                      pdf=pdf, 
@@ -1318,7 +1316,7 @@ def plot_masks_for_image (  json_path,
         if show_text_in_pdf and pdf is not None:
             text_to_pdf_page( pdf,title=title,text="COMMENTO DEL GRAFICO",show_plot=False)
         
-    # return fig
+    
     finally:
         plt.close(fig) 
 
@@ -1348,6 +1346,7 @@ def plot_masks_for_image (  json_path,
 def plot_spearman_vs_iou(cfg,
                          title,
                          comparisons, 
+                         only_techniques=None,
                          comparison_mode="xai",
                          save_path=None,
                          pdf=None,
@@ -1357,13 +1356,15 @@ def plot_spearman_vs_iou(cfg,
     
     df = pd.DataFrame(comparisons)
 
-    # required = {"index", "pair", "spearman_abs", "iou_top"}
     required = {"index", "spearman_abs", "iou_top"}
     
     if comparison_mode == "xai":
         required.add("pair")
     elif comparison_mode == "cnn_lr":
         required.add("technique_cnn")
+        # required.add("spearman_in_mask")
+        # required.add("n_mask_pixels")
+        # required.add("iou_top_in_mask") 
     else:
         raise ValueError("comparison_mode deve essere 'xai' oppure 'cnn_lr'")
         
@@ -1373,6 +1374,11 @@ def plot_spearman_vs_iou(cfg,
 
     df = df.dropna(subset=["spearman_abs", "iou_top"])
 
+    if only_techniques:
+        col = "technique_cnn" if comparison_mode == "cnn_lr" else None
+        if col:
+            df = df[df[col].isin(only_techniques)]
+        
     if df.empty:
         raise ValueError("Nessun confronto valido da visualizzare")
 
@@ -1386,13 +1392,6 @@ def plot_spearman_vs_iou(cfg,
     if not targets:
         raise ValueError("Nessun target valido trovato")
       
-    # pairs = df["pair"].drop_duplicates().tolist()
-
-    # Palette comune: la stessa coppia mantiene lo stesso colore
-    # palette = dict(
-    #    zip(pairs, sns.color_palette("tab10", n_colors=len(pairs)))
-    #)
-
     fig = None
     # end adding 2 subplot
     
@@ -1406,10 +1405,10 @@ def plot_spearman_vs_iou(cfg,
 
         axes = axes.ravel()
         
+        # scatter 1
         for i, target in enumerate(targets):
             ax = axes[i]
 
-            # df_target = df[df["target"] == target]
             df_plot = ( df[df["target"] == target]
                             if target is not None
                             else df
@@ -1441,8 +1440,7 @@ def plot_spearman_vs_iou(cfg,
 
                 legend_title = "Tecnica CNN vs LR"
 
-            # ax.set_title(f"Target = {target}")
-            # Titolo del singolo subplot
+            # Title single subplot
             if target is not None:
                 ax.set_title(f"{title} — target={target}")
             else:
@@ -1458,13 +1456,39 @@ def plot_spearman_vs_iou(cfg,
                       bbox_to_anchor=(1.02, 1),
                       loc="upper left"
                   )
+        
+        
+        # scatter 2
+        has_mask = (comparison_mode == "cnn_lr"
+            and df["spearman_in_mask"].notna().any())
+        ncols = len(targets) * (2 if has_mask else 1)
+        fig, axes = plt.subplots(1, ncols, figsize=(8 * ncols, 6), squeeze=False)
+        axes = axes.ravel()
+
+        k = 0
+        for target in targets:
+            df_t = df[df["target"] == target] if target is not None else df
+            views = [("spearman_abs", "iou_top", "immagine intera")]
+            if has_mask:
+                views.append(("spearman_in_mask", "iou_top_in_mask", "dentro la cifra"))
+            for xcol, ycol, lab in views:
+                ax = axes[k]; k += 1
+                d = df_t.dropna(subset=[xcol, ycol])
+        
+                sns.scatterplot(data=d, x=xcol, y=ycol,
+                            hue="technique_cnn" if comparison_mode == "cnn_lr" else "pair",
+                            alpha=0.8, s=70, ax=ax)
+                        
+                ax.set_title(f"{title} - target={target} - {lab}")
+                ax.set_xlabel(xcol); ax.set_ylabel(ycol)
+                ax.set_xlim(-1, 1); ax.set_ylim(0, 1); ax.grid(True, alpha=0.3)
+                ax.legend(bbox_to_anchor=(1.02, 1), loc="upper left", fontsize=8)
             
         # Unique legend for both panel
         # handles, labels = axes[0].get_legend_handles_labels()
         fig.tight_layout()
         
         if save_path is not None:
-            # fig.savefig(f"{save_path}.png" , dpi=150, bbox_inches="tight")
             save_fig(fig,cfg,
                      f"{save_path}.png",
                      pdf=pdf, 
@@ -1473,10 +1497,6 @@ def plot_spearman_vs_iou(cfg,
                      bbox_inches="tight")
             df.to_csv(f"{save_path}.csv", index=False, encoding="utf-8")
 
-        # if show_plot:
-        #    plt.show()
-        # print(df)
-        
         if show_text_in_pdf and pdf is not None:
             text_to_pdf_page( pdf,title=title,text="COMMENTO DEL GRAFICO",show_plot=False)
         
@@ -1544,77 +1564,154 @@ def plot_xai_comparison_statistics( cfg,
     x = np.arange(len(pairs))
     width = 0.35
 
-    for col, (stat_name, spearman_col, iou_col) in enumerate(statistics):
+    try:
+        for col, (stat_name, spearman_col, iou_col) in enumerate(statistics):
 
-        for row, (metric_name, value_col) in enumerate([("Spearman", spearman_col),
+            for row, (metric_name, value_col) in enumerate([("Spearman", spearman_col),
                                                         ("IoU", iou_col)]):
-            ax = axes[row, col]
+                ax = axes[row, col]
 
-            for j, target in enumerate(targets):
+                for j, target in enumerate(targets):
 
-                subset = ( df[df["target"] == target]
-                           .set_index("pair")
-                           .reindex(pairs)
-                         )
+                    subset = ( df[df["target"] == target]
+                               .set_index("pair")
+                               .reindex(pairs)
+                             )
 
-                values = subset[value_col].to_numpy(dtype=float)
+                    values = subset[value_col].to_numpy(dtype=float)
 
-                offset = ( j - (len(targets) - 1) / 2 ) * width
+                    offset = ( j - (len(targets) - 1) / 2 ) * width
 
-                # row 0 haa "Spearman" on axis y and row 1 has "IoU"
-                ax.bar( x + offset,
+                    # row 0 haa "Spearman" on axis y and row 1 has "IoU"
+                    ax.bar( x + offset,
                         values,
                         width=width,
                         label=target
                       )
 
-            ax.set_title(f"{metric_name} - {stat_name}")
-            ax.set_xticks(x)
-            ax.set_xticklabels(pair_labels,
+                ax.set_title(f"{metric_name} - {stat_name}")
+                ax.set_xticks(x)
+                ax.set_xticklabels(pair_labels,
                               rotation=35,
                               ha="right",
                               fontsize=8
                           )
 
-            ax.grid(axis="y", alpha=0.3)
-            ax.set_axisbelow(True)
+                ax.grid(axis="y", alpha=0.3)
+                ax.set_axisbelow(True)
 
-            if col == 0:
-                ax.set_ylabel(metric_name)
+                if col == 0:
+                    ax.set_ylabel(metric_name)
 
-    # Titolo generale
-    fig.suptitle( title,
+        # Main Title
+        fig.suptitle( title,
                 fontsize=16,
                 fontweight="bold"
                 )
 
-    # Legenda unica
-    handles, labels = axes[0, 0].get_legend_handles_labels()
-    fig.legend( handles,
+        # Main Legend 
+        handles, labels = axes[0, 0].get_legend_handles_labels()
+        fig.legend( handles,
                 labels,
                 title="Target",
                 loc="upper right",
                 bbox_to_anchor=(0.99, 0.96)
             )
 
-    fig.tight_layout(rect=[0, 0, 0.96, 0.93])
+        fig.tight_layout(rect=[0, 0, 0.96, 0.93])
 
-    if save_path is not None:
-        # fig.savefig(f"{save_path}.png" , dpi=150, bbox_inches="tight")
-        save_fig(fig,cfg,
+        if save_path is not None:
+            save_fig(fig,cfg,
                      f"{save_path}.png",
                      pdf=pdf, 
                      show_plot=show_plot,
                      dpi=150, 
                      bbox_inches="tight")
         
-        if show_text_in_pdf and pdf is not None:
-            text_to_pdf_page( pdf,title=title,text="COMMENTO DEL GRAFICO",show_plot=False)
+            if show_text_in_pdf and pdf is not None:
+                text_to_pdf_page( pdf,title=title,text="COMMENTO DEL GRAFICO",show_plot=False)
+            
+        
+        finally:
+            plt.close(fig) 
+            
+            
+def plot_cnn_lr_comparison_statistics(cfg,                            
+                                      title,
+                                      only_techniques=None,
+                                      _csv_path=None,
+                                      only_techniques=None,
+                                      save_path=None,
+                                      pdf=None,
+                                      show_plot=True,
+                                      show_text_in_pdf=False):
+    """
+        Bar plots of the summary statistics of the CNN vs LR agreement.
+        Rows: Spearman, IoU (+ in-mask versions if present). Columns: mean, median, std, IQR.
+    """
+    if _csv_path is None:
+        raise ValueError("File csv non passato in input")
+
+    df = pd.read_csv(_csv_path)
+    if only_techniques:
+        df = df[df["pair"].str.contains("|".join(only_techniques))]
+    if df.empty:
+        raise ValueError("Nessun dato da visualizzare dopo il filtro")
+
+    targets = [t for t in ("pred_cnn", "true") if t in df["target"].unique()]
+    pairs = df["pair"].drop_duplicates().tolist()
+    pair_labels = [p.replace("_", " ").replace(" vs ", "\nvs\n") for p in pairs]
+
+    metrics = [("Spearman", "spearman"), ("IoU", "iou")]
+    if "spearman_in_mask_mean" in df.columns:
+        metrics += [("Spearman in-mask", "spearman_in_mask"),
+                    ("IoU in-mask", "iou_in_mask")]
+    stat_suffix = [("Media", "mean"), ("Mediana", "median"),
+                   ("Deviazione standard", "std"), ("IQR (Q75 - Q25)", "IQR")]
+
+    x = np.arange(len(pairs))
+    width = 0.8 / max(len(targets), 1)
+
+    fig, axes = plt.subplots(len(metrics), len(stat_suffix),
+                             figsize=(22, 5 * len(metrics)), squeeze=False)
+    try:
+        for col, (stat_name, suf) in enumerate(stat_suffix):
+            for row, (metric_name, prefix) in enumerate(metrics):
+                ax = axes[row, col]
+                value_col = f"{prefix}_{suf}"
+
+                for j, target in enumerate(targets):
+                    subset = (df[df["target"] == target]
+                              .set_index("pair").reindex(pairs))
+                    if value_col not in subset.columns:
+                        continue
+                    offset = (j - (len(targets) - 1) / 2) * width
+                    ax.bar(x + offset, subset[value_col].to_numpy(dtype=float),
+                           width=width, label=target)
+
+                ax.set_title(f"{metric_name} - {stat_name}")
+                ax.set_xticks(x)
+                ax.set_xticklabels(pair_labels, rotation=35, ha="right", fontsize=8)
+                ax.grid(axis="y", alpha=0.3)
+                ax.set_axisbelow(True)
+                if col == 0:
+                    ax.set_ylabel(metric_name)
+
+        fig.suptitle(title, fontsize=16, fontweight="bold")
+        handles, labels = axes[0, 0].get_legend_handles_labels()
+        fig.legend(handles, labels, title="Target",
+                   loc="upper right", bbox_to_anchor=(0.99, 0.96))
+        fig.tight_layout(rect=[0, 0, 0.96, 0.93])
+
+        if save_path is not None:
+            save_fig(fig, cfg, f"{save_path}.png", pdf=pdf,
+                     show_plot=show_plot, dpi=150, bbox_inches="tight")
+            if show_text_in_pdf and pdf is not None:
+                text_to_pdf_page(pdf, title=title,
+                                 text="COMMENTO DEL GRAFICO", show_plot=False)
+    finally:
+        plt.close(fig)
                     
-    # plt.show()
-    
-    
-    
 def plot_paired_bootstrap_comparisons( cfg,
                                       ci_gain,
                                       ci_auc,

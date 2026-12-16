@@ -171,7 +171,7 @@ def load_maps_lr_for_target(row, target="true"):
 
     return np.asarray(maps_lr[target], dtype=float)
         
-def run_comparison_cnn_lr( cfg,dataloader,json_path,logger):
+def run_comparison_cnn_lr(cfg, dataloader, json_path, logger, X_data=None, only_techniques=None):
     """
         Compare each cnn map with lr map upon the same sample
         
@@ -195,6 +195,12 @@ def run_comparison_cnn_lr( cfg,dataloader,json_path,logger):
     if cfg.SALIENCY_DISABLE:
         cnn_techniques = [ n for n in list(TECHNIQUE_NAMES)  if n != "saliency" ]
     
+    
+    mask = None
+    if X_data is not None:
+        mask = digit_mask(img28(pos_expected, X_data, size=cfg.IMAGE_SIZE),
+                          cfg.MASK_THRESHOLD, cfg.MASK_DILATION)
+                          
     comparisons = []
 
     for row in data.get("images", []):
@@ -261,15 +267,12 @@ def run_comparison_cnn_lr( cfg,dataloader,json_path,logger):
             map_lr = load_maps_lr_for_target(row, target=target_lr)
             # maps already on 28x28
             # map_lr = resize_map_to_28(map_lr)
-        
-            for technique_cnn in cnn_techniques:
+            for technique_cnn in (only_techniques or cnn_techniques)
                 map_cnn = load_maps_cnn_for_technique(row,
                                                       technique=technique_cnn,
                                                       target=target_cnn,
                                                   )
                 # convert maps xai to 28x28
-                map_cnn = resize_map_to_28(map_cnn)
-
                 map_cnn = resize_map_to_28(map_cnn)
 
                 if map_cnn.shape != map_lr.shape:
@@ -279,10 +282,11 @@ def run_comparison_cnn_lr( cfg,dataloader,json_path,logger):
     
                 logger.debug(f" before compare_spatial_maps {target_cnn} {target_lr} {target_label} ")
                 
-                result = compare_spatial_maps( map_cnn,
-                                                map_lr,
-                                                top_fraction=cfg.TOPK_FRACTION,
-                                            )
+                result = compare_spatial_maps(map_cnn, 
+                                              map_lr, 
+                                              top_fraction=cfg.TOPK_FRACTION, 
+                                              mask=mask)
+                
                 logger.debug(f" after compare_spatial_maps {target_cnn} {target_lr} {target_label} ")
 
                 comparisons.append({

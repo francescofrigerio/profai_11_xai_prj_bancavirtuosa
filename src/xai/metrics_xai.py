@@ -539,10 +539,8 @@ def deletion_metrics_from_maps(score_fn,
             }
     return metrics, meta
     
-    
 
-
-def compare_spatial_maps(map_a, map_b, top_fraction=0.10):
+def compare_spatial_maps(map_a, map_b, top_fraction=0.10, mask=None):
     """
         This function accepts xai map and compare what i wish
         for example spearman vs iou. 
@@ -584,11 +582,91 @@ def compare_spatial_maps(map_a, map_b, top_fraction=0.10):
     union = top_a | top_b
     iou_top = len(top_a & top_b) / len(union) if union else 0.0
 
-    return { "spearman_abs": rho,
-             "iou_top": float(iou_top),
-             "top_fraction": top_fraction,
+    # return { "spearman_abs": rho,
+    #          "iou_top": float(iou_top),
+    #          "top_fraction": top_fraction,
+    #        }
+    out = {"spearman_abs": rho, 
+           "iou_top": float(iou_top), 
+           "top_fraction": top_fraction
+           "spearman_in_mask": None,
+           "n_mask_pixels": None,
+           "iou_top_in_mask": None
            }
+    
+    if mask is not None:
+        mask = np.asarray(mask, dtype=bool)
+        if mask.shape != a.shape:
+            raise ValueError(f"Maschera {mask.shape} diversa dalle mappe {a.shape}")
+        ai, bi = a_abs.reshape(a.shape)[mask], b_abs.reshape(a.shape)[mask]
+        out["spearman_in_mask"] = (float("nan") if np.ptp(ai) == 0 or np.ptp(bi) == 0
+                                                else float(spearmanr(ai, bi).statistic))
+        
+        out["n_mask_pixels"] = int(mask.sum())
+        # IoU of the top-k computed INSIDE the mask (same fraction of the mask pixels)
+        k_in = max(1, math.ceil(top_fraction * ai.size))
+        ta = set(np.argpartition(ai, -k_in)[-k_in:])
+        tb = set(np.argpartition(bi, -k_in)[-k_in:])
+        out["iou_top_in_mask"] = len(ta & tb) / len(ta | tb)
+    
+    return out
+    
 
+def _stats(prefix, col):
+    """
+        return dict with statistic value and add prefix to the key
+    """
+    return {f"{prefix}_mean": (col, "mean"),
+            f"{prefix}_median": (col, "median"),
+            f"{prefix}_std": (col, "std"),
+            f"{prefix}_q05": (col, lambda x: x.quantile(0.05)),
+            f"{prefix}_q25": (col, lambda x: x.quantile(0.25)),
+            f"{prefix}_q75": (col, lambda x: x.quantile(0.75)),
+            f"{prefix}_q95": (col, lambda x: x.quantile(0.95))}
+
+def summarize_cnn_lr_comparisons(df_metrics, save_path=None):
+    """
+        For each pair—calculated separately for pred_cnn and true
+        this function computes the mean, median, standard deviation, 
+        and the 25/75 and 5/95 interquartile ranges for both the Spearman 
+        correlation and the IoU. 
+        This makes it possible to verify whether the trends 
+        observed in individual examples within the input file are indeed 
+        present across the entire sample. 
+        
+        Interpretation of metrics:
+        - Mean and median: the average level of agreement between the maps.
+        - Standard deviation: the degree of variation in agreement between the images.
+        - IQR (Interquartile Range): the dispersion of the middle 50% of the results.
+        - 5th–95th percentile range: the extent of variability within the middle 90% of the results.
+        
+        The median is particularly useful if there are any images with a correlation 
+        that differs significantly from the others, as it is less affected by extreme values.
+    """
+    df = df_metrics.copy()
+    cols = {"spearman": "spearman_abs", "iou": "iou_top",
+            "spearman_in_mask": "spearman_in_mask", "iou_in_mask": "iou_top_in_mask"}
+    
+    aggs = {"n": ("spearman_abs", "count")}
+    present = []
+    for prefix, col in cols.items():
+        if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors="coerce")   # None -> NaN
+            if df[col].notna().any():
+                aggs.update(_stats(prefix, col))
+                present.append(prefix)
+    if "n_mask_pixels" in df.columns:
+        df["n_mask_pixels"] = pd.to_numeric(df["n_mask_pixels"], errors="coerce")
+        aggs["n_mask_pixels_mean"] = ("n_mask_pixels", "mean")
+
+    summary = df.groupby(["target", "pair"], observed=True).agg(**aggs).reset_index()
+    for p in present:
+        summary[f"{p}_IQR"] = summary[f"{p}_q75"] - summary[f"{p}_q25"]
+        
+    if save_path is not None:
+        summary.to_csv(save_path, index=False)
+    return summary
+    
 def summarize_xai_comparisons(df_metrics,save_path=None):
     """
         For each pair—calculated separately for pred_cnn and true
@@ -608,7 +686,6 @@ def summarize_xai_comparisons(df_metrics,save_path=None):
         The median is particularly useful if there are any images with a correlation 
         that differs significantly from the others, as it is less affected by extreme values.
     """
-
     grouped = df_metrics.groupby( ["target", "pair"],
                                   observed=True
                               )
