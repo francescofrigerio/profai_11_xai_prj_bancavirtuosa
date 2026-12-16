@@ -110,7 +110,7 @@ class ConfigConstantsDefault:
     LIME_GRID_CELLS: int = 8             
     SHAP_NUM_BACKGROUND: int = 50
     # gradient samples of Gradient SHAP;
-    SHAP_NUM_SAMPLES: int = 1000  # 100 or 500 or 1000    
+    SHAP_NUM_SAMPLES: int = 500  # 100 or 500 or 1000    
     SHAP_BATCH_SIZE : int = 50  
     SALIENCY_DISABLE: bool = True         
 

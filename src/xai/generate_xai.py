@@ -607,7 +607,9 @@ def run_generate_group_xai_1(cfg,
     #            # Of the difference is less than RELU_MAX_REF_DIFF, 
     #            # the check is considered passed.
     #            stability_cnn[name] = {"max_abs_diff": diff, "ok": bool(diff <= cfg.RELU_MAX_REF_DIFF)}
-    stability_cnn = compute_stability_cnn(cfg, techniques, rows, device) if rows else {}
+    # stability_cnn = compute_stability_cnn(cfg, techniques, rows, device) if rows else {}
+    # filter only for images odd (0,2,4......) to improve the performance
+    stability_cnn = compute_stability_cnn(cfg, techniques, rows[::2], device) if rows else {}
     # MODIFICA 1
     
     #  generates map visualizations;
