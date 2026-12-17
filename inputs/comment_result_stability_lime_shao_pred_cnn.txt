@@ -1,0 +1,123 @@
+
+COMMEMTO PER SAMPLES SHAP = 100 , 500 , 1000
+Ho provato la generazione delle mappe xai con num_samples_shap=1000
+ma i tempi non sono accettabili (30 minuti per ogni gruppo)
+Ti allego il grafico della stability per il gruppo both_ok
+per num_shap_samples=1000 che puoi confrontare con quello
+precedente relativo a 100 samples.
+
+
+
+Sul grafico di stabilità
+
+Il grafico di stabilità ora funziona e lo Spearman è un numero per immagine.
+I valori sono:
+
+LIME: Spearman medio 0.55, rel_diff mediano 0.43.
+SHAP: Spearman medio 0.40, rel_diff mediano 0.71, con picchi sopra 1.
+
+Un rel_diff sopra 1 per SHAP significa che la differenza tra due seed supera il massimo della mappa stessa.
+ Il rumore di campionamento è quindi grande quanto il segnale, e tutte le 28 immagini sono sotto soglia
+ per entrambe le tecniche. Con una correlazione di rango di 0.4-0.55, una singola mappa di LIME o SHAP
+ riflette in parte il seed e non solo il modello.
+ Prima di fidarti dei confronti tra tecniche, conviene:
+
+aumentare SHAP_NUM_SAMPLES e LIME_NUM_SAMPLES;
+oppure mediare le mappe su più seed, e usare la media nei confronti.
+
+Prima di cambiare la soglia 0.10, ripeti il test dopo l'aumento dei campioni:
+a questi livelli di instabilità non è la soglia il problema.
+
+
+Quale parametro cambiare
+
+Aumenta SHAP, non ridurre LIME. Il tuo grafico mostra che SHAP è la tecnica più instabile (Spearman 0.40, rel_diff mediano 0.71), mentre LIME sta un po' meglio (0.55 e 0.43). Portare LIME a 500 peggiorerebbe una tecnica già instabile.
+
+Perché SHAP. Il rumore di campionamento di entrambe le tecniche scende circa come 1/vN. Con SHAP_NUM_SAMPLES=100 hai pochissime estrazioni per pixel, e GradientExplainer costa solo una passata forward/backward per campione, quindi alzarlo è economico. Se passi da 100 a 500, il rumore si riduce di circa 2,2 volte.
+Perché non ridurre LIME. Con una griglia 8×8 hai 64 coefficienti da stimare con 1000 campioni, cioè circa 15 per coefficiente. Sono già pochi: dimezzarli porta a circa 8. Se il tempo lo consente, vale la pena salire a 2000, non scendere.
+Come scegliere il valore. Non fissarlo a priori. Ripeti il test di stabilità su 8-10 immagini con SHAP_NUM_SAMPLES in {100, 300, 1000} e guarda dove lo Spearman smette di salire. Vale lo stesso per LIME con {1000, 2000}. Il valore giusto è quello oltre il quale il guadagno non giustifica il tempo.
+Aspettative realistiche. Anche con 5 volte i campioni, il rel_diff di SHAP scenderebbe da circa 0.7 a circa 0.3, ancora sopra la soglia 0.10. Il massimo punto-a-punto è una metrica severa su mappe granulose. Guarda quindi lo Spearman come criterio principale. Se resta sotto 0.8, la strada è mediare le mappe su più seed.
+Controllo aggiuntivo. Verifica anche la dimensione del background di SHAP: con pochi esempi, il rumore dipende anche da quello e non solo da nsamples.
+
+Background più piccolo. Se GradientExplainer
+usa un background grande, ridurlo velocizza ogni campione. Verifica la dimensione attuale, ma il rumore aumenta un po'.
+
+i parametri usati (SHAP=500, LIME=1000, seed alternativo, sottoinsieme di 14 immagini per gruppo);
+il criterio di stabilità dichiarato prima di guardare i risultati (ad esempio Spearman medio = 0.8);
+i risultati ottenuti, anche se non raggiungono il criterio, con i dati già in tuo possesso (SHAP 100 e 1000 campioni su both_ok)
+come riferimento;
+la conclusione: se lo Spearman resta sotto 0.8,
+le mappe di LIME e SHAP vanno lette come indicative,
+perché una singola esecuzione dipende in parte dal seed. I confronti
+tra tecniche e tra gruppi basati su di esse sono quindi esplorativi.
+
+
+ok però mi pare di capire convenga SHAP=500, LIME=1000 visto che il problema è avvicinarsi allo 0.8
+senza impiegare troppo tempo , quindi migliorando shap a scapito di Lime ,
+dichiarandolo nel report . Quindi se Shap supera stabilmente 0.8 abbiamo tolto rumore da shap e lo abbiamo lasciato in Lime .
+Da tenere conto che Shap è emersa la tecnica di riferimento dal punto di vista della deletion curve(fedeltà alla cnn) con 100 samples
+e anche la metrica con accordo + alto con un'altra mappa xai che Integrated Gradience.
+Rispetto alla regressione logistica
+invece shap non si accorda bene , mentre la lr si accorda bene con Integrated Gradience
+
+Mostrare grafico both_ok per 1000 samples su shap
+SHAP=500 e LIME=1000 è coerente con l'obiettivo.
+Aggiungo però alcune precisazioni, comprese due sulle affermazioni dei risultati, che non ho verificato.
+
+La scelta
+SHAP=500. Con 100 campioni lo Spearman era 0.40 e con 1000 era 0.83. A 500 mi aspetto un valore intermedio,
+probabilmente 0.7-0.8: è una stima,
+non una misura. Il rischio è che non superi 0.8 "stabilmente". Se finisce poco sotto, non è un fallimento:
+dichiaralo come risultato in trade off tra prestazioni e metrica.
+LIME=1000. Resta a 0.54 circa. Va detto chiaramente che LIME resta la tecnica rumorosa.
+Trasparenza. Riporta i tre punti SHAP (100, 500, 1000) e quello LIME (1000), con n=14 e il criterio dichiarato prima
+(Spearman medio = 0.8).
+Per 100 e 1000 hai misure su 28 immagini di both_ok, per 500 su 14 immagini di ogni gruppo: non sono perfettamente confrontabili,
+e va scritto.
+Cosa dimostra e cosa no. Se SHAP supera 0.8, hai ridotto il rumore di campionamento di SHAP. Non hai dimostrato
+che la mappa sia corretta, solo che è riproducibile.
+
+SHAP migliore sulla deletion. Nei dati iniziali (4 immagini per gruppo) il del_gain oscillava molto e IG aveva valori simili o migliori.
+Se ora con 28 immagini SHAP emerge, controlla che il vantaggio
+superi la variabilità per immagine (del_z, o la distribuzione), e che valga con entrambe
+le baseline (nera e sfocata dichiara scelta sfocata perchè lo sfondo
+del mnist è già nero).
+Ricorda inoltre che la deletion usava SHAP a 100 campioni:
+con 500 il risultato potrebbe cambiare, quindi va rigenerato con gli stessi parametri della stabilità.
+Accordo alto tra SHAP e IG. È plausibile, perché sono entrambe tecniche a gradiente con baseline. Non è però una prova che siano corrette:
+due metodi della stessa famiglia possono condividere gli stessi difetti.
+Vale anche per l'accordo IG-LR: IG con baseline nera è nullo sullo sfondo e concentrato sul tratto,
+come w * x della LR (anch'essa nulla dove x=0). Una parte dell'accordo può quindi essere strutturale.
+Per questo avevo proposto spearman_in_mask, che toglie l'effetto comune della cifra: se l'accordo IG-LR regge anche lì, è sostanza.
+SHAP e LR in disaccordo. Se SHAP vale 0.8 contro sé stessa tra seed, il massimo accordo possibile con un'altra tecnica
+è limitato dal suo rumore. Con 500 campioni parte del disaccordo può quindi essere rumore e non sostanza,
+ed è un altro motivo per rifare il confronto con i nuovi parametri.
+Cosa scriverei nel report
+Parametri e criterio (SHAP=500, LIME=1000, alt seed, 14 immagini per gruppo, Spearman = 0.8).
+Esito della stabilità per tecnica e gruppo.
+Le conclusioni sul confronto tra tecniche come esplorative, con LIME segnalata come instabile.
+I risultati su Grad-CAM, IG e Occlusion, che non hanno componente casuale, sono i più solidi.
+Il limite principale: pochi campioni per gruppo e un solo seed alternativo.
+
+
+Perché dentro la maschera. Su tutta l'immagine IG e LR sono entrambe nulle dove x=0, quindi sono correlate in parte per costruzione.
+Dentro la cifra quell'effetto sparisce e resta la domanda: tra i pixel del tratto, danno lo stesso ordine di importanza?
+Che cosa aspettarsi. Il valore in-mask sarà più basso di quello globale. Se resta moderato-alto,
+l'accordo è sostanziale. Se crolla vicino a 0, l'accordo visivo era in gran parte l'effetto "cifra".
+Il termine di paragone. Confronta spearman_in_mask di IG-LR con quello di SHAP-LR, Occlusion-LR e Grad-CAM-LR.
+Senza un riferimento un numero come 0.3 non dice se è alto o basso. Per Grad-CAM, che è 4×4 ingrandita,
+il confronto in-mask è dominato dalla risoluzione, quindi leggilo con cautela.
+Pareggi. Dentro la maschera IG ha pochi zeri, ma per LIME (griglia 8×8) e Grad-CAM ci sono molti valori uguali.
+spearmanr gestisce i pareggi col rango medio, quindi il valore è corretto, ma la correlazione massima raggiungibile è più bassa.
+Segno. Usi abs, quindi misuri dove guardano i due modelli,
+non se concordano sul segno. Per IG contro LR, che hanno entrambe segno, puoi aggiungere una variante con le mappe con segno
+(stessa funzione senza np.abs) per vedere se concordano su evidenza a favore e contro.
+Campione. Con 28 immagini per gruppo, riporta media e mediana e guarda la distribuzione per immagine, non solo il valore medio.
+Dichiara il controllo come esplorativo.
+Lasciamo nel controllo anche SHAP e Grad-CAM, perché serve un termine di paragone (vedi sotto).:wq
+
+
+
+
+mostrare solo nel pdf il file png del grafico di stabilita con spearman medio = 0.83 nel caso di shap anum samples = 1000 immagini
+ma impiega 1 h per un solo gruppo che diventano 4ore per tutti i gruppo che è un tempo non accettabile
