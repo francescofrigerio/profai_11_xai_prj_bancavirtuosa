@@ -1,0 +1,30 @@
+Fase 3 sezione 2 : Il dataset MNIST	            
+
+COMPITO:
+Aggiungere breve descrizione del dataset originale MNIST(Origine, caratteristiche e struttura del dataset)
+
+
+Fase 3 sezione 3 : La preparazione dei dati
+Adattamento delle immagini del dataset MNIST 
+per Logistic Regression e DenseNet121, con spiegazione accessibile delle trasformazioni.
+
+COMPITO:
+Aggiungere breve descrizione dell'adattamento dei dati originali del MNIST
+secondo il codice della funzione load_dataset  per i tre modelli utilizzati dal progetto: 
+    - baseline regressione logistica .
+    . rete convoluzionale DenseNet121 . 
+    - modello spiegabile per costruzione sempre di tipo regressione logistica.
+     
+
+COMPITO:
+Aggiungere breve descrizione dell'adattamento dei dati originali del MNIST per un modello classico di Logistic Regression
+secondo il codice della funzione load_dataset + data_input_lr
+
+
+
+Fase 3 sezione 4 : Modelli e valutazione	         
+Descrizione sintetica di DenseNet121 baseline LR
+
+COMPITO:
+Aggiungere breve descrizione del modello pretrainato DenseNet121
+Aggiungere breve descrizione del modello di Regressione Logistica si sklearn

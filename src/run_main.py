@@ -916,7 +916,7 @@ def phase_3_xai( cfg,
     # e passerai pdf=pdf, show_plot=False quando vuoi solo il PDF senza intasare Colab.
     # EXPLORE AND COMPARE
         if cfg.SECTION_DISPLAY_ON:
-            content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE3_XAI)
+            content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE3_XAI_1)
             section_display_content("Fase3:Analisi e Comparazione Xai", 
                                     content_html=content_html,
                                     content_txt=content_txt,
@@ -924,28 +924,37 @@ def phase_3_xai( cfg,
                                     show_plot=True, 
                                     show_text_in_pdf=True
                                     )
+            
    
         x_data , y_data , idx_val , dataloader_lr = None , None , None , None
                      
         if cfg.FLAG_PHASE3_ANALYSIS_ACTION: # fix to True in prod
     
             if cfg.SECTION_DISPLAY_ON:
-                content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_ANALYSIS_XAI_1)
-                section_display_content("Fase3:Inizio Analisi Xai", 
+                content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE3_XAI_2)
+                section_display_content("Fase3:Analisi e Comparazione Xai", 
                                         content_html=content_html,
                                         content_txt=content_txt,
                                         pdf=pdf_report,
                                         show_plot=True, 
                                         show_text_in_pdf=True
                                         )
-            
+                content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE3_XAI_3)
+                section_display_content("Fase3:Analisi e Comparazione Xai", 
+                                        content_html=content_html,
+                                        content_txt=content_txt,
+                                        pdf=pdf_report,
+                                        show_plot=True, 
+                                        show_text_in_pdf=True
+                                        )
+                
             analysis_3_xai(cfg,logger,inp_path,out_path,x_data,idx_val,dataloader_lr,pdf_report)
 
             if cfg.SECTION_DISPLAY_ON:
-                content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_ANALYSIS_XAI_2)
+                content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE3_XAI_4)
                 section_display_content("Fase3:Fine Analisi Xai", 
                                         content_html=content_html,
-                                        content_txt=content_txt,
+                                        content_txt=content_txt
                                         pdf=pdf_report,
                                         show_plot=True, 
                                         show_text_in_pdf=True
@@ -954,7 +963,7 @@ def phase_3_xai( cfg,
         if cfg.FLAG_PHASE3_COMPARE_ACTION: # fix to True in prod
         
             if cfg.SECTION_DISPLAY_ON:
-                content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_COMPARE_XAI_1)
+                content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE3_XAI_5)
                 section_display_content("Fase3:Confronti Xai", 
                                         content_html=content_html,
                                         content_txt=content_txt,
@@ -967,7 +976,7 @@ def phase_3_xai( cfg,
         
         
             if cfg.SECTION_DISPLAY_ON:
-                content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_COMPARE_XAI_2)
+                content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE3_XAI_6)
                 section_display_content("Fase2:Confronti Xai", 
                                         content_html=content_html,
                                         content_txt=content_txt,
