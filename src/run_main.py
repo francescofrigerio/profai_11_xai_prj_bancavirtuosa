@@ -138,7 +138,13 @@ def generate_2_xai( cfg,
     if len(list_img) == 0 :
         raise ValueError("list_img non può essere vuota")
 
-    callback = make_gradcam_callback(cfg,val_loader_cnn, device, out_path , list_img , logger)
+    callback = make_gradcam_callback(cfg,
+                                      val_loader_cnn, 
+                                      device, 
+                                      out_path , 
+                                      list_img , 
+                                      logger,
+                                      pdf_report )
                                       
     # Cnn DenseNet
     model , info_cnn , history = get_trained_model(cfg,
@@ -157,9 +163,7 @@ def generate_2_xai( cfg,
     # here we verifiy the alignment
     # It works because because valloader_lr e valloader_cnn has shuffle=False
     # not works :TypeError list indices must be integers or slices, not str
-    # require((idx_val_lr == history['idx_val']).all(),f"Attenzione!! 1 indici non allineati tra cnn ed lr")
     require((idx_val_lr == idx_val_cnn).all(),f"Attenzione!! 2 indici non allineati tra cnn ed lr")
-    # assert (y_val_lr == y_true_cnn_val).all()
     quadrants_info = save_quadrant_balance_to_json( cfg,
                                                     logger, 
                                                     y_val_lr,
@@ -167,12 +171,13 @@ def generate_2_xai( cfg,
                                                     y_pred_cnn_val,
                                                     # history['y_pred_val'], 
                                                     idx_val_lr,
-                                                    cfg.CHECK_CLASSES, 
                                                     out_path )
     
     plot_quadrants_balance_info(out_path / "quadrants_distribution.png", 
                                     quadrants_info, 
-                                    logger)
+                                    logger,
+                                    pdf=pdf_report,
+                                    show_plot=True )
 
     list_img_ok = load_images_by_class(logger,out_path / cfg.FILE_IMG_LR_KO,n_images_for_class = cfg.NUM_IMAGES_LOAD_FOR_CLASS)
     
@@ -229,14 +234,15 @@ def generate_2_xai( cfg,
 
         logger.debug("START run_generate_group_xai_1 ")
         results_1, records_1 , source_row_1 = run_generate_group_xai_1( cfg, 
-                                                                          logger, 
-                                                                          model, 
-                                                                          device,
-                                                                          techniques,
-                                                                          lr, 
-                                                                          ctx_param_dict,
-                                                                          group,
-                                                                          list_images ) 
+                                                                        logger, 
+                                                                        model, 
+                                                                        device,
+                                                                        techniques,
+                                                                        lr, 
+                                                                        ctx_param_dict,
+                                                                        group,
+                                                                        list_images,
+                                                                        pdf_report ) 
                                                             
         all_results_1[group] = results_1
         all_records_1 += records_1
@@ -246,7 +252,10 @@ def generate_2_xai( cfg,
                              save_path=out_path / f"stability_lime_shap_pred_cnn_{group}.png", 
                              target="pred_cnn",
                              tech_names=("lime", "shap"), 
-                             log_rel=False
+                             log_rel=False,
+                             pdf=pdf_report,
+                             show_plot=True, 
+                             show_text_in_pdf=False
                              )
                         
         logger.debug("START run_generate_group_xai_2 ")
@@ -270,7 +279,10 @@ def generate_2_xai( cfg,
                                                         group_order=("both_ok", "lr_ko_cnn_ok", "lr_ok_cnn_ko", "both_ko"),
                                                         # group_order=active_groups,
                                                         log_y=False,
-                                                        save_path=out_path / f"ig_completeness_errors_{group}.png"
+                                                        save_path=out_path / f"ig_completeness_errors_{group}.png",
+                                                        pdf=pdf_report,
+                                                        show_plot=True, 
+                                                        show_text_in_pdf=False
                                                         )
 
     if ig_summary is not None:
@@ -287,20 +299,7 @@ def generate_2_xai( cfg,
             w = csv.DictWriter(f, fieldnames=list(all_records_2[0]))
             w.writeheader()
             w.writerows(all_records_2)
-            
-    logger.info(f"START write records_del num elementi {len(records_del)} num chiavi {len(records_del[0])}")
-    if records_del:
-        logger.info("START write  deletion_curves_all json new version ")
-        
-        print({r["group"] for r in records_del}, {r["target"] for r in records_del})
-        print(type(records_del[0]["curves"]["gradcam"]), len(records_del[0]["fractions"]))
-                                                          
-        # (out_path / "deletion_curves_all.json").write_text(json.dumps(to_python(records_del), 
-        #                                                               indent=2,default=str), 
-        #                                                     encoding="utf-8"
-        #                                                     )   
-        # logger.info("END write  deletion_curves_all json new version ")
-
+                                                                 
     return X_val_lr , y_val_lr ,idx_val_lr , val_loader_lr
 
 
@@ -320,6 +319,8 @@ def explore_2_xai( cfg,
           Not necessarily to the image's actual class.
         
         - For Integrated Gradients, it also saves the completeness error:
+        
+        This function is obsolete and was used for explore and debug
     """
     t_start = time.time()
     
@@ -378,11 +379,6 @@ def explore_2_xai( cfg,
                                             pretrained=flag_pretrained,
                                             epoch_callback=callback)
     
-    # here we verifiy the alignment
-    # It works because because valloader_lr e valloader_cnn has shuffle=False
-    # not works very well : TypeError list indices must be integers or slices, not str
-    # require((idx_val_lr == history['idx_val']).all(),f"Attenzione!! indici non allineati tra cnn ed lr")
-    
     list_img_ok = load_images_by_class(logger,out_path / cfg.FILE_IMG_LR_KO,n_images_for_class = cfg.NUM_IMAGES_LOAD_FOR_CLASS)
     list_img_ko = load_images_by_class(logger,out_path / cfg.FILE_IMG_CNN_KO,n_images_for_class = cfg.NUM_IMAGES_LOAD_FOR_CLASS)
 
@@ -428,6 +424,8 @@ def inspect_2_xai(cfg, x_data = None , y_data = None , idx_val = None , quantile
         The final print score is a useful estimate for selecting examples, 
         not a perfect measure of significance: it depends on the threshold.
         This function start selecting thin and thick examples.
+        
+        This function is disabled with cfg flag
     """
     
     # X_data, y_data, = ctx["X_data"], ctx["y_data"]
@@ -1120,7 +1118,8 @@ def phase_1_train(cfg,
                                      device, 
                                      out_path , 
                                      list_img , 
-                                     logger)
+                                     logger,
+                                     pdf_report )
                                     
         # Cnn DenseNet
         _ , info_cnn , history = get_trained_model(cfg,

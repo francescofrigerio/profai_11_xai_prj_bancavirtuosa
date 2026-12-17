@@ -378,7 +378,8 @@ def run_generate_group_xai_1(cfg,
                             lr, 
                             ctx, 
                             group, 
-                            list_images ):
+                            list_images,
+                            pdf_report=None ):
     """
         The general objective of the code is to compare XAI explanations produced 
         by different techniques, by examining two aspects:
@@ -570,7 +571,6 @@ def run_generate_group_xai_1(cfg,
             # It does not measure 
             # how “correct” the map is, nor the extent 
             # to which it aligns with LR.
-            # MODIFICA 2
             ig_pred = row["maps_cnn"]["pred_cnn"].get("integrated_gradients")
             if ig_pred is not None:
                 err = ig_pred.meta.get("completeness_error")
@@ -588,7 +588,6 @@ def run_generate_group_xai_1(cfg,
                     if err_value is not None:
                         row["ig_error_true"] = err_value
                         row["ig_unreliable_true"] = bool(err_value > ig_max)
-            # MODIFICA 2
 
             rows.append(row)
             logger.debug("[%s] idx %d pos %d true %d CNN %d LR %d",group, org_idx, position, true, pred_cnn,pred_lr)
@@ -598,40 +597,40 @@ def run_generate_group_xai_1(cfg,
     # Check whether LIME and SHAP produce the same explanation 
     # when run twice on the same image.
     
-    # MODIFICA 1
-    # stability_cnn = {} 
-    # if rows:
-    #     for name in ("lime", "shap"):
-    #        if name in techniques:
-    #            again = techniques[name].explain(first_input, rows[0]["pred_cnn"]).map
-    #            diff = float(np.abs(again - rows[0]["maps_cnn"]["pred_cnn"][name].map).max())
-    #            # Of the difference is less than RELU_MAX_REF_DIFF, 
-    #            # the check is considered passed.
-    #            stability_cnn[name] = {"max_abs_diff": diff, "ok": bool(diff <= cfg.RELU_MAX_REF_DIFF)}
-    # stability_cnn = compute_stability_cnn(cfg, techniques, rows, device) if rows else {}
     # filter only for images odd (0,2,4......) to improve the performance
     stability_cnn = compute_stability_cnn(cfg, techniques, rows[::2], device) if rows else {}
-    # MODIFICA 1
     
     #  generates map visualizations;
     label = GROUPS_RESULT_OK_KO[group]
     plot_maps_grid_dinamic(rows, "pred_cnn","maps_cnn", names_tech, cfg, X_data,
                    f"XAI validation [{label}] - explained: CNN PREDICTED class",
-                   out_path / f"maps_grid_{group}_pred_cnn.png", logger)
+                   out_path / f"maps_grid_{group}_pred_cnn.png", 
+                   logger,
+                   pdf=pdf_report,
+                   show_plot=True )
 
     plot_maps_grid_dinamic(rows, "pred_lr","maps_lr", names_tech, cfg, X_data,
                        f"XAI validation [{label}] - explained: LR PREDICTED class",
-                       out_path / f"maps_grid_{group}_pred_lr.png", logger)
+                       out_path / f"maps_grid_{group}_pred_lr.png", 
+                       logger,
+                       pdf=pdf_report,
+                       show_plot=True )
     
     if any("true" in r["maps_cnn"] for r in rows):
         plot_maps_grid_dinamic(rows, "true" , "maps_cnn", names_tech, cfg, X_data,
                    f"XAI validation [{label}] - explained: TARGET TRUE FROM CNN MAP ",
-                   out_path / f"maps_grid_{group}_cnn_true.png", logger)
+                   out_path / f"maps_grid_{group}_cnn_true.png", 
+                   logger,
+                   pdf=pdf_report,
+                   show_plot=True )
 
     if any("true" in r["maps_lr"] for r in rows):
             plot_maps_grid_dinamic(rows, "true","maps_lr", names_tech, cfg, X_data,
                        f"XAI validation [{label}] - explained: TARGET TRUE FROM LR MAP ",
-                       out_path / f"maps_grid_{group}_lr_true.png", logger)
+                       out_path / f"maps_grid_{group}_lr_true.png", 
+                       logger,
+                       pdf=pdf_report,
+                       show_plot=True )
             
     
     summary_cnn = {"pred_cnn": {}, "true": {}}
@@ -1033,10 +1032,6 @@ def run_generate_group_xai_2(cfg,
                             encoding="utf-8"
                             )
     
-    # (out_path / "deletion_curves_all.json").write_text(json.dumps(to_python(records_del), 
-    #                                                                   indent=2,default=str), 
-    #                                                         encoding="utf-8"
-    #                                                         )   
     logger.debug("END write  deletion_curves_all json new version ")
                                                                               
     return results_dest , records_dest , deletion_records

@@ -360,8 +360,7 @@ def plot_predict_info(y_true_,
     """
 
     
-    # if save_path is None:
-    #     save_path = Path(cfg.OUTPUT_DIR) / f"confusion_matrix_{suffix_file}_{str_train_test}.png"
+    
     # confusion_matrix
     cm = confusion_matrix(y_true_,y_pred_)
 
@@ -427,7 +426,7 @@ def plot_predict_info(y_true_,
         ax.bar_label(bars, fmt="%.3f", padding=3)
         save_path_f1_score = Path(cfg.OUTPUT_DIR) / f"f1_score_{suffix_file}_{str_train_test}.png"
         save_fig(fig,cfg,save_path_f1_score,pdf=pdf, show_plot=show_plot)
-    
+        
     finally:
         plt.close(fig)
     
@@ -524,7 +523,11 @@ def plot_quadrants_info(path , counts_info , logger):
     finally:
         fig.clear()
 
-def plot_quadrants_balance_info(path, counts_info, logger):
+def plot_quadrants_balance_info(path, 
+                                counts_info, 
+                                logger,
+                                pdf=None, 
+                                show_plot=True):
     """
         Two-panel chart:
         - Left: Available vs. Selected (logarithmic scale to allow for reading both)
@@ -563,11 +566,15 @@ def plot_quadrants_balance_info(path, counts_info, logger):
 
     try:
         fig.tight_layout()
-        fig.savefig(path, dpi=150)
-        try:
-            display(Image(str(path)))
-        except Exception:
-            logger.exception("Impossibile mostrare %s", path)
+        # fig.savefig(path, dpi=150)
+        # try:
+        #     display(Image(str(path)))
+        # except Exception:
+        #     logger.exception("Impossibile mostrare %s", path)
+        if save_path is not None:
+            save_fig(fig,cfg,save_path,pdf=pdf,show_plot=show_plot)
+                
     finally:
-        fig.clear()
+        # fig.clear()
+        plt.close(fig)
 

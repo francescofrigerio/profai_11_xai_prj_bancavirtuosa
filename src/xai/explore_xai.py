@@ -20,7 +20,13 @@ from constants import IMAGENET_MEAN_TRANSFORM , IMAGENET_STD_TRANSFORM , TITLES
 from xai import GradCamCaptum , build_techniques
 from xai.shap_explainer import make_background
 
-def make_gradcam_callback(cfg,dataloader, device, out_path , list_images , logger):
+def make_gradcam_callback(cfg,
+                          dataloader, 
+                          device, 
+                          out_path , 
+                          list_images , 
+                          logger,
+                          pdf_report=None):
     """
         Grad-CAM debug images of the first and last training epoch.
         The callback explains the PREDICTED class of the 10 fixed validation images 
@@ -53,7 +59,7 @@ def make_gradcam_callback(cfg,dataloader, device, out_path , list_images , logge
     # built once: original idx (saved in the json) -> position in the dataset
     idx_to_pos = dataset.idx_dataset_position()
 
-    def callback(model, epoch , flag_test=False):
+    def callback(model, epoch , flag_test=False , pdf=pdf_report ):
         logger.debug("Start Callback Grad-CAM epoch:%d",epoch)
         model.eval()
         explainer = GradCamCaptum(model, cfg)
@@ -61,93 +67,99 @@ def make_gradcam_callback(cfg,dataloader, device, out_path , list_images , logge
         n_images = len(list_images)
         fig = Figure(figsize=(2 * n_images, 4.4))
         axes = fig.subplots(2, n_images)
-        for i, id_class in enumerate(sorted(list_images.keys())):
-            # load_images_by_class return a list not a dict 
-            # so we add [0]    
-            item = list_images[id_class][0]
-            original_idx = item["id_dataset"]
-               
-            logger.debug("before read dataset on: %s", original_idx)
-            logger.debug("before read dataset on: %s", type(dataloader))
-            
-            # Dataset: allows access to an element using dataset[idx].
-            # DataLoader: returns batches of elements when iterated over.
-            # dataset = dataloader.dataset
-            # input_image, input_label, idx = dataset[idx_dataset]
-            if original_idx not in idx_to_pos:
-                raise KeyError(
-                    f"id_dataset {original_idx} not found in this dataset: "
-                    "json list and dataloader must use the same split (val/test)")
-            position = idx_to_pos[original_idx]
-
-            input_image, input_label, idx = dataset[position]
-            # This alerts if the JSON list and the dataloader 
-            # do not belong to the same split.
-            assert idx == original_idx   # sanity check
-
-            # Add batch dimension: (3, 128, 128) -> (1, 3, 128, 128)
-            input_img = input_image.unsqueeze(0).to(device)
-            logger.debug("input_image:%s",input_img.shape)
-               
-            with torch.no_grad():
-                # pred = int(model(input_img).argmax(1))
-                pred = int(model(input_img).argmax(dim=1).item())
-
-            # Thus, in the case of a 3 classified as an 8, the map highlights 
-            # the regions that support the prediction of an 8. 
-            # It does not necessarily show the regions that would 
-            # have allowed for the correct identification of the 3.
-            # Furthermore,  the brighter areas indicate greater activation relevant 
-            # to the chosen class—not a precise segmentation of the digit, 
-            # nor causal evidence of the decision-making process.
-            result = explainer.explain(input_img, pred)
-            
-            # Original Image
-            # axes[0, i].imshow(input_image.squeeze(0),cmap="gray")
-            # Reverse the ImageNet normalization 
-            # before displaying the image. 
-            # We don't should display the normalized tensor directly, 
-            # as the pixel scale will not correspond to that of a normal image.
-            mean = torch.tensor(IMAGENET_MEAN_TRANSFORM,
-                                device=input_image.device).view(3, 1, 1)
-
-            std = torch.tensor(IMAGENET_STD_TRANSFORM,
-                                device=input_image.device ).view(3, 1, 1)
-
-            image_display = (input_image * std + mean).clamp(0, 1)
-
-            # Display original grayscale image
-            axes[0, i].imshow(image_display.mean(dim=0).cpu().numpy(),cmap="gray")
-            axes[0, i].set_title(f"true {input_label} / pred {pred}",fontsize=8)
-               
-            # Grad-CAM
-            # pylint: disable=no-member
-            axes[1, i].imshow(result.map, cmap="viridis", interpolation="bilinear")
-               
-            for row in (0, 1):
-                axes[row, i].axis("off")
-
-        if (flag_test): 
-            fig.suptitle(f"Grad-CAM View Debug Validation, epoch {epoch+1}")
-        else:
-            fig.suptitle(f"Grad-CAM View Debug Test")
-        out_path.mkdir(parents=True, exist_ok=True)
         
-       
-        path_png = out_path / f"gradcam_debug_epoch{epoch}.png"
         try:
-            fig.savefig(path_png, dpi=100, bbox_inches="tight")
         
-            try:
-                # display(fig)
-                display(Image(str(path_png)))
-            except Exception:
-                logger.exception("Impossibile mostrare %s", path_png)
-        
+            for i, id_class in enumerate(sorted(list_images.keys())):
+                # load_images_by_class return a list not a dict 
+                # so we add [0]    
+                item = list_images[id_class][0]
+                original_idx = item["id_dataset"]
+                   
+                logger.debug("before read dataset on: %s", original_idx)
+                logger.debug("before read dataset on: %s", type(dataloader))
+                
+                # Dataset: allows access to an element using dataset[idx].
+                # DataLoader: returns batches of elements when iterated over.
+                # dataset = dataloader.dataset
+                # input_image, input_label, idx = dataset[idx_dataset]
+                if original_idx not in idx_to_pos:
+                    raise KeyError(
+                        f"id_dataset {original_idx} not found in this dataset: "
+                        "json list and dataloader must use the same split (val/test)")
+                position = idx_to_pos[original_idx]
+
+                input_image, input_label, idx = dataset[position]
+                # This alerts if the JSON list and the dataloader 
+                # do not belong to the same split.
+                assert idx == original_idx   # sanity check
+
+                # Add batch dimension: (3, 128, 128) -> (1, 3, 128, 128)
+                input_img = input_image.unsqueeze(0).to(device)
+                logger.debug("input_image:%s",input_img.shape)
+                   
+                with torch.no_grad():
+                    # pred = int(model(input_img).argmax(1))
+                    pred = int(model(input_img).argmax(dim=1).item())
+
+                # Thus, in the case of a 3 classified as an 8, the map highlights 
+                # the regions that support the prediction of an 8. 
+                # It does not necessarily show the regions that would 
+                # have allowed for the correct identification of the 3.
+                # Furthermore,  the brighter areas indicate greater activation relevant 
+                # to the chosen class—not a precise segmentation of the digit, 
+                # nor causal evidence of the decision-making process.
+                result = explainer.explain(input_img, pred)
+                
+                # Original Image
+                # axes[0, i].imshow(input_image.squeeze(0),cmap="gray")
+                # Reverse the ImageNet normalization 
+                # before displaying the image. 
+                # We don't should display the normalized tensor directly, 
+                # as the pixel scale will not correspond to that of a normal image.
+                mean = torch.tensor(IMAGENET_MEAN_TRANSFORM,
+                                    device=input_image.device).view(3, 1, 1)
+
+                std = torch.tensor(IMAGENET_STD_TRANSFORM,
+                                    device=input_image.device ).view(3, 1, 1)
+
+                image_display = (input_image * std + mean).clamp(0, 1)
+
+                # Display original grayscale image
+                axes[0, i].imshow(image_display.mean(dim=0).cpu().numpy(),cmap="gray")
+                axes[0, i].set_title(f"true {input_label} / pred {pred}",fontsize=8)
+                   
+                # Grad-CAM
+                # pylint: disable=no-member
+                axes[1, i].imshow(result.map, cmap="viridis", interpolation="bilinear")
+                   
+                for row in (0, 1):
+                    axes[row, i].axis("off")
+
+            # logger.info("End Callback Grad-CAM epoch: %d",epoch)
+            if ( flag_test ):
+                fig.suptitle(f"Grad-CAM View Debug Test")
+            else:
+                fig.suptitle(f"Grad-CAM View Debug Validation, epoch {epoch+1}")
+            
+            out_path.mkdir(parents=True, exist_ok=True)
+            
+           
+            path_png = out_path / f"gradcam_debug_epoch{epoch}.png"
+        # try:
+        #     fig.savefig(path_png, dpi=100, bbox_inches="tight")
+        # 
+        #     try:
+        #         display(Image(str(path_png)))
+        #     except Exception:
+        #         logger.exception("Impossibile mostrare %s", path_png)
+        # 
+            save_fig(fig,cfg,path_png,pdf=pdf, show_plot=show_plot)
         finally:
             # Figure delete refernce without pyplot
-            fig.clear()
-            del fig, axes
+            # fig.clear()
+            # del fig, axes
+            plt.close(fig)
 
         logger.debug("End Callback Grad-CAM saved: %s",path_png)
 

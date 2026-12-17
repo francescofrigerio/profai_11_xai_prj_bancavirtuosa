@@ -346,7 +346,8 @@ def get_trained_model(cfg,
     logger.debug(f"Accuracy (DenseNet Cnn): {test_accuracy}")
 
     if action == "load" and epoch_callback is not None :
-        epoch_callback(model,cfg.NUM_EPOCHS+1,flag_test=True)
+        # set test=True for pretrained only with load param
+        epoch_callback(model,cfg.NUM_EPOCHS+1,flag_test=pretrained)
         
     info = {
         "action": action, 

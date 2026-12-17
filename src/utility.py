@@ -194,13 +194,13 @@ def save_quadrant_balance_to_json(cfg,
                                   y_pred_lr, 
                                   y_pred_cnn, 
                                   idx, 
-                                  classes, 
                                   out_path ):
     """
         Save candidates for all quadrants with casual order (reproducibile)
         It maintain a large pool so it can select 
         n_images_for_class (5, 6, 7...) during load phase without reload json.
     """
+    classes = cfg.CHECK_CLASSES, 
     max_pool_per_class = max(cfg.XAI_IMAGES_FOR_CLASS, 20)
     y_true, y_pred_lr, y_pred_cnn, idx = map(np.asarray, (y_true, y_pred_lr, y_pred_cnn, idx))
 
