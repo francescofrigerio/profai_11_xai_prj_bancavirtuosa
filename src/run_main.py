@@ -904,6 +904,14 @@ def phase_3_xai( cfg,
          2 - compare images with Xai (valid for decision)
     """
 
+    # exit only if none action is active
+    if not cfg.FLAG_PHASE3_ANALYSIS_ACTION and not cfg.FLAG_PHASE3_COMPARE_ACTION:
+        if not cfg.FLAG_PHASE3_ANALYSIS_ACTION:
+            logger.warning(f"WARNING: PHASE3 ANALYSIS ACTION DISABLED!! ")  
+        if not cfg.FLAG_PHASE3_COMPARE_ACTION:
+            logger.warning(f"WARNING: PHASE3 COMPARE ACTION DISABLED!! ") 
+        return 
+        
     with PdfPages(Path(cfg.OUTPUT_DIR) / "3_summary_report.pdf") as pdf_report:
     # e passerai pdf=pdf, show_plot=False quando vuoi solo il PDF senza intasare Colab.
     # EXPLORE AND COMPARE
@@ -986,6 +994,10 @@ def phase_2_xai( cfg,
          4 - compare images with Xai (valid for decision)
     """
     
+    if not cfg.FLAG_PHASE2_GENERATE_ACTION:
+        logger.warning(f"WARNING: PHASE2 GENERATE ACTION DISABLED!! ")
+        return 
+        
     with PdfPages(Path(cfg.OUTPUT_DIR) / "2_generate_xai.pdf") as pdf_report:
         # EXPLORE AND COMPARE
         if cfg.SECTION_DISPLAY_ON:
@@ -1023,6 +1035,7 @@ def phase_1_train(cfg,
     metrics = {}
 
     if not cfg.FLAG_PHASE1_TRAINING_ACTION:
+        logger.warning(f"WARNING: PHASE1 TRAINING ACTION DISABLED!! ")
         return metrics
 
     with PdfPages(Path(cfg.OUTPUT_DIR) / "1_train_cnn.pdf") as pdf_report:
