@@ -10,6 +10,19 @@ GRAD CAM , OCCLUSION , LIME ,  SHAP , INTEGRATED GRADIENCE , REGRESSIONE LOGISTI
 
 5. analisi della localizzazione delle spiegazioni;
 
+DOMANDE A CUI DEVE RISPONDERE L'ANALISI:
+1) Le mappe evidenziano effettivamente la regione occupata dalla cifra? Controllo Visivo
+
+3) Parametrizzazione della maschera.
+La sensibilità della copertura indica che la sogliaA tra 0.1 e 0.2 ha un effetto limitato, 
+mentre una dilation pari a 1 amplia sensibilmente le regioni selezionate. 
+
+Si potrebbe adottare quindi threshold=0.1 e dilation=1 come configurazione operativa quando si desidera includere un margine attorno al tratto; 
+la scelta non è interpretata come ottimale in assoluto e le conclusioni sono limitate ai gruppi e alle immagini analizzati.
+
+Se invece l'obiettivo è mantenere maschere strette, la configurazione iniziale threshold=0.1, dilation=0 resta difendibile: le mask image mostrano 
+che la soglia cambia poco la copertura, mentre è la dilation a determinare la differenza sostanziale.
+
 Fase 3 sezione 5 :Metriche di localizzazione	
  Maschera, mask_fraction, mask_share e focus_ratio.
 Le mappe evidenziano effettivamente la regione occupata dalla cifra? 

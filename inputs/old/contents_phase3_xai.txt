@@ -61,18 +61,7 @@ del_auc L’asse verticale della curva è la probabilità residua e una discesa 
 6.2 Quanto è migliore la tecnica rispetto a una selezione casuale ? 
 del_gain 
 
-CONCLUSIONE PROVVISORIA(in attesa di modificare il grafico sul target aggregato)
 
-Nel riepilogo attuale, aggregato tra i target, 
-SHAP ha medie di del_auc inferiori alle altre tecniche, soprattutto in lr_ok_cnn_ko e both_ko; 
-anche del_gain medio è più positivo in alcuni gruppi. Questo è coerente con una deletion più efficace di SHAP in quei dati aggregati. 
-Le curve di both_ko che hai condiviso mostrano a loro volta una discesa marcata di SHAP in alcuni esempi.
-
-Non concluderei però che SHAP sia generalmente più fedele: le deviazioni standard sono ampie e, nel grafico corrente, 
-i due target sono mescolati. Dopo averli separati, verifica se il segnale si mantiene in entrambi 
-o se è concentrato in uno solo. La conclusione più solida, al momento, è che SHAP mostra un’indicazione favorevole 
-su questa specifica metrica, ma variabile tra campioni e non ancora sufficiente per stabilire 
-una superiorità generale.
 
 
 7. (accordo/disaccordo) In che misura le diverse tecniche concordano tra loro? agreement_spearman/top_k_iou	      
