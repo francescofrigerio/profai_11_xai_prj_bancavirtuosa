@@ -31,8 +31,8 @@ class ConfigConstantsDefault:
     """
         Global config. Replaces magic numbers with descriptive names.
     """
-    RUN_MODE: str = "train"             # "train" | "load"
-    RUN_PHASE: int = 9                  # 1 | 2 | 3 ..... | 9 
+    RUN_MODE: str = "train" # "train" | "load"
+    RUN_PHASE: int = 9    # all phase
     RUN_PHASE_1: int = 1  # training and test lr and cnn                
     RUN_PHASE_2: int = 2  # generate xai map , show xai map               
     RUN_PHASE_3: int = 3  # analysis and compare map xai and cnn with lr                                  

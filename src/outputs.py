@@ -523,7 +523,8 @@ def plot_quadrants_info(path , counts_info , logger):
     finally:
         fig.clear()
 
-def plot_quadrants_balance_info(path, 
+def plot_quadrants_balance_info(cfg,
+                                save_path, 
                                 counts_info, 
                                 logger,
                                 pdf=None, 

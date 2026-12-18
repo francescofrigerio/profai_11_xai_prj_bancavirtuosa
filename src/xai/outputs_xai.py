@@ -180,7 +180,7 @@ def plot_maps_grid_dinamic(rows,
                            path, 
                            logger, 
                            max_rows=10,
-                           pdf=pdf_report,
+                           pdf=None,
                            show_plot=True ):
     """
         Show maps xai on grid dinamic for max_rows

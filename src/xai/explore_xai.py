@@ -11,9 +11,12 @@ import torch
 import torch.nn.functional as F
 
 import numpy as np
+import matplotlib.pyplot as plt
 from matplotlib.figure import Figure
 from IPython.display import Image, display
 from utility import digit_mask , img28 , to_grid28
+from outputs import save_fig 
+
 
 from constants import IMAGENET_MEAN_TRANSFORM , IMAGENET_STD_TRANSFORM , TITLES
 
@@ -154,7 +157,8 @@ def make_gradcam_callback(cfg,
         #     except Exception:
         #         logger.exception("Impossibile mostrare %s", path_png)
         # 
-            save_fig(fig,cfg,path_png,pdf=pdf, show_plot=show_plot)
+        
+            save_fig(fig,cfg,path_png,pdf=pdf, show_plot=True)
         finally:
             # Figure delete refernce without pyplot
             # fig.clear()

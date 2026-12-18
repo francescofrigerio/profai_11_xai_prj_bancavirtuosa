@@ -173,11 +173,12 @@ def generate_2_xai( cfg,
                                                     idx_val_lr,
                                                     out_path )
     
-    plot_quadrants_balance_info(out_path / "quadrants_distribution.png", 
-                                    quadrants_info, 
-                                    logger,
-                                    pdf=pdf_report,
-                                    show_plot=True )
+    plot_quadrants_balance_info(cfg,
+                                out_path / "quadrants_distribution.png", 
+                                quadrants_info, 
+                                logger,
+                                pdf=pdf_report,
+                                show_plot=True )
 
     list_img_ok = load_images_by_class(logger,out_path / cfg.FILE_IMG_LR_KO,n_images_for_class = cfg.NUM_IMAGES_LOAD_FOR_CLASS)
     
@@ -958,7 +959,7 @@ def phase_3_xai( cfg,
                 content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE3_XAI_4)
                 section_display_content("Fase3:Fine Analisi Xai", 
                                         content_html=content_html,
-                                        content_txt=content_txt
+                                        content_txt=content_txt,
                                         pdf=pdf_report,
                                         show_plot=True, 
                                         show_text_in_pdf=True
