@@ -909,6 +909,8 @@ def phase_3_xai( cfg,
          2 - compare images with Xai (valid for decision)
     """
 
+    logger.info(f"start phase_3_xai 1 ")
+    
     # exit only if none action is active
     if not cfg.FLAG_PHASE3_ANALYSIS_ACTION and not cfg.FLAG_PHASE3_COMPARE_ACTION:
         if not cfg.FLAG_PHASE3_ANALYSIS_ACTION:
@@ -916,7 +918,9 @@ def phase_3_xai( cfg,
         if not cfg.FLAG_PHASE3_COMPARE_ACTION:
             logger.warning(f"WARNING: PHASE3 COMPARE ACTION DISABLED!! ") 
         return 
-        
+      
+    logger.info(f"start phase_3_xai 2 ")
+      
     with PdfPages(Path(cfg.OUTPUT_DIR) / "3_summary_report.pdf") as pdf_report:
     # e passerai pdf=pdf, show_plot=False quando vuoi solo il PDF senza intasare Colab.
     # EXPLORE AND COMPARE
@@ -935,6 +939,7 @@ def phase_3_xai( cfg,
                      
         if cfg.FLAG_PHASE3_ANALYSIS_ACTION: # fix to True in prod
     
+            logger.info(f"start phase_3_xai FLAG_PHASE3_ANALYSIS_ACTION ")
             if cfg.SECTION_DISPLAY_ON:
                 content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE3_XAI_2)
                 section_display_content("Fase3:Analisi e Comparazione Xai", 
