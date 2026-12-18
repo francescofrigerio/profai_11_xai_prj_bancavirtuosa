@@ -369,7 +369,7 @@ def plot_deletion_curves_all( cfg,
         along with the area representing one standard deviation; 
         the random baseline is also aggregated.
     """
-    print("start plot_deletion_curves_all matplotlib code ")
+    
     selected = [ r for r in records
                     if r["target"] == target
                 ]

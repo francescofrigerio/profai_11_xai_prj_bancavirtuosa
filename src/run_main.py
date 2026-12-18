@@ -658,31 +658,31 @@ def analysis_3_xai(cfg,
     
     
 
-    len_debug_1 = len(records_del[0]["fractions"])
-    len_debug_2 = len(records_del[0]["random_curve"])
-    len_debug_3 = len(records_del[0]["curves"])
-    logger.info(f"1 len_debug {len_debug_1} {len_debug_2} {len_debug_3} ")
+    # len_debug_1 = len(records_del[0]["fractions"])
+    # len_debug_2 = len(records_del[0]["random_curve"])
+    # len_debug_3 = len(records_del[0]["curves"])
+    # logger.info(f"1 len_debug {len_debug_1} {len_debug_2} {len_debug_3} ")
 
-    group_debug = {r.get("group") for r in records_del}
-    target_debug = {r.get("target") for r in records_del}
-    logger.info(f"1 group_debug={sorted(group_debug, key=str)} target_debug={sorted(target_debug, key=str)}")
+    # group_debug = {r.get("group") for r in records_del}
+    # target_debug = {r.get("target") for r in records_del}
+    # logger.info(f"1 group_debug={sorted(group_debug, key=str)} target_debug={sorted(target_debug, key=str)}")
 
-    type_debug = type(records_del[0]["curves"]["gradcam"])
-    logger.info(f"1 type_debug {type_debug}")
-    # move to generate phase in the next version
-    records_del = normalize_json_records(records_del)
+    # type_debug = type(records_del[0]["curves"]["gradcam"])
+    # logger.info(f"1 type_debug {type_debug}")
+    
+    # records_del = normalize_json_records(records_del)
+    # 
+    # len_debug_1 = len(records_del[0]["fractions"])
+    # len_debug_2 = len(records_del[0]["random_curve"])
+    # len_debug_3 = len(records_del[0]["curves"])
+    # logger.info(f"2 len_debug {len_debug_1} {len_debug_2} {len_debug_3} ")
 
-    len_debug_1 = len(records_del[0]["fractions"])
-    len_debug_2 = len(records_del[0]["random_curve"])
-    len_debug_3 = len(records_del[0]["curves"])
-    logger.info(f"2 len_debug {len_debug_1} {len_debug_2} {len_debug_3} ")
+    # group_debug = {r.get("group") for r in records_del}
+    # target_debug = {r.get("target") for r in records_del}
+    # logger.info(f"2 group_debug={sorted(group_debug, key=str)} target_debug={sorted(target_debug, key=str)}")
 
-    group_debug = {r.get("group") for r in records_del}
-    target_debug = {r.get("target") for r in records_del}
-    logger.info(f"2 group_debug={sorted(group_debug, key=str)} target_debug={sorted(target_debug, key=str)}")
-
-    type_debug = type(records_del[0]["curves"]["gradcam"])
-    logger.info(f"2 type_debug {type_debug}")
+    # type_debug = type(records_del[0]["curves"]["gradcam"])
+    # logger.info(f"2 type_debug {type_debug}")
     # ERRORE BLOCCANTE
        
     for target_name in ("pred_cnn", "true"):
@@ -933,7 +933,7 @@ def phase_3_xai( cfg,
                  inp_path,
                  out_path ) -> None :
     """
-         This function runs phase_2 as two steps
+         This function runs phase_3 as two steps
          1 - analysy compare metrics for group (valid for decision)
          2 - compare images with Xai (valid for decision)
     """
@@ -1021,7 +1021,7 @@ def phase_3_xai( cfg,
 
             if cfg.SECTION_DISPLAY_ON:
                 content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE3_XAI_6)
-                section_display_content("Fase2:Confronti Xai", 
+                section_display_content("Fase3:Confronti Xai", 
                                         content_html=content_html,
                                         content_txt=content_txt,
                                         pdf=pdf_report,

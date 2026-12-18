@@ -2,11 +2,54 @@ Fase 3 sezione 2 : Il dataset e i modelli Utilizzati
 
 COMPITO:
 Aggiungere breve descrizione del dataset originale MNIST(Origine, caratteristiche e struttura del dataset)
-
+La descrizione del MNIST dovrebbe includere:
+- origine del dataset;
+- 70.000 immagini di cifre manoscritte;
+- immagini in scala di grigi di 28 × 28 pixel;
+- 10 classi, corrispondenti alle cifre da 0 a 9;
+- suddivisione originale in 60.000 immagini di training e 10.000 di test.
 
 Fase 3 sezione 3 : La preparazione dei dati
 Adattamento delle immagini del dataset MNIST 
-per Logistic Regression e DenseNet121, con spiegazione accessibile delle trasformazioni.
+per Logistic Regression e DenseNet121, con spiegazione 
+accessibile delle trasformazioni.
+
+Logistic Regression
+Preparazione del Dataset MNIST
+Immagine originale 28 × 28 pixel, scala di grigi.
+Vettore 784 valori numerici per immagine
+il percorso LR anche al modello di regressione logistica 
+spiegabile per costruzione ed utilizzato in fase 4. 
+
+- che è un modello di classificazione lineare;
+- che utilizza i pixel dell'immagine come variabili di ingresso;
+- che permette di esaminare direttamente i coefficienti associati alle classi, rendendo possibile una spiegazione del risultato per costruzione.
+
+DenseNet121
+Preparazione del Dataset MNIST
+Ridimensionamento 128 × 128 pixel.
+Tre canali Conversione da scala di grigi a formato RGB replicando i canali.
+Normalizzazione Valori di media e deviazione standard di ImageNet.
+
+DenseNet121 è stata inizialmente addestrata su immagini a colori di ImageNet 
+e i dati MNIST devono essere adattati al formato e 
+alla scala numerica attesi dal modello.
+
+- è una rete neurale convoluzionale;
+- utilizza connessioni dense tra i livelli;
+- nel progetto viene utilizzata con pesi pretrained di ImageNet 
+  e adattata alla classificazione delle dieci cifre del MNIST.
+
+Output della preparazione dei dati per entrambi i modelli:
+La fase di preparazione dei dati fornisce in output:
+- gli indici originali che permettono di identificare un'immagine 
+  nel dataset di partenza;
+
+- la posizione nel dataset trasformato permette di recuperare 
+  correttamente quell'immagine;
+
+- per il modello logistico lineare i dati sono preparati in modo specifico  
+  mantenendo allineati immagini, etichette e indici.
 
 COMPITO:
 Aggiungere breve descrizione dell'adattamento dei dati originali del MNIST
