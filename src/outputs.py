@@ -105,8 +105,29 @@ def to_json_safe(obj):
         return [to_json_safe(v) for v in obj]
     return obj
 
-
 def parse_numeric_1d(val):
+
+    _NUM_RE = re.compile(r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
+
+    if isinstance(val, np.ndarray):
+        return val.astype(np.float64, copy=False)
+    if isinstance(val, (list, tuple)):
+        return np.asarray(val, dtype=np.float64)
+    if isinstance(val, str):
+        s = val.strip()
+        if not s:
+            return np.asarray([], dtype=np.float64)
+        try:
+            parsed = json.loads(s)
+            if isinstance(parsed, (list, tuple, int, float)):
+                return np.asarray(parsed, dtype=np.float64)
+        except Exception:
+            pass
+        nums = [float(x) for x in _NUM_RE.findall(s)]
+        return np.asarray(nums, dtype=np.float64)
+    raise TypeError(f"Tipo non supportato per serie numerica: {type(val).__name__}")
+
+def parse_numeric_1d_old(val):
     if isinstance(val, np.ndarray):
         return val.astype(np.float64, copy=False)
     if isinstance(val, (list, tuple)):
@@ -126,7 +147,7 @@ def normalize_json_records(records ,
                       field_3 = "curves" ):
     """
          This function is useful to convert string value
-         contained in json file.
+         contained in 3 fields of json file.
          For examples as in file deletion_curve_all.json 
     """
     normalized = []

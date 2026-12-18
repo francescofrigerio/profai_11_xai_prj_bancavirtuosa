@@ -656,11 +656,12 @@ def analysis_3_xai(cfg,
     records_del = json.loads((out_path / "deletion_curves_all.json").read_text(encoding="utf-8"))
     logger.info("5 end elaborazione grafici summary ")
     
-    # print({r["group"] for r in records_del}, {r["target"] for r in records_del})
-    # print(type(records_del[0]["curves"]["gradcam"]), len(records_del[0]["fractions"]))
+    
 
-    len_debug = len(records_del[0]["fractions"])
-    logger.info(f"1 len_debug {len_debug}")
+    len_debug_1 = len(records_del[0]["fractions"])
+    len_debug_2 = len(records_del[0]["random_curve"])
+    len_debug_3 = len(records_del[0]["curves"])
+    logger.info(f"1 len_debug {len_debug_1} {len_debug_2} {len_debug_3} ")
 
     group_debug = {r.get("group") for r in records_del}
     target_debug = {r.get("target") for r in records_del}
@@ -671,8 +672,10 @@ def analysis_3_xai(cfg,
     # move to generate phase in the next version
     records_del = normalize_json_records(records_del)
 
-    len_debug = len(records_del[0]["fractions"])
-    logger.info(f"2 len_debug {len_debug}")
+    len_debug_1 = len(records_del[0]["fractions"])
+    len_debug_2 = len(records_del[0]["random_curve"])
+    len_debug_3 = len(records_del[0]["curves"])
+    logger.info(f"2 len_debug {len_debug_1} {len_debug_2} {len_debug_3} ")
 
     group_debug = {r.get("group") for r in records_del}
     target_debug = {r.get("target") for r in records_del}
