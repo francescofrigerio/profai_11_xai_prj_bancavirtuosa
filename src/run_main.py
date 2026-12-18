@@ -671,6 +671,7 @@ def analysis_3_xai(cfg,
                                 show_text_in_pdf=False 
                                 )
                                      
+        logger.info(f"start metrics_xai_all {target_name} ")
         plot_metrics_xai_all(cfg,
                             filename=out_path / "xai_metrics_all_2.csv",
                             save_path=out_path / "xai_cnn_deletion_summary",
@@ -678,10 +679,13 @@ def analysis_3_xai(cfg,
                             show_plot=True, 
                             show_text_in_pdf=False )
                         
+        logger.info(f"start read xai_cnn_deletion_summary {target_name} ")
+
         df = pd.read_csv(out_path / "xai_cnn_deletion_summary.csv")
         ci_gain = paired_bootstrap_shap(df,metric="del_gain",sample_col="index")
         ci_auc = paired_bootstrap_shap(df,metric="del_auc",sample_col="index")
 
+        logger.info(f"start paired_bootstrap_comparisons {target_name} ")
         plot_paired_bootstrap_comparisons( cfg,
                                             ci_gain=ci_gain,
                                             ci_auc=ci_auc,
