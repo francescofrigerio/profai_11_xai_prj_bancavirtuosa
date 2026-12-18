@@ -9,6 +9,14 @@ Fra le tecniche, SHAP mostra valori medi più bassi in alcuni gruppi, in partico
 AUC è calcolato sulla caduta della probabilità del target durante la rimozione, un AUC più basso indica una caduta più rapida 
 dei contributi ordinati dalla tecnica.
 
+
+6) Se rimuovo i pixel considerati importanti, la probabilità associata alla classe spiegata diminuisce ? del_auc
+Nel grafico di del_auc, i valori cambiano soprattutto tra gruppi: 
+sono più alti in both_ok e più bassi nei gruppi in cui la CNN sbaglia. 
+Fra le tecniche, SHAP mostra valori medi più bassi in alcuni gruppi, in particolare lr_ko_cnn_ok, lr_ok_cnn_ko e both_ko. 
+AUC è calcolato sulla caduta della probabilità del target durante la rimozione, un AUC più basso indica una caduta più rapida 
+dei contributi ordinati dalla tecnica.
+
 7)  Quanto è migliore la tecnica rispetto a una selezione casuale ? del_gain
 Il del_gain medio è vicino a zero per varie combinazioni, mentre SHAP è positivo nei quattro gruppi e più alto in lr_ok_cnn_ko. 
 Tuttavia, le barre di errore sono ampie rispetto alle differenze tra molte medie. 
