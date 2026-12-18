@@ -38,28 +38,6 @@ def to_python(obj):
         return [to_python(v) for v in obj]
     return obj
       
-# def numpy_array_to_list(match: re.Match) -> str:
-#     content = match.group(1).strip()
-#     content = re.sub(r"\s+", ",", content)
-#     return f"[{content}]"
-
-# def parse_cell(val):
-#     if val is None or (isinstance(val, float) and np.isnan(val)):
-#         return None
-#     if not isinstance(val, str):
-#         return val
-#     s = val.strip()
-#     if not s:
-#         return None
-#     try:
-#         return json.loads(s)
-#     except json.JSONDecodeError:
-#         s_clean = re.sub(r"array\(\s*(\[[\s\S]*?\])\s*\)", numpy_array_to_list, s)
-#         if s_clean.startswith("[") and s_clean.endswith("]") and "," not in s_clean:
-#             inner = re.sub(r"\s+", ",", s_clean[1:-1].strip())
-#             s_clean = f"[{inner}]"
-#         return ast.literal_eval(s_clean)
-        
 def parse_space_array(val):
     """
         this function removes [] and parse number separated by spaces
@@ -112,6 +90,7 @@ def to_json_value(obj):
         f"Tipo non gestito nella serializzazione JSON: {type(obj).__name__}"
     )
     
+
 def to_json_safe(obj):
     """
          Convert to json
@@ -125,6 +104,46 @@ def to_json_safe(obj):
     if isinstance(obj, (list, tuple)):
         return [to_json_safe(v) for v in obj]
     return obj
+
+
+def parse_numeric_1d(val):
+    if isinstance(val, np.ndarray):
+        return val.astype(np.float64, copy=False)
+    if isinstance(val, (list, tuple)):
+        return np.asarray(val, dtype=np.float64)
+    if isinstance(val, str):
+        # clean JSON "[0.0, 0.05]" and str NumPy "[0.   0.05 0.1 ]"
+        cleaned = re.sub(r"[\[\],]", " ", val)
+        arr = np.fromstring(cleaned, sep=" ", dtype=np.float64)
+        if arr.size > 0:
+            return arr
+        return np.asarray(json.loads(val), dtype=np.float64)
+    raise TypeError(f"Tipo non supportato per serie numerica: {type(val).__name__}")
+
+def normalize_json_records(records , 
+                      field_1= "fractions" , 
+                      field_2 = "random_curve" ,
+                      field_3 = "curves" ):
+    """
+         This function is useful to convert string value
+         contained in json file.
+         For examples as in file deletion_curve_all.json 
+    """
+    normalized = []
+    for r in records:
+        rec = dict(r)
+        if field_1 in rec:
+            rec[field_1] = parse_numeric_1d(rec[field_1])
+        if field_2 in rec:
+            rec[field_2] = parse_numeric_1d(rec[field_2])
+        if field_3 in rec and isinstance(rec[field_3], dict):
+            rec[field_3] = {
+                tech: parse_numeric_1d(series)
+                for tech, series in rec[field_3].items()
+            }
+        normalized.append(rec)
+    return normalized
+
 
 def _plain_text(raw_txt: str) -> str:
     

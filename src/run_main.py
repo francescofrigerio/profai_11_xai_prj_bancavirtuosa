@@ -40,6 +40,7 @@ from metrics import accuracy, confusion, macro_f1, quadrants
 from outputs import plot_predict_info , plot_quadrants_balance_info , plot_logistic_graph
 from outputs import section_display_title , section_display_content 
 from outputs import to_json_safe , parse_space_array , parse_curves_dict
+from outputs import normalize_json_records
 from training import get_device, get_trained_model , evaluate_model
 
 from utility import create_and_save_images_lists , require , save_quadrant_balance_to_json
@@ -659,16 +660,26 @@ def analysis_3_xai(cfg,
     # print(type(records_del[0]["curves"]["gradcam"]), len(records_del[0]["fractions"]))
 
     len_debug = len(records_del[0]["fractions"])
-    logger.info(f"len_debug {len_debug}")
+    logger.info(f"1 len_debug {len_debug}")
 
     group_debug = {r.get("group") for r in records_del}
     target_debug = {r.get("target") for r in records_del}
-    logger.info(f"group_debug={sorted(group_debug, key=str)} target_debug={sorted(target_debug, key=str)}")
+    logger.info(f"1 group_debug={sorted(group_debug, key=str)} target_debug={sorted(target_debug, key=str)}")
 
     type_debug = type(records_del[0]["curves"]["gradcam"])
-    logger.info(f"type_debug {type_debug}")
+    logger.info(f"1 type_debug {type_debug}")
+    # move to generate phase in the next version
+    records_del = normalize_json_records(records_del)
 
+    len_debug = len(records_del[0]["fractions"])
+    logger.info(f"2 len_debug {len_debug}")
 
+    group_debug = {r.get("group") for r in records_del}
+    target_debug = {r.get("target") for r in records_del}
+    logger.info(f"2 group_debug={sorted(group_debug, key=str)} target_debug={sorted(target_debug, key=str)}")
+
+    type_debug = type(records_del[0]["curves"]["gradcam"])
+    logger.info(f"2 type_debug {type_debug}")
     # ERRORE BLOCCANTE
        
     for target_name in ("pred_cnn", "true"):
