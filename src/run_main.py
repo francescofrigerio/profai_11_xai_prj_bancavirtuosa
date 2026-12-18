@@ -919,8 +919,6 @@ def phase_3_xai( cfg,
             logger.warning(f"WARNING: PHASE3 COMPARE ACTION DISABLED!! ") 
         return 
       
-    logger.info(f"start phase_3_xai 2 ")
-      
     with PdfPages(Path(cfg.OUTPUT_DIR) / "3_summary_report.pdf") as pdf_report:
     # e passerai pdf=pdf, show_plot=False quando vuoi solo il PDF senza intasare Colab.
     # EXPLORE AND COMPARE
@@ -939,7 +937,7 @@ def phase_3_xai( cfg,
                      
         if cfg.FLAG_PHASE3_ANALYSIS_ACTION: # fix to True in prod
     
-            logger.info(f"start phase_3_xai FLAG_PHASE3_ANALYSIS_ACTION ")
+            logger.info(f"start phase_3_xai FLAG_PHASE3_ANALYSIS_ACTION 1 ")
             if cfg.SECTION_DISPLAY_ON:
                 content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE3_XAI_2)
                 section_display_content("Fase3:Analisi e Comparazione Xai", 
@@ -949,6 +947,8 @@ def phase_3_xai( cfg,
                                         show_plot=True, 
                                         show_text_in_pdf=True
                                         )
+
+                logger.info(f"start phase_3_xai FLAG_PHASE3_ANALYSIS_ACTION 2 ")
                 content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE3_XAI_3)
                 section_display_content("Fase3:Analisi e Comparazione Xai", 
                                         content_html=content_html,
@@ -959,6 +959,8 @@ def phase_3_xai( cfg,
                                         )
                 
             analysis_3_xai(cfg,logger,inp_path,out_path,x_data,idx_val,dataloader_lr,pdf_report)
+
+            logger.info(f"start phase_3_xai FLAG_PHASE3_ANALYSIS_ACTION 3 ")
 
             if cfg.SECTION_DISPLAY_ON:
                 content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE3_XAI_4)
@@ -971,7 +973,9 @@ def phase_3_xai( cfg,
                                         )
         
         if cfg.FLAG_PHASE3_COMPARE_ACTION: # fix to True in prod
-        
+
+            logger.info(f"start phase_3_xai FLAG_PHASE3_ANALYSIS_ACTION 5 ")
+
             if cfg.SECTION_DISPLAY_ON:
                 content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE3_XAI_5)
                 section_display_content("Fase3:Confronti Xai", 
@@ -984,7 +988,8 @@ def phase_3_xai( cfg,
             
             compare_3_xai(cfg,logger,out_path,x_data,idx_val,pdf_report)
         
-        
+            logger.info(f"start phase_3_xai FLAG_PHASE3_ANALYSIS_ACTION 6 ")
+
             if cfg.SECTION_DISPLAY_ON:
                 content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE3_XAI_6)
                 section_display_content("Fase2:Confronti Xai", 

@@ -1,19 +1,19 @@
 Fase 3 sezione 1
-L'obiettivo generale di fase 3 è analizzare e confrontare le spiegazioni XAI prodotte dalle diverse metriche.
+L'obiettivo generale di fase 3 e' analizzare e confrontare le spiegazioni XAI prodotte dalle diverse metriche.
 
-Titolo : Finalità dell'analisi e domande a cui il progetto intende rispondere.
-Stiamo misurando tre diverse proprietà delle spiegazioni:
+Titolo : Finalita' dell'analisi e domande a cui il progetto intende rispondere.
+Stiamo misurando tre diverse proprieta' delle spiegazioni:
 - Descrizione della mascheera (frac_share)
 - Descrizione localizzazione spaziale dell'importanza (mask_share, focus_ratio);
-- fedeltà al comportamento della CNN (del_auc, del_gain);
+- fedelta' al comportamento della CNN (del_auc, del_gain);
 - concordanza tra le tecniche (agreement_spearman iou).
 
 1  Le mappe evidenziano effettivamente la regione occupata dalla cifra? 
 Check Visivo/top_k_ioui(= a sovrapposizione tra regione spiegata e maschera della cifra)
 
 2. Quanta importanza viene attribuita alla cifra ? 
-   rispetto al calcolo : Quale quota dell’importanza totale ricade nella maschera?
-mask_share è la quota assoluta di importanza attribuita alla cifra; 
+   rispetto al calcolo : Quale quota dell'importanza totale ricade nella maschera?
+mask_share e' la quota assoluta di importanza attribuita alla cifra; 
 
 3. Quanto spazio occupa la cifra? 
 mask_frac = mask.mean()
@@ -22,30 +22,30 @@ mask_frac = mask.mean()
 Quanta importanza ricade nella maschera rispetto a quella che ci aspetteremmo in proporzione alla sua area?
 focus ratio (misura i pixels salienti rispetto alla regione considerata rilevante. )
 
-5. (fedelta' al modello) Quanto la tecnica XAI è fedele al modello? del_auc , del_gain
-Definizione operativa/formula da cui si apisce subito che un valore più basso indica un risultato più favorevole.
-La deletion sostituisce progressivamente con la baseline i pixel selezionati come più importanti. 
-L’output misurato è la probabilità della classe target: se la mappa mette in cima pixel importanti per quella predizione, 
-ci aspettiamo che la probabilità diminuisca man mano che vengono sostituiti.
+5. (fedelta' al modello) Quanto la tecnica XAI e' fedele al modello? del_auc , del_gain
+Definizione operativa/formula da cui si apisce subito che un valore piu' basso indica un risultato piï¿½ favorevole.
+La deletion sostituisce progressivamente con la baseline i pixel selezionati come piu' importanti. 
+L'output misurato e' la probabilita' della classe target: se la mappa mette in cima pixel importanti per quella predizione, 
+ci aspettiamo che la probabilita' diminuisca man mano che vengono sostituiti.
 
 del_gain viene calcolato con la seguente formula
 del_gain = random_auc - auc
-quindi un del_auc più basso indica che la curva della tecnica è rimasta mediamente più bassa durante la perturbazione: 
-è un risultato coerente con una deletion più efficace.
-del_gain positivo indica che l’AUC della tecnica è inferiore a quella della selezione casuale; 
-negativo indica che è superiore alla baseline casuale.
+quindi un del_auc piu' basso indica che la curva della tecnica e' rimasta mediamente piu' bassa durante la perturbazione: 
+ï¿½ un risultato coerente con una deletion piu' efficace.
+del_gain positivo indica che l'AUC della tecnica e' inferiore a quella della selezione casuale; 
+negativo indica che e' superiore alla baseline casuale.
 
-la deletion valuta i contributi positivi, non l’effetto dei contributi negativi per scelta metodologica deliberata
-quindi dobbiamo tenerce conto nell’interpretare i risultati. 
-Grad-CAM è l'unica tecnica XAI unsigned, segue invece un trattamento diverso.
+la deletion valuta i contributi positivi, non l'effetto dei contributi negativi per scelta metodologica deliberata
+quindi dobbiamo tenerce conto nell'interpretare i risultati. 
+Grad-CAM e' l'unica tecnica XAI unsigned, segue invece un trattamento diverso.
 
-5.1 Se rimuovo i pixel considerati importanti, la probabilità associata alla classe spiegata diminuisce? 
-del_auc L’asse verticale della curva è la probabilità residua e una discesa più rapida corrisponde a un AUC più basso.
+5.1 Se rimuovo i pixel considerati importanti, la probabilita' associata alla classe spiegata diminuisce? 
+del_auc L'asse verticale della curva e' la probabilita' residua e una discesa piu' rapida corrisponde a un AUC piï¿½ basso.
 
-5.2 Quanto è migliore la tecnica rispetto a una selezione casuale ? 
+5.2 Quanto e' migliore la tecnica rispetto a una selezione casuale ? 
 del_gain 
 
 6. (accordo/disaccordo) In che misura le diverse tecniche concordano tra loro? agreement_spearman/top_k_iou	      
-Spearman confronta l’ordinamento/intensità delle mappe; 
+Spearman confronta l'ordinamento/intensita' delle mappe; 
 IoU confronta la sovrapposizione delle regioni top-k. 
 Misurano forme di accordo diverse, non quale tecnica sia migliore.
