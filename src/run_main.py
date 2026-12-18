@@ -658,6 +658,17 @@ def analysis_3_xai(cfg,
     # print({r["group"] for r in records_del}, {r["target"] for r in records_del})
     # print(type(records_del[0]["curves"]["gradcam"]), len(records_del[0]["fractions"]))
 
+    len_debug = len(records_del[0]["fractions"])
+    logger.info(f"len_debug {len_debug}")
+
+    group_debug = {r.get("group") for r in records_del}
+    target_debug = {r.get("target") for r in records_del}
+    logger.info(f"group_debug={sorted(group_debug, key=str)} target_debug={sorted(target_debug, key=str)}")
+
+    type_debug = type(records_del[0]["curves"]["gradcam"])
+    logger.info(f"type_debug {type_debug}")
+
+
     # ERRORE BLOCCANTE
        
     for target_name in ("pred_cnn", "true"):
