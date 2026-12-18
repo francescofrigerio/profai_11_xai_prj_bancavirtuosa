@@ -2,17 +2,30 @@ Fase 3 sezione 4 : Risultati e Commento dei grafici
 
 Risposte allae domande poste nella parte iniziale del report:
 
-1) Le mappe evidenziano effettivamente la regione occupata dalla cifra? 
-IL Controllo Visivo evidenzia come migliori mappe Integrated Gradience e Logistic Regression molto simili tra loro.
-Dopo queste due la seconda migliore visualizzazione e' quella di Shap.
+6. analisi della fedeltà;
+Fase 3 sezione 6 :Fedelta' al modello	         
+Deletion, del_auc e del_gain, inclusa la precisazione sui contributi positivi 
+e sul trattamento di Grad-CAM.
+Se rimuovo i pixel considerati importanti, la probabilita' associata alla classe spiegata diminuisce ? del_auc
+Nel grafico di del_auc, i valori cambiano soprattutto tra gruppi: 
+sono piu' alti in both_ok e piu' bassi nei gruppi in cui la CNN sbaglia. 
 
-3) Parametrizzazione della maschera.
-La sensibilita' della copertura indica che la sogliaA tra 0.1 e 0.2 ha un effetto limitato, 
-mentre una dilation pari a 1 amplia sensibilmente le regioni selezionate. 
+ Quanto e' migliore la tecnica rispetto a una selezione casuale ? del_gain
+Il del_gain medio e' vicino a zero per varie combinazioni, 
+mentre SHAP e' positivo nei quattro gruppi e piu' alto in lr_ok_cnn_ko. 
+Tuttavia, le barre di errore sono ampie rispetto alle differenze tra molte medie. 
+Se sono deviazioni standard, descrivono la variabilita' tra osservazioni 
+e non costituiscono, da sole, un test di significativita' statistica. 
+Percio' bisogna evitare di concludere che SHAP e' la tecnica migliore  
+ma si puo' dire 
+che in questi dati SHAP mostra valori medi 
+piu' favorevoli secondo la metrica adottata, con variabilita' elevata e risultati dipendenti 
+dal gruppo.
 
-Si decide di adottare threshold=0.1 e dilation=1 come configurazione operativa visto che si desidera includere un margine attorno al tratto; 
-la scelta non e' interpretata come ottimale in assoluto e le conclusioni sono limitate ai gruppi e alle immagini analizzati.
-Le mask image mostrano  che la soglia cambia poco la copertura, mentre e' la dilation a determinare la differenza sostanziale.
+
+
+
+        
 
 6) Se rimuovo i pixel considerati importanti, la probabilita' associata alla classe spiegata diminuisce(del_auc) ? 
 Nel grafico di del_auc, i valori cambiano soprattutto tra gruppi: 
