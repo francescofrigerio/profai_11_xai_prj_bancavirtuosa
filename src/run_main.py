@@ -953,7 +953,7 @@ def phase_3_xai( cfg,
     with PdfPages(Path(cfg.OUTPUT_DIR) / "3_summary_report.pdf") as pdf_report:
     # e passerai pdf=pdf, show_plot=False quando vuoi solo il PDF senza intasare Colab.
     # EXPLORE AND COMPARE
-        pdf_report_phase3_start(cfg.logger,inp_path,pdf_report)
+        pdf_report_phase3_start(cfg,logger,inp_path,pdf_report)
             
         x_data , y_data , idx_val , dataloader_lr = None , None , None , None
                      

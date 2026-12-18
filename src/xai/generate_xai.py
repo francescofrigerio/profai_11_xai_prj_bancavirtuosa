@@ -1031,7 +1031,7 @@ def run_generate_group_xai_2(cfg,
     target_debug = {r.get("target") for r in deletion_records}
     logger.info(f"1 group_debug={sorted(group_debug, key=str)} target_debug={sorted(target_debug, key=str)}")
 
-    type_debug = type(records_del[0]["curves"]["gradcam"])
+    type_debug = type(deletion_records[0]["curves"]["gradcam"])
     logger.info(f"1 type_debug {type_debug}")
 
     deletion_records = normalize_json_records(deletion_records)

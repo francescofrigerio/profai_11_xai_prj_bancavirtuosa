@@ -7,6 +7,7 @@ def pdf_report_phase3_end(cfg,logger,inp_path,pdf_report,num_type_report=0,descr
          This function runs last 4 four page for phase3 report
     """
 
+    c_html , c_txt = None , None
     if num_type_report not in ( 5,6,7,8):
         raise ValueError(f" tipo numero report non ammesso {num_type_report}")
     title = f"FASE 3 / SEZIONE {num_type_report}: {descr}"
