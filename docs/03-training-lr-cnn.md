@@ -1,0 +1,6 @@
+
+1 FASE 1 : ADDETSRAMENTO E TEST DEI MODELLI LR E CNN DENSENET121
+
+REPORT RIEPILOGATIVO
+
+![Report Finale Fase 3](./outputs/1_train_cnn_lr.pdf).

@@ -1,0 +1,5 @@
+
+FASE 3 ANALISI E COMPARAZIONE XAI
+
+REPORT RIEPILOGATIVO DA FORNIRE AL COMITATO RISCHI
+![Report Finale Fase 3](./outputs/3_summary_report.pdf).

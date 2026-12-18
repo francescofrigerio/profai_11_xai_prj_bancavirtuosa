@@ -908,10 +908,6 @@ def phase_4_explain_by_design(cfg,
         logger.debug(f"Val Accuracy (Logistic Regression): {val_accuracy_lr}")
         logger.debug(f"Test Accuracy (Logistic Regression): {test_accuracy_lr}")
 
-        lr.plot_lr_coefficients(cfg.OUTPUT_DIR / "explain_coefficients_lr.png",
-                                pdf=pdf_report,
-                                show_plot=True)
-                                
         plot_logistic_graph(lr.get_model(), 
                             cfg, 
                             save_path = Path(cfg.OUTPUT_DIR) / "phase0_lr_global_maps.png",
@@ -926,9 +922,11 @@ def phase_4_explain_by_design(cfg,
                           "lr",
                           save_path = Path(cfg.OUTPUT_DIR) / "confusion_matrix_lr_fase4.png",
                           pdf=pdf_report,
-                          show_plot=True)    
+                          show_plot=True) 
 
-
+        lr.plot_lr_coefficients(cfg.OUTPUT_DIR / "explain_coefficients_lr.png",
+                                pdf=pdf_report,
+                                show_plot=True)   
 
 def phase_3_xai( cfg,
                  logger,
@@ -1061,7 +1059,7 @@ def phase_1_train(cfg,
         logger.warning(f"WARNING: PHASE1 TRAINING ACTION DISABLED!! ")
         return metrics
 
-    with PdfPages(Path(cfg.OUTPUT_DIR) / "1_train_cnn.pdf") as pdf_report:
+    with PdfPages(Path(cfg.OUTPUT_DIR) / "1_train_cnn_lr.pdf") as pdf_report:
     
         if cfg.SECTION_DISPLAY_ON:
             section_display_title( "Fase1:Training CNN - Eseguire solo con GPU", 
