@@ -1,3 +1,10 @@
+5. analisi della localizzazione delle spiegazioni;
+6. analisi della fedeltà;
+7. analisi confronto e concordanza tra le tecniche;
+8. sintesi e limiti dell'analisi.
+
+
+FASE 3 / SEZIONE 2 Analisi della localizzazione delle spiegazioni.
 Fase 3 sezione 3 : Metodologia di analisi XAI	
 
 COMPITO : Introduzione generale alle tecniche XAI utilizzate

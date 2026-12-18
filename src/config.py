@@ -167,11 +167,13 @@ class ConfigConstantsDefault:
     FILE_TXT_CONTENTS_PHASE2_XAI: str = "contents_phase2_xai.txt" 
     FILE_TXT_CONTENTS_PHASE3_XAI: str = "contents_phase3_xai.txt"
     FILE_TXT_CONTENTS_PHASE3_XAI_1: str = "contents_phase3_xai_1.txt" # Introduction
-    FILE_TXT_CONTENTS_PHASE3_XAI_2: str = "contents_phase3_xai_2.txt" # Before Analysis
-    FILE_TXT_CONTENTS_PHASE3_XAI_3: str = "contents_phase3_xai_3.txt" # Before Analysis
-    FILE_TXT_CONTENTS_PHASE3_XAI_4: str = "contents_phase3_xai_4.txt" # After Analysis
-    FILE_TXT_CONTENTS_PHASE3_XAI_5: str = "contents_phase3_xai_5.txt" # Before Compare
-    FILE_TXT_CONTENTS_PHASE3_XAI_6: str = "contents_phase3_xai_6.txt" # After Compare
+    FILE_TXT_CONTENTS_PHASE3_XAI_2: str = "contents_phase3_xai_2.txt" # Dataset
+    FILE_TXT_CONTENTS_PHASE3_XAI_3: str = "contents_phase3_xai_3.txt" # Preprocessing
+    FILE_TXT_CONTENTS_PHASE3_XAI_4: str = "contents_phase3_xai_4.txt" # Modell Lr and Cnn
+    FILE_TXT_CONTENTS_PHASE3_XAI_5: str = "contents_phase3_xai_5.txt" # spacing exp
+    FILE_TXT_CONTENTS_PHASE3_XAI_6: str = "contents_phase3_xai_6.txt" # failfulness exp
+    FILE_TXT_CONTENTS_PHASE3_XAI_7: str = "contents_phase3_xai_7.txt" # agreement and compare exp
+    FILE_TXT_CONTENTS_PHASE3_XAI_8: str = "contents_phase3_xai_8.txt" # Summary exp
     
     FILE_TXT_CONTENTS_SENS_FRAC_MASK: str = "comment_result_sensitivity_frac_mask.txt" 
     FILE_TXT_CONTENTS_ANALYSIS_XAI_1: str = "contents_analysis_xai_1.txt" 

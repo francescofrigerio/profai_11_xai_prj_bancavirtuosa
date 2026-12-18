@@ -1,4 +1,5 @@
-Fase 3 sezione 1 Introduzione e obiettivi.
+FASE 3 / SEZIONE 1 Introduzione e obiettivi.
+
 L'obiettivo generale di fase 3 è analizzare le spiegazioni XAI, 
 quali domande vogliamo affrontare  e quali aspetti intendiamo valutare.
 

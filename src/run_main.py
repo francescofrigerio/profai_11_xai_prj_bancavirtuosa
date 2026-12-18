@@ -65,6 +65,8 @@ from xai.metrics_xai import summarize_xai_comparisons , summarize_cnn_lr_compari
 from xai import build_techniques
 from xai.shap_explainer import make_background
 
+from pdf_report import pdf_report_phase3_start
+
 # Configuration Warnings 
 warnings.filterwarnings('ignore', category=UserWarning, message=".*pretrained.*")
 warnings.filterwarnings('ignore', category=FutureWarning)
@@ -951,83 +953,51 @@ def phase_3_xai( cfg,
     with PdfPages(Path(cfg.OUTPUT_DIR) / "3_summary_report.pdf") as pdf_report:
     # e passerai pdf=pdf, show_plot=False quando vuoi solo il PDF senza intasare Colab.
     # EXPLORE AND COMPARE
-        if cfg.SECTION_DISPLAY_ON:
-            content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE3_XAI_1)
-            section_display_content("Fase3:Analisi e Comparazione Xai", 
-                                    content_html=content_html,
-                                    content_txt=content_txt,
-                                    pdf=pdf_report,
-                                    show_plot=True, 
-                                    show_text_in_pdf=True
-                                    )
+        pdf_report_phase3_start(cfg.logger,inp_path,pdf_report)
             
-   
         x_data , y_data , idx_val , dataloader_lr = None , None , None , None
                      
         if cfg.FLAG_PHASE3_ANALYSIS_ACTION: # fix to True in prod
     
             logger.info(f"start phase_3_xai FLAG_PHASE3_ANALYSIS_ACTION 1 ")
-            if cfg.SECTION_DISPLAY_ON:
-                content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE3_XAI_2)
-                section_display_content("Fase3:Analisi e Comparazione Xai", 
-                                        content_html=content_html,
-                                        content_txt=content_txt,
-                                        pdf=pdf_report,
-                                        show_plot=True, 
-                                        show_text_in_pdf=True
-                                        )
-
-                logger.info(f"start phase_3_xai FLAG_PHASE3_ANALYSIS_ACTION 2 ")
-                content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE3_XAI_3)
-                section_display_content("Fase3:Analisi e Comparazione Xai", 
-                                        content_html=content_html,
-                                        content_txt=content_txt,
-                                        pdf=pdf_report,
-                                        show_plot=True, 
-                                        show_text_in_pdf=True
-                                        )
-                
+              
+            section_display_title("FASE 3 : INIZIO ANALISI XAI ", 
+                                description="GRAD CAM - IG - SHAP - LIME - OCCLUSION - LR",
+                                pdf=pdf_report,
+                                show_plot=True, 
+                                show_text_in_pdf=True)
+            
             analysis_3_xai(cfg,logger,inp_path,out_path,x_data,idx_val,dataloader_lr,pdf_report)
 
+            section_display_title("FASE 3 : FINE ANALISI XAI ", 
+                                description="GRAD CAM - IG - SHAP - LIME - OCCLUSION - LR",
+                                pdf=pdf_report,
+                                show_plot=True, 
+                                show_text_in_pdf=True)
+            
             logger.info(f"start phase_3_xai FLAG_PHASE3_ANALYSIS_ACTION 3 ")
 
-            if cfg.SECTION_DISPLAY_ON:
-                content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE3_XAI_4)
-                section_display_content("Fase3:Fine Analisi Xai", 
-                                        content_html=content_html,
-                                        content_txt=content_txt,
-                                        pdf=pdf_report,
-                                        show_plot=True, 
-                                        show_text_in_pdf=True
-                                        )
-        
         if cfg.FLAG_PHASE3_COMPARE_ACTION: # fix to True in prod
 
             logger.info(f"start phase_3_xai FLAG_PHASE3_ANALYSIS_ACTION 5 ")
 
-            if cfg.SECTION_DISPLAY_ON:
-                content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE3_XAI_5)
-                section_display_content("Fase3:Confronti Xai", 
-                                        content_html=content_html,
-                                        content_txt=content_txt,
-                                        pdf=pdf_report,
-                                        show_plot=True, 
-                                        show_text_in_pdf=True
-                                        )
-            
+            section_display_title("FASE 3 : INIZIO ACCORDO E COMPARAZIONE XAI ", 
+                                description="GRAD CAM - IG - SHAP - LIME - OCCLUSION - LR",
+                                pdf=pdf_report,
+                                show_plot=True, 
+                                show_text_in_pdf=True)
+    
             compare_3_xai(cfg,logger,out_path,x_data,idx_val,pdf_report)
         
             logger.info(f"start phase_3_xai FLAG_PHASE3_ANALYSIS_ACTION 6 ")
+            section_display_title("FASE 3 : FINE ACCORDO E COMPARAZIONE XAI ", 
+                                description="GRAD CAM - IG - SHAP - LIME - OCCLUSION - LR",
+                                pdf=pdf_report,
+                                show_plot=True, 
+                                show_text_in_pdf=True)
 
-            if cfg.SECTION_DISPLAY_ON:
-                content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE3_XAI_6)
-                section_display_content("Fase3:Confronti Xai", 
-                                        content_html=content_html,
-                                        content_txt=content_txt,
-                                        pdf=pdf_report,
-                                        show_plot=True, 
-                                        show_text_in_pdf=True
-                                        )
+            
+                
   
   
   

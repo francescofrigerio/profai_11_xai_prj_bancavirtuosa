@@ -1,4 +1,4 @@
-Fase 3 sezione 2 : Il dataset MNIST (libreria torchvision.datasets.MNIST di PyTorch)
+FASE 3 / SEZIONE 2 : Dataset MNIST (libreria torchvision.datasets.MNIST di PyTorch)
 
 Descrizione del dataset:
 Il dataset MNIST (Modified National Institute of Standards and Technology), 
