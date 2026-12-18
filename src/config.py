@@ -37,6 +37,17 @@ class ConfigConstantsDefault:
     RUN_PHASE_2: int = 2  # generate xai map , show xai map               
     RUN_PHASE_3: int = 3  # analysis and compare map xai and cnn with lr                                  
     RUN_PHASE_4: int = 4  # lr as model interpretable by design
+    
+    IN_NOTEBOOK = "ipykernel" in sys.modules
+    FLAG_PHASE1_TRAINING_ACTION: bool = False # True in prod
+    
+    FLAG_PHASE2_GENERATE_ACTION: bool = False # True in prod
+    FLAG_PHASE2_INSPECT_ACTION: bool = False # False in prod ?
+    
+    FLAG_PHASE3_ANALYSIS_ACTION: bool = True # True in prod
+    FLAG_PHASE3_COMPARE_ACTION: bool = True # True in prod
+    
+    FLAG_PHASE4_EXPLAIN_BY_DESIGN_ACTION : bool = False
                                        
     LR_EXPECTED_VAL_ACC = (0.90, 0.94)    # design: about 0.92 (phase 0: 0.9222)
     GAP_EXPECTED = (0.03, 0.07)           # design: 4-6 points (phase 0: 4.78 on validation)
@@ -187,16 +198,6 @@ class ConfigConstantsDefault:
     
     RELU_MAX_REL_DIFF = 1e-3
     RELU_MAX_REF_DIFF = 1e-3
-
-    IN_NOTEBOOK = "ipykernel" in sys.modules
-    FLAG_PHASE1_TRAINING_ACTION: bool = False # True in prod
-    FLAG_PHASE2_GENERATE_ACTION: bool = False # True in prod
-    FLAG_PHASE2_INSPECT_ACTION: bool = False # False in prod ?
-    
-    FLAG_PHASE3_ANALYSIS_ACTION: bool = True # True in prod
-    FLAG_PHASE3_COMPARE_ACTION: bool = True # True in prod
-    # FLAG_COMPUTE_FAITHFULNESS: bool = True   # deletion curves
-    FLAG_PHASE4_INTERPRETABLE_BY_DESIGN_ACTION : bool = False
 
     THRESHOLDS = { 
                    "backend_max_seconds_per_image": 15.0,    # LIME / SHAP backend accepted if <= (T4)

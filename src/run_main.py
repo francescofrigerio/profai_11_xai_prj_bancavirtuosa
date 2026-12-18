@@ -816,6 +816,10 @@ def phase_4_explain_by_design(cfg,
 
     metrics = {}
 
+    if not cfg.FLAG_PHASE4_EXPLAIN_BY_DESIGN_ACTION:
+        logger.warning(f"WARNING: PHASE2 EXPLAIN BY DESIGN ACTION DISABLED!! ")
+        return
+        
     with PdfPages(Path(cfg.OUTPUT_DIR) / "4_explain_by_design.pdf") as pdf_report:
         if cfg.SECTION_DISPLAY_ON:
             section_display_title( "Fase4:Training LR Explain LR BY Costruction", 
@@ -1050,7 +1054,7 @@ def phase_1_train(cfg,
     with PdfPages(Path(cfg.OUTPUT_DIR) / "1_train_cnn.pdf") as pdf_report:
     
         if cfg.SECTION_DISPLAY_ON:
-            section_display_title( "Fase2:Training CNN - Eseguire solo con GPU", 
+            section_display_title( "Fase1:Training CNN - Eseguire solo con GPU", 
                                        "Training/Test Debug GradCam , Metriche , Matrice di Confusione , Grafico a Barre F1_SCORE per Classi")
                 
         t_start = time.time()
