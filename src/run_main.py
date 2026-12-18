@@ -1276,6 +1276,8 @@ def main(cfg=CONFIG, logger=LOGGER):
     # here we define which phase to execute 
     flag_phase_to_run = args.phase
     
+    logger.info(f"Programma Iniziato {flag_phase_to_run}")
+    
     if flag_phase_to_run == cfg.RUN_PHASE:
         logger.debug("Fase da eseguire: TUTTE LE FASI (Default - 9)")
     elif flag_phase_to_run in (1, 2, 3 ,4):
