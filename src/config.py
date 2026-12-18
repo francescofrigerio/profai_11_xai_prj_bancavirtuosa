@@ -165,6 +165,7 @@ class ConfigConstantsDefault:
     INPUT_DIR: str = ROOT_DIR / "inputs"
     
     FILE_TXT_CONTENTS_PHASE2_XAI: str = "contents_phase2_xai.txt" 
+    
     FILE_TXT_CONTENTS_PHASE3_XAI_1: str = "contents_phase3_xai_1.txt" # Introduction
     FILE_TXT_CONTENTS_PHASE3_XAI_2: str = "contents_phase3_xai_2.txt" # Dataset
     FILE_TXT_CONTENTS_PHASE3_XAI_3: str = "contents_phase3_xai_3.txt" # Preprocessing
@@ -178,8 +179,6 @@ class ConfigConstantsDefault:
     FILE_TXT_CONTENTS_ANALYSIS_XAI_1: str = "contents_analysis_xai_1.txt" 
     FILE_TXT_CONTENTS_ANALYSIS_XAI_2: str = "contents_analysis_xai_2.txt" 
     
-    FILE_TXT_COMPARE_XAI_1: str = "contents_compare_xai_1.txt" 
-    FILE_TXT_COMPARE_XAI_2: str = "contents_compare_xai_2.txt" 
     FILE_TXT_REPORT_XAI: str = "contents_report_xai.txt" 
 
     # found and confirmed by visual control
