@@ -1,36 +1,47 @@
-Fase 3 sezione 4 : Risultati e Commento dei grafici
-
-Risposte allae domande poste nella parte iniziale del report:
-
-1) Le mappe evidenziano effettivamente la regione occupata dalla cifra? 
-IL Controllo Visivo evidenzia come migliori mappe Integrated Gradience e Logistic Regression molto simili tra loro.
-Dopo queste due la seconda migliore visualizzazione e' quella di Shap.
-
-3) Parametrizzazione della maschera.
-La sensibilita' della copertura indica che la sogliaA tra 0.1 e 0.2 ha un effetto limitato, 
-mentre una dilation pari a 1 amplia sensibilmente le regioni selezionate. 
-
-Si decide di adottare threshold=0.1 e dilation=1 come configurazione operativa visto che si desidera includere un margine attorno al tratto; 
-la scelta non e' interpretata come ottimale in assoluto e le conclusioni sono limitate ai gruppi e alle immagini analizzati.
-Le mask image mostrano  che la soglia cambia poco la copertura, mentre e' la dilation a determinare la differenza sostanziale.
-
-6) Se rimuovo i pixel considerati importanti, la probabilita' associata alla classe spiegata diminuisce(del_auc) ? 
-Nel grafico di del_auc, i valori cambiano soprattutto tra gruppi: 
-sono piu' alti in both_ok e piu' bassi nei gruppi in cui la CNN sbaglia. 
-Fra le tecniche, SHAP mostra valori medi piu' bassi in alcuni gruppi, 
-in particolare lr_ko_cnn_ok, lr_ok_cnn_ko e both_ko. 
-AUC viene calcolato sulla caduta della probabilita' del target durante la rimozione
-quindi un AUC piu' basso indica una caduta piu' rapida 
-dei contributi ordinati dalla tecnica.
-
-7)  Quanto e' migliore la tecnica rispetto a una selezione casuale (del_gain) ? 
-Il del_gain medio e' vicino a zero per varie combinazioni, mentre SHAP e' positivo nei quattro gruppi e pi� alto in lr_ok_cnn_ko. 
-Tuttavia, le barre di errore sono ampie rispetto alle differenze tra molte medie. 
-Se sono deviazioni standard, descrivono la variabilita' tra osservazioni e non costituiscono, 
-da sole, un test di significativita' statistica. 
-Percio' bisogna evitare di concludere che SHAP e' la tecnica migliore ma si puo' dire 
-che in questi dati SHAP mostra valori medi 
-piu' favorevoli secondo la metrica adottata, con variabilitaì elevata e 
-risultati dipendenti dal gruppo.
 
 
+Fase 3 sezione 4 : I modelli utilizzati (LR e CNN DENSENET121)
+
+Descrizione sintetica della baseline LR e del modello DenseNet121:
+
+LR: Modello Baseline (LogisticRegression della libreria sklearn)
+L'immagine originale e' 28 × 28 pixel, scala di grigi quindi un vettore 784 valori numerici per immagine
+Il modello LR e' anche modello scelto da Banca Virtuosa come
+modello spiegabile per costruzione utilizzato in fase 4. 
+Ha le seguenti caratteristiche:
+- è un modello di classificazione lineare;
+- utilizza i pixel dell'immagine come variabili di ingresso;
+- permette di esaminare direttamente i coefficienti associati alle classi, rendendo possibile una spiegazione del risultato per costruzione.
+
+CNN DenseNet121 : Modello di rete convoluzionale preaddestrato
+DenseNet121 è stata inizialmente addestrata su immagini a colori di ImageNet 
+e i dati MNIST devono essere adattati al formato e alla scala numerica attesi dal modello.
+
+Ha le seguenti caratteristiche:
+- e' una rete neurale convoluzionale;
+- utilizza connessioni dense tra i livelli;
+- nel progetto viene utilizzata con pesi pretrained di ImageNet 
+  e adattata alla classificazione delle dieci cifre del MNIST.
+
+
+
+COMPITO:
+Aggiungere breve descrizione dell'adattamento dei dati originali del MNIST
+secondo il codice della funzione load_dataset  per i tre modelli utilizzati dal progetto: 
+    - baseline regressione logistica .
+    . rete convoluzionale DenseNet121 . 
+    - modello spiegabile per costruzione sempre di tipo regressione logistica.
+     
+
+COMPITO:
+Aggiungere breve descrizione dell'adattamento dei dati originali del MNIST per un modello classico di Logistic Regression
+secondo il codice della funzione load_dataset + data_input_lr
+
+
+
+Fase 3 sezione 4 : Modelli e valutazione	         
+Descrizione sintetica di DenseNet121 baseline LR
+
+COMPITO:
+Aggiungere breve descrizione del modello pretrainato DenseNet121
+Aggiungere breve descrizione del modello di Regressione Logistica si sklearn

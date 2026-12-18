@@ -1,42 +1,82 @@
-Fase 3 sezione 3 : Metodologia di analisi XAI	
+Fase 3 sezione 3 : La preparazione dei dati
+Le immagini del dataset MNIST per Logistic Regression e DenseNet121 in modo
+da poter effettuare un corretto addestramento per entrambi i modelli scelti.
 
-COMPITO : Introduzione generale alle tecniche XAI utilizzate
+Spiegazione del preprocessing:
+LR: Modello per Baseline (LogisticRegression della libreria sklearn)
+La regressione lineare e' perfettamente compatibile con il dataset MNIST 
+perche' e' un modello di classificazione lineare che accetta 
+in input solo valori numerici e perchè il dataset contiene dati già
+normalizzati in scala rispetto all'area del tratto.
 
-GRAD CAM , OCCLUSION , LIME ,  SHAP , INTEGRATED GRADIENCE , REGRESSIONE LOGISTICA
+CNN DenseNet121 : Modello di rete convoluzionale preaddestrato
+- Ridimensionamento 128 × 128 pixel.
+- Tre canali Conversione da scala di grigi a formato RGB replicando i canali.
+- Normalizzazione Valori di media e deviazione standard di ImageNet.
 
-Fase 3 sezione 5 :Metriche di localizzazione	
- Maschera, mask_fraction, mask_share e focus_ratio.
-Le mappe evidenziano effettivamente la regione occupata dalla cifra? Controllo Visivo
-Parametrizzazione della maschera.
-La sensibilita' della copertura indica che la sogliaA tra 0.1 e 0.2 ha un effetto limitato, 
-mentre una dilation pari a 1 amplia sensibilmente le regioni selezionate. 
-Si potrebbe adottare quindi threshold=0.1 e dilation=1 come configurazione operativa quando si desidera includere un margine attorno al tratto; 
-la scelta non dovra' essere interpretata come ottimale in assoluto e le conclusioni sono limitate ai gruppi e alle immagini analizzati.
-Se invece l'obiettivo e' mantenere maschere strette, la configurazione iniziale threshold=0.1, dilation=0 resta difendibile: 
+Output della preparazione dei dati per entrambi i modelli:
+La fase di preparazione dei dati fornisce in output:
+- gli indici originali che permettono di identificare un'immagine 
+  nel dataset di partenza;
 
+- la posizione nel dataset trasformato permette di recuperare 
+  correttamente quell'immagine;
 
-
-Fase 3 sezione 6 :Fedelta' al modello	         
-Deletion, del_auc e del_gain, inclusa la precisazione sui contributi positivi e sul trattamento di Grad-CAM.
-Se rimuovo i pixel considerati importanti, la probabilita' associata alla classe spiegata diminuisce ? del_auc
-Nel grafico di del_auc, i valori cambiano soprattutto tra gruppi: 
-sono piu' alti in both_ok e piu' bassi nei gruppi in cui la CNN sbaglia. 
-
- Quanto e' migliore la tecnica rispetto a una selezione casuale ? del_gain
-Il del_gain medio e' vicino a zero per varie combinazioni, mentre SHAP e' positivo nei quattro gruppi e pi� alto in lr_ok_cnn_ko. 
-Tuttavia, le barre di errore sono ampie rispetto alle differenze tra molte medie. 
-Se sono deviazioni standard, descrivono la variabilita' tra osservazioni e non costituiscono, da sole, un test di significativit�. 
-Percio' bisogna evitare di concludere che SHAP e' la tecnica migliore  ma si puo' dire 
-che in questi dati SHAP mostra valori medi 
-piu' favorevoli secondo la metrica adottata, con variabilita' elevata e risultati dipendenti 
-dal gruppo.
-
-
-Fase 3 sezione 7 : Concordanza tra tecniche	     
-Spearman e top-k IoU, con spiegazione della differenza tra le due misure.
+- per il modello logistico lineare i dati sono preparati in modo specifico  
+  mantenendo allineati immagini, etichette e indici.
 
 
 
 
 
-        
+
+Modello per Baseline : Logistic Regression (libreria sciKitLearn)
+L'Immagine originale del MNIST e' 28 × 28 pixel in scala di grigi.
+con un Vettore di 784 valori numerici.
+La preparazione dei dati per LR e' valida anche relativamente al modello di regressione logistica 
+spiegabile per costruzione che sara' utilizzato in fase 4. 
+
+Un modello di regressione lineare
+- e' perfettamente compatibile con il dataset MNIST perche' 
+  e' un modello di classificazione lineare che accetta in input solo valori numerici;
+- utilizza i pixel dell'immagine come variabili di ingresso;
+- permette di esaminare direttamente i coefficienti associati alle classi, 
+rendendo possibile una spiegazione del risultato per costruzione.
+
+
+
+
+
+
+
+DenseNet121 è stata inizialmente addestrata su immagini a colori di ImageNet 
+e i dati MNIST devono essere adattati al formato e 
+alla scala numerica attesi dal modello.
+
+- è una rete neurale convoluzionale;
+- utilizza connessioni dense tra i livelli;
+- nel progetto viene utilizzata con pesi pretrained di ImageNet 
+  e adattata alla classificazione delle dieci cifre del MNIST.
+
+
+
+COMPITO:
+Aggiungere breve descrizione dell'adattamento dei dati originali del MNIST
+secondo il codice della funzione load_dataset  per i tre modelli utilizzati dal progetto: 
+    - baseline regressione logistica .
+    . rete convoluzionale DenseNet121 . 
+    - modello spiegabile per costruzione sempre di tipo regressione logistica.
+     
+
+COMPITO:
+Aggiungere breve descrizione dell'adattamento dei dati originali del MNIST per un modello classico di Logistic Regression
+secondo il codice della funzione load_dataset + data_input_lr
+
+
+
+Fase 3 sezione 4 : Modelli e valutazione	         
+Descrizione sintetica di DenseNet121 baseline LR
+
+COMPITO:
+Aggiungere breve descrizione del modello pretrainato DenseNet121
+Aggiungere breve descrizione del modello di Regressione Logistica si sklearn
