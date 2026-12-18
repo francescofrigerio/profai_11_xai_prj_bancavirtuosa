@@ -1,4 +1,4 @@
-Fase 3 sezione 2 : Il dataset MNIST	            
+Fase 3 sezione 2 : Il dataset e i modelli Utilizzati           
 
 COMPITO:
 Aggiungere breve descrizione del dataset originale MNIST(Origine, caratteristiche e struttura del dataset)
