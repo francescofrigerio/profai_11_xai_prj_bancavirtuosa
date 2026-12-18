@@ -369,7 +369,7 @@ def plot_deletion_curves_all( cfg,
         along with the area representing one standard deviation; 
         the random baseline is also aggregated.
     """
-
+    print("start plot_deletion_curves_all matplotlib code ")
     selected = [ r for r in records
                     if r["target"] == target
                 ]
@@ -443,6 +443,8 @@ def plot_deletion_curves_all( cfg,
             ax.set_visible(False)
 
         fig.tight_layout()
+
+        print(f"savepath {save_path} ")
         if save_path is not None:
             # fig.savefig(save_path, dpi=150, bbox_inches="tight")
             save_fig(fig,cfg,
