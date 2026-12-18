@@ -655,13 +655,13 @@ def analysis_3_xai(cfg,
     records_del = json.loads((out_path / "deletion_curves_all.json").read_text(encoding="utf-8"))
     logger.info("5 end elaborazione grafici summary ")
     
-    print({r["group"] for r in records_del}, {r["target"] for r in records_del})
-    print(type(records_del[0]["curves"]["gradcam"]), len(records_del[0]["fractions"]))
+    # print({r["group"] for r in records_del}, {r["target"] for r in records_del})
+    # print(type(records_del[0]["curves"]["gradcam"]), len(records_del[0]["fractions"]))
 
     # ERRORE BLOCCANTE
        
     for target_name in ("pred_cnn", "true"):
-        logger.debug(f"start deletion curve graph {target_name} ")
+        logger.info(f"start deletion curve graph {target_name} ")
         plot_deletion_curves_all(cfg,
                                 records=records_del,
                                 target=target_name,
