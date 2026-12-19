@@ -32,9 +32,9 @@ def pdf_report_phase3_end(cfg,logger,inp_path,pdf_report,num_type_report=0,descr
                             )
        
 
-def pdf_report_phase3_start(cfg,logger,inp_path,pdf_report):
+def pdf_report_phase3_header(cfg,logger,inp_path,pdf_report):
     """
-         This function runs first 4 four page for phase3 report
+         This function runs text header with 4 four page for phase3 report
     """         
     c_html , c_txt = read_text_for_html(inp_path / 
                                         cfg.FILE_TXT_CONTENTS_PHASE3_XAI_1)
@@ -70,6 +70,51 @@ def pdf_report_phase3_start(cfg,logger,inp_path,pdf_report):
     c_html , c_txt = read_text_for_html(inp_path / 
                                         cfg.FILE_TXT_CONTENTS_PHASE3_XAI_4)
     section_display_content("FASE 3 / SEZIONE 3 : Preprocessing dei dati", 
+                                        content_html=c_html,
+                                        content_txt=c_txt,
+                                        pdf=pdf_report,
+                                        show_plot=True, 
+                                        show_text_in_pdf=True
+                                        )
+
+def pdf_report_phase3_footer(cfg,logger,inp_path,pdf_report):
+    """
+         This function runs text footer with 4 four page for phase3 report
+    """         
+    c_html , c_txt = read_text_for_html(inp_path / 
+                                        cfg.FILE_TXT_CONTENTS_PHASE3_XAI_5)
+    section_display_content("FASE 3 / SEZIONE 5 Analisi della localizzazione delle spiegazioni.", 
+                                        content_html=c_html,
+                                        content_txt=c_txt,
+                                        pdf=pdf_report,
+                                        show_plot=True, 
+                                        show_text_in_pdf=True
+                                        )
+
+    
+    c_html , c_txt = read_text_for_html(inp_path / 
+                                        cfg.FILE_TXT_CONTENTS_PHASE3_XAI_6)
+    section_display_content("FASE 3 / SEZIONE 6 : Analisi della fedeltà rispetto al modello CNN", 
+                                        content_html=c_html,
+                                        content_txt=c_txt,
+                                        pdf=pdf_report,
+                                        show_plot=True, 
+                                        show_text_in_pdf=True
+                                        )
+                
+    c_html , c_txt = read_text_for_html(inp_path / 
+                                        cfg.FILE_TXT_CONTENTS_PHASE3_XAI_7)
+    section_display_content("FASE 3 / SEZIONE 7 : Confronto e Concordanza tra le tecniche.", 
+                                        content_html=c_html,
+                                        content_txt=c_txt,
+                                        pdf=pdf_report,
+                                        show_plot=True, 
+                                        show_text_in_pdf=True
+                                        )
+                
+    c_html , c_txt = read_text_for_html(inp_path / 
+                                        cfg.FILE_TXT_CONTENTS_PHASE3_XAI_8)
+    section_display_content("FASE 3 / SEZIONE 8 : Sintesi delle evidenze e limiti dell'analisi.", 
                                         content_html=c_html,
                                         content_txt=c_txt,
                                         pdf=pdf_report,

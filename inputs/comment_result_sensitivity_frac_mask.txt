@@ -1,6 +1,7 @@
 
 GRAFICO DI SENSIBILITA' PER LA FRAZIONE DELLA MASCHERA
-Il grafico di sensibilità per la frazione della maschera (pixel appartenenti alla maschera / pixel totali dell'immagine)
+Il grafico di sensibilità per la frazione della maschera 
+(pixel appartenenti alla maschera / pixel totali dell'immagine)
 serve a verificare quanto cambia la maschera che identifica la cifra quando modifichiamo la parametrizzazione.
 Quindi stiamo spiegando  cosa succede quanto cambia la regione della cifra che utilizzi come riferimento per valutare le spiegazioni.
 
@@ -10,67 +11,88 @@ Parametro Dilation (0 o 1)
 Aumentando Dilation espandiamo la maschera
 includendo più pixel e aumentando la probabilità di catturare importanza
 
-Con Dilation = 0 La maschera mantiene sostanzialmente i confini originali della cifra.
+Con Dilation = 0 La maschera mantiene sostanzialmente 
+i confini originali della cifra.
 
-Con Dilation = 1 La maschera viene espansa, includendo anche pixel vicini al contorno.
+Con Dilation = 1 La maschera viene espansa, includendo anche pixel vicini 
+al contorno.
 e comprendendo una regione più ampia intorno alla cifra
 
-ESITO PER DILATION ASSE Y: passando da dilation=0 a dilation=1,  la maschera seleziona molti più pixel
+ESITO PER DILATION ASSE Y: passando da dilation=0 a dilation=1,  
+la maschera seleziona molti più pixel
 come nel gruppo both_ok:
 - Senza dilatazione: circa il 19% dell'immagine.
 - Con dilatazione: circa il 33%.
 
-Threshold (0.1 o 0.2) È la soglia utilizzata per distinguere i pixel appartenenti alla cifra da quelli appartenenti allo sfondo.
+Threshold (0.1 o 0.2) È la soglia utilizzata per distinguere 
+i pixel appartenenti alla cifra da quelli appartenenti allo sfondo.
 determina quali pixel vengono inclusi nella maschera.
 ESITO PER THRESHOLD ASSE x :
-Passando da threshold=0.1 a threshold=0.2, la frazione di pixel selezionati diminuisce
+Passando da threshold=0.1 a threshold=0.2, la frazione di pixel 
+selezionati diminuisce
 leggermente, sia con dilation 0 sia con dilation 1.
 
 CONCLUSIONI
 Dai grafici si ricavano tre osservazioni:
-1. Dilation ha un effetto importante: espande sensibilmente la regione considerata appartenente alla cifra.
+1. Dilation ha un effetto importante: 
+espande sensibilmente la regione considerata appartenente alla cifra.
 2. Threshold ha un effetto più contenuto: passando da 0.1 a 0.2 la frazione selezionata diminuisce leggermente.
-3. Il comportamento è simile nei quattro gruppi: non emerge una forte dipendenza dalla correttezza delle classificazioni.
+3. Il comportamento è simile nei quattro gruppi: non emerge 
+una forte dipendenza dalla correttezza delle classificazioni.
 
 Quindi la dilation sembra essere il parametro che influenza maggiormente la dimensione della maschera.
 e la definizione geometrica della regione
-della cifra sembra avere un comportamento relativamente stabile rispetto ai gruppi di classificazione.
+della cifra sembra avere un comportamento relativamente 
+stabile rispetto ai gruppi di classificazione.
 
 mask share è la maggiore importanza dentro la cifra.
 Infatti misura quanta importanza della spiegazione XAI ricade all'interno della maschera.
 
 Ma se modifichiamo la maschera, modifichiamo anche il risultato di mask_share.
 
-Immaginando che una spiegazione XAI evidenzi una regione intorno al bordo della cifra:
+Immaginando che una spiegazione XAI evidenzi una regione 
+intorno al bordo della cifra:
 - Con dilation=0, una parte di quella regione potrebbe rimanere fuori dalla maschera.
 - Con dilation=1, quella stessa parte potrebbe essere inclusa.
-- Di conseguenza, mask_share potrebbe aumentare anche senza modificare minimamente la mappa XAI.
+- Di conseguenza, mask_share potrebbe aumentare anche senza
+ modificare minimamente la mappa XAI.
 Questo significa che la valutazione dipende anche da come
-viene definita la maschera di riferimento e quindi dai parametri DILATION e THRESHOLD
+viene definita la maschera di riferimento e quindi dai parametri 
+DILATION e THRESHOLD
 
 DECISIONE FINALE
 Scelta del parametro di dilatazione della maschera
 Nel progetto Banca Virtuosa XAI
-viene scelto di impostare il parametro dilation = 1 per aspetti qualitativi sia quantitativi.
+viene scelto di impostare il parametro dilation = 1 
+per aspetti qualitativi sia quantitativi.
 
 
 1. Controllo visivo della maschera
-Abbiamo verificato immagini con caratteristiche differenti, in particolare cifre 
+Abbiamo verificato immagini con caratteristiche differenti, 
+in particolare cifre 
 con tratti sottili e cifre con tratti più spessi. 
-Il passaggio da dilation = 0 a dilation = 1 non produce modifiche visivamente significative 
-alla regione identificata: la struttura della cifra viene preservata e non si osservano espansioni eccessive verso lo sfondo.
+Il passaggio da dilation = 0 a dilation = 1 non produce modifiche 
+visivamente significative 
+alla regione identificata: 
+la struttura della cifra viene preservata e 
+non si osservano espansioni eccessive verso lo sfondo.
 
  In primo luogo, è stato condotto un controllo visivo su immagini di cifre caratterizzate da tratti di diverso spessore, 
 includendo sia cifre sottili sia cifre più spesse. 
-Il confronto tra le maschere ottenute con dilation = 0 e dilation = 1 ha evidenziato 
-che la dilatazione di un solo pixel non determina modifiche visivamente significative alla regione identificata, 
-preservando la struttura della cifra senza produrre un'espansione eccessiva verso lo sfondo.
+Il confronto tra le maschere ottenute con dilation = 0 e dilation = 1 
+ha evidenziato 
+che la dilatazione di un solo pixel non determina modifiche 
+visivamente significative alla regione identificata, 
+preservando la struttura della cifra senza produrre 
+un'espansione eccessiva verso lo sfondo.
 La dilatazione infatti , modifica effettivamente alcuni pixel; 
-il punto è che l'effetto è limitato e non compromette la struttura della cifra. 
+il punto è che l'effetto è limitato 
+e non compromette la struttura della cifra. 
 
 
 2. Verifica quantitativa della maschera sul grafico di sensibilità
-Il confronto tra mask_fraction, mask_share e focus_ratio consente di verificare c
+Il confronto tra mask_fraction, mask_share e focus_ratio 
+consente di verificare c
 he la dilatazione non comporti un'espansione sproporzionata della regione analizzata 
 e che l'importanza delle mappe XAI rimanga concentrata prevalentemente sulla cifra.
  In secondo luogo, 

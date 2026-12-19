@@ -65,7 +65,7 @@ from xai.metrics_xai import summarize_xai_comparisons , summarize_cnn_lr_compari
 from xai import build_techniques
 from xai.shap_explainer import make_background
 
-from pdf_report import pdf_report_phase3_start
+from pdf_report import pdf_report_phase3_header , pdf_report_phase3_footer
 
 # Configuration Warnings 
 warnings.filterwarnings('ignore', category=UserWarning, message=".*pretrained.*")
@@ -251,16 +251,16 @@ def generate_2_xai( cfg,
         all_results_1[group] = results_1
         all_records_1 += records_1
         
-        plot_stability_group(cfg,
-                             json_path=out_path / f"stage2_compare1_results_{group}.json", 
-                             save_path=out_path / f"stability_lime_shap_pred_cnn_{group}.png", 
-                             target="pred_cnn",
-                             tech_names=("lime", "shap"), 
-                             log_rel=False,
-                             pdf=pdf_report,
-                             show_plot=True, 
-                             show_text_in_pdf=False
-                             )
+        # plot_stability_group(cfg,
+        #                      json_path=out_path / f"stage2_compare1_results_{group}.json", 
+        #                      save_path=out_path / f"stability_lime_shap_pred_cnn_{group}.png", 
+        #                      target="pred_cnn",
+        #                      tech_names=("lime", "shap"), 
+        #                      log_rel=False,
+        #                      pdf=pdf_report,
+        #                      show_plot=True, 
+        #                      show_text_in_pdf=False
+        #                      )
                         
         logger.debug("START run_generate_group_xai_2 ")
         results_2, records_2 , records_del = run_generate_group_xai_2( cfg, 
@@ -277,20 +277,20 @@ def generate_2_xai( cfg,
         all_records_2 += records_2
          
     logger.debug(f"active_groups {active_groups} ")
-    ig_records, ig_summary = plot_ig_completeness_errors(cfg,
-                                                        json_path=out_path / f"stage2_compare1_results_{group}.json",
-                                                        threshold=cfg.IG_MAX_COMPLETENESS_ERROR,
-                                                        group_order=("both_ok", "lr_ko_cnn_ok", "lr_ok_cnn_ko", "both_ko"),
-                                                        # group_order=active_groups,
-                                                        log_y=False,
-                                                        save_path=out_path / f"ig_completeness_errors_{group}.png",
-                                                        pdf=pdf_report,
-                                                        show_plot=True, 
-                                                        show_text_in_pdf=False
-                                                        )
+    # ig_records, ig_summary = plot_ig_completeness_errors(cfg,
+    #                                                     json_path=out_path / f"stage2_compare1_results_{group}.json",
+    #                                                     threshold=cfg.IG_MAX_COMPLETENESS_ERROR,
+    #                                                     group_order=("both_ok", "lr_ko_cnn_ok", "lr_ok_cnn_ko", "both_ko"),
+    #                                                     # group_order=active_groups,
+    #                                                     log_y=False,
+    #                                                     save_path=out_path / f"ig_completeness_errors_{group}.png",
+    #                                                     pdf=pdf_report,
+    #                                                     show_plot=True, 
+    #                                                     show_text_in_pdf=False
+    #                                                     )
 
-    if ig_summary is not None:
-            print(ig_summary)       
+    # if ig_summary is not None:
+    #         print(ig_summary)       
               
     if all_records_1:
         with open(out_path / "xai_metrics_all_1.csv", "w", newline="", encoding="utf-8") as f:
@@ -536,6 +536,12 @@ def analysis_3_xai(cfg,
                     
         
         # iterate a dict element
+        section_display_title("FASE 3 : ANALISI IMMAGINI SOTTILI E SPESSE ", 
+                             description="Immagini originali con le maschere sovrapposteper ogni coppia dei parametri soglia e dilatazione ",
+                             pdf=pdf_report,
+                             show_plot=True, 
+                             show_text_in_pdf=True)
+        
         for digit , examples in (selected.items()):
             # iterate a thickness element
             for thickness in ("thin", "thick"):
@@ -564,22 +570,28 @@ def analysis_3_xai(cfg,
                                     )
                                     
                                     
-    if cfg.SECTION_DISPLAY_ON:
-        content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_SENS_FRAC_MASK)
-        section_display_content("Fase3:Analisi Xai Metriche e Grafici Globali", 
-                                            content_html=content_html,
-                                            content_txt=content_txt,
-                                            pdf=pdf_report,
-                                            show_plot=True, 
-                                            show_text_in_pdf=True
-                                            )
-                            
+    # 
+    section_display_title("DOMANDA: Le immagini sono visualizzate correttamente ?", 
+                            description="Risultato: tutte le maschere sono simili all'originale.",
+                            pdf=pdf_report,
+                            show_plot=True, 
+                            show_text_in_pdf=True)
+        
+    # vedere il commento nel report footer 
+    # su cfg.FILE_TXT_CONTENTS_SENS_FRAC_MASK)
+                         
     logger.debug("Inizio elaborazione grafici summary ")
     json_paths_by_group = { group: out_path / f"stage2_maps_{group}.json"
                                 for group in active_groups
                           }
                                             
-    logger.debug("2 elaborazione grafici summary ")
+
+    section_display_title("FASE 3 : ANALISI SENSIBILITA ALLA FRAZIONE DELLA MASCHERA ", 
+                                     description="mask_fraction = pixel appartenenti alla maschera / pixel totali dell'immagine",
+                                     pdf=pdf_report,
+                                     show_plot=True, 
+                                     show_text_in_pdf=True)
+    
     plot_mask_sensitivity_frac_mask(json_paths_by_group=json_paths_by_group,
                                         X_data=X_val_lr,
                                         cfg=cfg,
@@ -591,17 +603,20 @@ def analysis_3_xai(cfg,
                                         show_plot=True, 
                                         show_text_in_pdf=False )
                                         
-    if cfg.SECTION_DISPLAY_ON:
-                content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_SENS_FRAC_MASK)
-                section_display_content("Fase3:Analisi Xai", 
-                                        content_html=content_html,
-                                        content_txt=content_txt,
-                                        pdf=pdf_report,
-                                        show_plot=True, 
-                                        show_text_in_pdf=True
-                                        )
+    section_display_title("DOMANDA: Quanto spazio occupa la cifra nell'immagine ?", 
+                            description="Risultato: In tutti i gruppi Dilation espande molto l'area appartenente alla cifra mentre Threshold ha un effetto più contenuto.",
+                            pdf=pdf_report,
+                            show_plot=True, 
+                            show_text_in_pdf=True)
+    # vedere il commento nel report footer 
+    # su cfg.FILE_TXT_CONTENTS_SENS_FRAC_MASK)
                               
-    logger.debug("3 elaborazione grafici summary ")
+    section_display_title("FASE 3 : ANALISI SENSIBILITA SPIEGAZIONI XAI ALLA DILATAZIONE DELLA MASCHERA ", 
+                            description="Verifica se la maggiore importanza riscontrata all'interno della figura è una proprietà effettiva della spiegazione XAI, oppure dipende, in parte, dall'espansione della maschera.",
+                            pdf=pdf_report,
+                            show_plot=True, 
+                            show_text_in_pdf=True)
+    
     plot_mask_sensitivity_all(json_paths_by_group=json_paths_by_group,
                               X_data=X_val_lr,
                               target_label="pred_cnn",
@@ -628,7 +643,13 @@ def analysis_3_xai(cfg,
                               show_plot=True, 
                               show_text_in_pdf=False  )
 
-   
+
+    section_display_title("DOMANDA: Il risultato dipende dal gruppo d'immagini considerato e dalla correttezza delle classificazioni ?", 
+                            description="Risultato:La dilatione non espande eccessivamente la cifra verso lo sfondo. Il comportamento e' simile nei quattro gruppi e non emerge una forte dipendenza dalla correttezza delle classificazioni.",
+                            pdf=pdf_report,
+                            show_plot=True, 
+                            show_text_in_pdf=True)
+    
     logger.debug("4 elaborazione grafici summary ")
     plot_mask_metrics_all( cfg,
                           filename=out_path / "xai_metrics_all_2.csv",
@@ -659,7 +680,7 @@ def analysis_3_xai(cfg,
     logger.info("5 end elaborazione grafici summary ")
     
     
-
+    # da testare in fase 2
     # len_debug_1 = len(records_del[0]["fractions"])
     # len_debug_2 = len(records_del[0]["random_curve"])
     # len_debug_3 = len(records_del[0]["curves"])
@@ -686,7 +707,7 @@ def analysis_3_xai(cfg,
     # type_debug = type(records_del[0]["curves"]["gradcam"])
     # logger.info(f"2 type_debug {type_debug}")
     # ERRORE BLOCCANTE
-       
+           
     for target_name in ("pred_cnn", "true"):
         logger.info(f"start deletion curve graph {target_name} ")
         plot_deletion_curves_all(cfg,
@@ -721,6 +742,37 @@ def analysis_3_xai(cfg,
                                             show_plot=True, 
                                             show_text_in_pdf=False
                                             )
+                                            
+        # here we show spearman = 0.73 for shap and 0.54(noise) for lime
+        # it could be better increase to shap_num_samples=1000 and shap_lime_samples=2000
+        # but we should be have an other gpu with better performance.
+        plot_stability_group(cfg,
+                             json_path=out_path / f"stage2_compare1_results_{group}.json", 
+                             save_path=out_path / f"stability_lime_shap_pred_cnn_{group}.png", 
+                             target="pred_cnn",
+                             tech_names=("lime", "shap"), 
+                             log_rel=False,
+                             pdf=pdf_report,
+                             show_plot=True, 
+                             show_text_in_pdf=False
+                          )
+    
+        
+        # here we show the completeness error for IG 
+        ig_records, ig_summary = plot_ig_completeness_errors(cfg,
+                                                         json_path=out_path / f"stage2_compare1_results_{group}.json",
+                                                         threshold=cfg.IG_MAX_COMPLETENESS_ERROR,
+                                                         group_order=("both_ok", "lr_ko_cnn_ok", "lr_ok_cnn_ko", "both_ko"),
+                                                         # group_order=active_groups,
+                                                         log_y=False,
+                                                         save_path=out_path / f"ig_completeness_errors_{group}.png",
+                                                         pdf=pdf_report,
+                                                         show_plot=True, 
+                                                         show_text_in_pdf=False
+                                                         )
+
+        if ig_summary is not None:
+            print(ig_summary)
                                  
 
 def compare_3_xai(cfg,
@@ -949,16 +1001,13 @@ def phase_3_xai( cfg,
         return 
       
     with PdfPages(Path(cfg.OUTPUT_DIR) / "3_summary_report.pdf") as pdf_report:
-    # e passerai pdf=pdf, show_plot=False quando vuoi solo il PDF senza intasare Colab.
-    # EXPLORE AND COMPARE
-        pdf_report_phase3_start(cfg,logger,inp_path,pdf_report)
+    
+        pdf_report_phase3_header(cfg,logger,inp_path,pdf_report)
             
         x_data , y_data , idx_val , dataloader_lr = None , None , None , None
                      
         if cfg.FLAG_PHASE3_ANALYSIS_ACTION: # fix to True in prod
     
-            logger.info(f"start phase_3_xai FLAG_PHASE3_ANALYSIS_ACTION 1 ")
-              
             section_display_title("FASE 3 : INIZIO ANALISI XAI ", 
                                 description="GRAD CAM - IG - SHAP - LIME - OCCLUSION - LR",
                                 pdf=pdf_report,
@@ -973,11 +1022,7 @@ def phase_3_xai( cfg,
                                 show_plot=True, 
                                 show_text_in_pdf=True)
             
-            logger.info(f"start phase_3_xai FLAG_PHASE3_ANALYSIS_ACTION 3 ")
-
         if cfg.FLAG_PHASE3_COMPARE_ACTION: # fix to True in prod
-
-            logger.info(f"start phase_3_xai FLAG_PHASE3_ANALYSIS_ACTION 5 ")
 
             section_display_title("FASE 3 : INIZIO ACCORDO E COMPARAZIONE XAI ", 
                                 description="GRAD CAM - IG - SHAP - LIME - OCCLUSION - LR",
@@ -987,12 +1032,14 @@ def phase_3_xai( cfg,
     
             compare_3_xai(cfg,logger,out_path,x_data,idx_val,pdf_report)
         
-            logger.info(f"start phase_3_xai FLAG_PHASE3_ANALYSIS_ACTION 6 ")
             section_display_title("FASE 3 : FINE ACCORDO E COMPARAZIONE XAI ", 
                                 description="GRAD CAM - IG - SHAP - LIME - OCCLUSION - LR",
                                 pdf=pdf_report,
                                 show_plot=True, 
                                 show_text_in_pdf=True)
+            
+        pdf_report_phase3_footer(cfg,logger,inp_path,pdf_report)
+
 
             
                 

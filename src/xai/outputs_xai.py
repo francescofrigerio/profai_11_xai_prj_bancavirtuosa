@@ -842,7 +842,8 @@ def plot_mask_sensitivity_all( json_paths_by_group,
     """
          Compare la sensitivuty of frac mask between different groups
          
-         Is the greater importance located within the figure an actual property of the XAI explanation, 
+         Is the greater importance located within 
+         the figure an actual property of the XAI explanation, 
          or does it depend, in part, on the expansion of the mask?
          To answer this, we must distinguish between three quantities:
          Metric
@@ -1036,10 +1037,9 @@ def plot_mask_sensitivity_all( json_paths_by_group,
     nrows = max(1, len(groups))
 
     fig, axes = plt.subplots( nrows,
-                              # ncols,
-                              # 3,
                               len(metrics),
-                              figsize=(12, 4.5 * nrows),
+                              # figsize=(12, 4.5 * nrows),
+                              figsize=(14.5, 4.8 * nrows),
                               squeeze=False,
                           )
                           
@@ -1047,9 +1047,13 @@ def plot_mask_sensitivity_all( json_paths_by_group,
                       "mask_share": "Quota di importanza nella maschera",
                       "focus_ratio": "Concentrazione rispetto all'area"
                     }
+
+    # 0 ocra/giallo (dilation=0)
+    # 1 azzurro/turchese (dilation=1)
+    dilation_styles = { 0: {"color": "#C9A227", "linestyle": "--"},  
+                        1: {"color": "#1F8A9E", "linestyle": "-"},   
+                        }
     
-    #axes = axes.ravel()
-    # for ax, group in zip(axes, groups):
     for r, group in enumerate(groups):
     
         group_df = summary_df[summary_df["group"] == group]
@@ -1061,54 +1065,66 @@ def plot_mask_sensitivity_all( json_paths_by_group,
             for technique in group_df["technique"].unique():
 
                 technique_df = group_df[group_df["technique"] == technique]
+                
+                
 
                 for dilation in dilations:
-                    subset = group_df[group_df["dilation"] == dilation]
+                    # subset = group_df[group_df["dilation"] == dilation]
+                    subset = technique_df[technique_df["dilation"] == dilation]
 
                     if subset.empty:
                         continue
-                        
+
+                    style = dilation_styles.get(dilation, {})
                     ax.errorbar( subset["threshold"],
                                   subset[(metric, "mean")],
                                   yerr=subset[(metric, "std")].fillna(0),
                                   marker="o",
                                   capsize=3,
+                                  color=style.get("color"),
+                                  linestyle=style.get("linestyle", "-"),
                                   label=f"{technique}, dilation={dilation}"
                               )
+                    
                               
-        
-        # ax.set_title(group)
+        # ax.set_title(f"{group}-{target_label}\n{metric_titles[metric]}")
         # ax.set_xlabel("Threshold")
-        # ax.set_ylabel("Frazione media di pixel selezionati")
+        # ax.set_ylabel(metric)
         # ax.set_xticks(list(thresholds))
         # ax.grid(True, alpha=0.3)
-        # ax.legend(title="Dilation")
-        ax.set_title(f"{group}-{target_label}\n{metric_titles[metric]}")
+        # if r == 0 and c == 0:
+        #    ax.legend(title="Tecnica e dilation",
+        #                          bbox_to_anchor=(1.02, 1),
+        #                          loc="upper left"
+        #                            )
+                        
+        # label on alla axes, 
+        # unique legend extern and margins 
+        title = f"{group} ({target_label})\n{metric_titles[metric]}"
+        ax.set_title(title, fontsize=10)
+
         ax.set_xlabel("Threshold")
+        # ax.set_ylabel(metric_ylabels.get(metric, metric))
         ax.set_ylabel(metric)
         ax.set_xticks(list(thresholds))
         ax.grid(True, alpha=0.3)
-        
-        if r == 0 and c == 0:
-                ax.legend(title="Tecnica e dilation",
-                          bbox_to_anchor=(1.02, 1),
-                          loc="upper left"
-                            )
-            
-        
-        
-        
 
-    # hide not used panel for example with 3 groups.
-    # for ax in axes[len(groups):]:
-    #    ax.set_visible(False)
-    # title = "Sensibilità della frazione di maschera per gruppo"
+        if r == 0 and c == len(metrics) - 1:
+            handles, labels = ax.get_legend_handles_labels()
+            uniq = dict(zip(labels, handles))
+            ax.legend(uniq.values(),
+                      uniq.keys(),
+                      title="Tecnica e dilatazione",
+                      bbox_to_anchor=(1.03, 1.0),
+                      loc="upper left",
+                      frameon=True)
+
+    # title = f"Sensibilità delle spiegazioni XAI alla dilatazione della maschera - {target_label}"
     # fig.suptitle(title)
     # fig.tight_layout()
     title = f"Sensibilità delle spiegazioni XAI alla dilatazione della maschera - {target_label}"
-    fig.suptitle(title)
-    fig.tight_layout()
-    
+    fig.suptitle(title, fontsize=13, y=1.01)
+    fig.tight_layout(rect=[0, 0, 0.86, 0.97])
 
     if save_path is not None:
         # fig.savefig(save_path, dpi=150, bbox_inches="tight")
@@ -1291,7 +1307,7 @@ def plot_masks_for_image (  json_path,
 
     configurations = [ (threshold, dilation)
                         for threshold in thresholds
-                        for dilation in dilations
+                            for dilation in dilations
                     ]
 
     fig, axes = plt.subplots( 1,len(configurations),figsize=(4 * len(configurations), 4),squeeze=False,)

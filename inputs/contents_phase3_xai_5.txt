@@ -1,7 +1,7 @@
 
 
 
-FASE 3 / SEZIONE 2 Analisi della localizzazione delle spiegazioni.
+FASE 3 / SEZIONE 5 Analisi della localizzazione delle spiegazioni.
 Fase 3 sezione 3 : Metodologia di analisi XAI	
 
 COMPITO : Introduzione generale alle tecniche XAI utilizzate
