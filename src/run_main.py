@@ -828,29 +828,29 @@ def analysis_3_xai(cfg,
                                         show_text_in_pdf=True)
         
         
-        section_display_title("FASE 3 : ANALISI  XAI ERRORI DI COMPLETEZZA PER INTEGRATED GRADIENCE", 
-                                                description="Verifica eventuali errori di completezza durante le spiegazioni di Integrated Gradience",
-                                                pdf=pdf_report,
-                                                show_plot=True, 
-                                                show_text_in_pdf=True)
+    section_display_title("FASE 3 : ANALISI  XAI ERRORI DI COMPLETEZZA PER INTEGRATED GRADIENCE", 
+                        description="Verifica eventuali errori di completezza durante le spiegazioni di Integrated Gradience",
+                        pdf=pdf_report,
+                        show_plot=True, 
+                        show_text_in_pdf=True)
         
-        # here we show the completeness error for IG 
-        ig_records, ig_summary = plot_ig_completeness_errors(cfg,
-                                                         json_path=out_path / f"stage2_compare1_results_{group}.json",
+    # here we show the completeness error for IG 
+    ig_records, ig_summary = plot_ig_completeness_errors(cfg,
+                                                         json_path=out_path / f"xai_metrics_all_1.csv",
                                                          threshold=cfg.IG_MAX_COMPLETENESS_ERROR,
                                                          group_order=("both_ok", "lr_ko_cnn_ok", "lr_ok_cnn_ko", "both_ko"),
                                                          # group_order=active_groups,
                                                          log_y=False,
-                                                         save_path=out_path / f"ig_completeness_errors_{group}.png",
+                                                         save_path=out_path / f"ig_completeness_errors.png",
                                                          pdf=pdf_report,
                                                          show_plot=True, 
                                                          show_text_in_pdf=False
                                                          )
 
-        if ig_summary is not None:
-            print(ig_summary)
+    if ig_summary is not None:
+        print(ig_summary)
 
-        section_display_title("DOMANDA:  Integrated Gradicence ha commesso errori di completezza ?", 
+    section_display_title("DOMANDA:  Integrated Gradicence ha commesso errori di completezza ?", 
                             description="Risultato: Non sono stati riscontrati errori di completeezza da parte di IG",
                             pdf=pdf_report,
                             show_plot=True, 

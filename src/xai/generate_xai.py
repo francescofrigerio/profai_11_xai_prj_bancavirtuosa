@@ -690,8 +690,7 @@ def run_generate_group_xai_1(cfg,
                                 "mask_share": m["mask_share"], 
                                 "mask_frac": m["mask_frac"],
                                 "focus_ratio": m["focus_ratio"], 
-                                # meta_cnn not present if only lr is wrong
-                                # MODIFICA 2          
+                                # meta_cnn not present if only lr is wrong          
                                "ig_error": (r["ig_error_pred"]
                                               if target_name == "pred_cnn"
                                               else 
@@ -702,7 +701,6 @@ def run_generate_group_xai_1(cfg,
                                                   else 
                                                     r["ig_unreliable_true"]
                                                 ),          
-                                # MODIFICA 2
                                 "agreement": r["meta_cnn"].get(target_name, {}).get("agreement_spearman"),
                                 "iou_top_05": m["iou_top_05"],
                                 "iou_top_10": m["iou_top_10"],
@@ -726,7 +724,7 @@ def run_generate_group_xai_1(cfg,
                             "mask_share": m["mask_share"],
                             "mask_frac": m["mask_frac"],
                             "focus_ratio": m["focus_ratio"],
-                             "iou_top_05": m["iou_top_05"],
+                            "iou_top_05": m["iou_top_05"],
                             "iou_top_10": m["iou_top_10"],                               "iou_top_20": m["iou_top_20"]
                         })
         
