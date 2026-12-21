@@ -67,6 +67,7 @@ from xai import build_techniques
 from xai.shap_explainer import make_background
 
 from pdf_report import pdf_report_phase3_header , pdf_report_phase3_footer
+from xai.outputs_xai import check_csv_vs_json
 
 # Configuration Warnings 
 warnings.filterwarnings('ignore', category=UserWarning, message=".*pretrained.*")
@@ -656,7 +657,6 @@ def analysis_3_xai(cfg,
                                   cfg=cfg,
                                   # groups=None,
                                   # include_lr=False,
-                                  save_path=None,
                                   save_path=out_path / "mask_sensitivity_all_csv_prec_cnn",
                                   pdf=pdf_report,
                                   show_plot=True,
@@ -667,12 +667,25 @@ def analysis_3_xai(cfg,
                                       cfg=cfg,
                                       # groups=None,
                                       # include_lr=False,
-                                      save_path=None,
                                       save_path=out_path / "mask_sensitivity_all_csv_true",
                                       pdf=pdf_report,
                                       show_plot=True,
                                       show_text_in_pdf=False)
     
+    
+    file_img_from_csv="mask_sensitivity_all_csv_prec_cnn_images.csv"
+    file_img_from_json="mask_sensitivity_all_groups_pred_cnn_images.csv"
+
+    both, report = check_csv_vs_json(out_path / file_images_from_csv
+                                    out_path / file_img_from_json
+                                    "pred_cnn")
+
+    both, report = check_csv_vs_json(out_path / file_images_from_csv,
+                                        out_path / file_img_from_json,
+                                        "true")
+
+
+    raise ValueError("Mi fermo x debug")
     logger.debug("4 elaborazione grafici summary ")
     plot_mask_metrics_all( cfg,
                           filename=out_path / "xai_metrics_all_2.csv",

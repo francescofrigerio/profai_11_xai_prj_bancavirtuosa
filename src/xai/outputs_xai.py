@@ -1092,37 +1092,37 @@ def plot_mask_sensitivity_all_json( json_paths_by_group,
                               )
                     
                               
-                    # ax.set_title(f"{group}-{target_label}\n{metric_titles[metric]}")
-                    # ax.set_xlabel("Threshold")
-                    # ax.set_ylabel(metric)
-                    # ax.set_xticks(list(thresholds))
-                    # ax.grid(True, alpha=0.3)
-                    # if r == 0 and c == 0:
-                    #    ax.legend(title="Tecnica e dilation",
-                    #                          bbox_to_anchor=(1.02, 1),
-                    #                          loc="upper left"
-                    #                            )
+                # ax.set_title(f"{group}-{target_label}\n{metric_titles[metric]}")
+                # ax.set_xlabel("Threshold")
+                # ax.set_ylabel(metric)
+                # ax.set_xticks(list(thresholds))
+                # ax.grid(True, alpha=0.3)
+                # if r == 0 and c == 0:
+                #    ax.legend(title="Tecnica e dilation",
+                #                          bbox_to_anchor=(1.02, 1),
+                #                          loc="upper left"
+                #                            )
                         
-                    # label on alla axes, 
-                    # unique legend extern and margins 
-                    title = f"{group} ({target_label})\n{metric_titles[metric]}"
-                    ax.set_title(title, fontsize=10)
+                # label on alla axes, 
+                # unique legend extern and margins 
+                title = f"{group} ({target_label})\n{metric_titles[metric]}"
+                ax.set_title(title, fontsize=10)
 
-                    ax.set_xlabel("Threshold")
-                    # ax.set_ylabel(metric_ylabels.get(metric, metric))
-                    ax.set_ylabel(metric)
-                    ax.set_xticks(list(thresholds))
-                    ax.grid(True, alpha=0.3)
+                ax.set_xlabel("Threshold")
+                # ax.set_ylabel(metric_ylabels.get(metric, metric))
+                ax.set_ylabel(metric)
+                ax.set_xticks(list(thresholds))
+                ax.grid(True, alpha=0.3)
 
-            if r == 0 and c == len(metrics) - 1:
-                handles, labels = ax.get_legend_handles_labels()
-                uniq = dict(zip(labels, handles))
-                ax.legend(uniq.values(),
-                      uniq.keys(),
-                      title="Tecnica e dilatazione",
-                      bbox_to_anchor=(1.03, 1.0),
-                      loc="upper left",
-                      frameon=True)
+                if r == 0 and c == len(metrics) - 1:
+                    handles, labels = ax.get_legend_handles_labels()
+                    uniq = dict(zip(labels, handles))
+                    ax.legend(uniq.values(),
+                                uniq.keys(),
+                                title="Tecnica e dilatazione",
+                                bbox_to_anchor=(1.03, 1.0),
+                                loc="upper left",
+                                frameon=True)
 
         # title = f"Sensibilità delle spiegazioni XAI alla dilatazione della maschera - {target_label}"
         # fig.suptitle(title)
@@ -1165,6 +1165,42 @@ def plot_mask_sensitivity_all_json( json_paths_by_group,
 
  
 
+
+def check_csv_vs_json(csv_images_path, 
+                      json_images_path, 
+                      target_label,
+                      threshold=0.1, 
+                      dilation=1, 
+                      tol=1e-6):
+    """
+        compare localization metrics: csv (attribution phase) 
+        vs json (recomputed)
+    """
+    new = pd.read_csv(csv_images_path)          # <save>_images.csv from the _csv function
+    old = pd.read_csv(json_images_path)         # <save>_images.csv from the _json function
+
+    new = new[(new["target_name"] == target_label)
+              & np.isclose(new["threshold"], threshold)
+              & (new["dilation"] == dilation)]
+    old = old[(old["target"] == target_label)
+              & np.isclose(old["threshold"], threshold)
+              & (old["dilation"] == dilation)]
+
+    keys = ["group", "index", "technique"]
+    m = old.merge(new, on=keys, suffixes=("_json", "_csv"), how="outer", indicator=True)
+
+    print("righe solo json:", (m["_merge"] == "left_only").sum(),
+          "| solo csv:", (m["_merge"] == "right_only").sum(),
+          "| in comune:", (m["_merge"] == "both").sum())
+
+    both = m[m["_merge"] == "both"]
+    out = {}
+    for c in ("mask_fraction", "mask_share", "focus_ratio"):
+        d = (both[f"{c}_json"] - both[f"{c}_csv"]).abs()
+        out[c] = {"max_diff": float(d.max()), "mean_diff": float(d.mean()),
+                  "n_over_tol": int((d > tol).sum())}
+        print(f"{c:14s} max {d.max():.2e}  media {d.mean():.2e}  oltre tol: {(d > tol).sum()}")
+    return both, pd.DataFrame(out).T
 
 def load_mask_csv(csv_source, required ):
     """
@@ -1351,7 +1387,7 @@ def plot_mask_sensitivity_all_csv(csv_source,
             text_to_pdf_page(pdf, title=title, text="COMMENTO DEL GRAFICO", show_plot=False)
     finally:
         plt.close(fig)
-    return summary_df, paired_df, paired_summary_df, fig
+    return summary_df, paired_df, paired_summary_df
       
 def plot_mask_metrics_all( cfg,
                           filename,
