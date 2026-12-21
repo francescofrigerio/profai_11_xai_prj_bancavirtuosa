@@ -22,7 +22,6 @@ from utility import img28 , digit_mask , to_numpy_1d , to_grid28
 from outputs import to_json_value 
 from constants import TITLES , MASK_THRESHOLD_LIST , TECH_COLORS
 from outputs import save_fig , text_to_pdf_page
-from utility 
 
 def format_json_xai_rows(rows,include_maps=False):
     """
@@ -1167,7 +1166,7 @@ def plot_mask_sensitivity_all_json( json_paths_by_group,
  
 
 
-def load_mask_csv(csv_source, required , logger):
+def load_mask_csv(csv_source, required ):
     """
         path | list of paths | 
         DataFrame -> DataFrame (several runs are concatenated)
@@ -1183,8 +1182,8 @@ def load_mask_csv(csv_source, required , logger):
     df = df.rename(columns={"mask_threshold": "threshold", "mask_dilation": "dilation"})
     n_comb = df[["threshold", "dilation"]].drop_duplicates().shape[0]
     if n_comb < 2:
-        logger.warning("Il csv contiene una sola combinazione soglia/dilatazione: "
-                     "nessuna sensibilità da mostrare, solo un punto per curva.")
+        print("Il csv contiene una sola combinazione soglia/dilatazione: ")
+        print("nessuna sensibilità da mostrare, solo un punto per curva.")
     return df
 
 
