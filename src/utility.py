@@ -989,6 +989,52 @@ def load_mask_csv(csv_source, required ):
     
     return df 
 
+def load_ig_records_json(json_paths):
+    """
+        one or more stage2_compare1_results_<group>.json 
+        -> DataFrame, one row per image
+    """
+    if isinstance(json_paths, (str, Path)):
+        json_paths = [json_paths]
+    recs = []
+    for p in json_paths:
+        res = json.loads(Path(p).read_text(encoding="utf-8"))
+        for img in res.get("images", []):
+            err = img.get("ig_error", img.get("ig_completeness_error"))
+            if err is None:
+                continue
+            recs.append({"index": img["index"],
+                         "group": res.get("group"),
+                         "target": img.get("target_name", "pred_cnn"),
+                         "error": err,
+                         "unreliable": img.get("ig_unreliable")})
+    return pd.DataFrame(recs)
+
+def load_ig_records_csv(csv_source):
+    """
+        csv path | list of paths | 
+        DataFrame -> one row per (group, index, target)
+    """
+    if isinstance(csv_source, pd.DataFrame):
+        df = csv_source.copy()
+    else:
+        paths = [csv_source] if isinstance(csv_source, (str, Path)) else list(csv_source)
+        df = pd.concat([pd.read_csv(p) for p in paths], ignore_index=True)
+
+    required = {"group", "index", "model", "target_name", "ig_error", "ig_unreliable"}
+    missing = required - set(df.columns)
+    if missing:
+        raise ValueError(f"Colonne mancanti nel csv: {sorted(missing)}")
+
+    df = df[(df["model"] == "cnn") & df["ig_error"].notna()]
+    # ig_error is the same for every technique of the same image: keep one row
+    df = df.drop_duplicates(["group", "index", "target_name"])
+    return (df.rename(columns={"target_name": "target",
+                               "ig_error": "error",
+                               "ig_unreliable": "unreliable"})
+              [["group", "index", "target", "error", "unreliable"]]
+              .reset_index(drop=True))
+
     
     
 

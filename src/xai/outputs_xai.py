@@ -19,7 +19,7 @@ from IPython.display import Image, display
 
 from logger import LOGGER
 from utility import img28 , digit_mask , to_numpy_1d 
-from utility import to_grid28 , load_mask_csv
+from utility import to_grid28 , load_mask_csv , load_ig_records_csv
 from outputs import to_json_value 
 from constants import TITLES , MASK_THRESHOLD_LIST , TECH_COLORS
 from outputs import save_fig , text_to_pdf_page
@@ -2087,203 +2087,9 @@ def plot_paired_bootstrap_comparisons( cfg,
 
     finally:
         plt.close(fig)
-        
-  
-def load_ig_records(json_paths):
-    """
-        one or more stage2_compare1_results_<group>.json -> DataFrame, one row per image
-    """
-    if isinstance(json_paths, (str, Path)):
-        json_paths = [json_paths]
-    recs = []
-    for p in json_paths:
-        res = json.loads(Path(p).read_text(encoding="utf-8"))
-        for img in res.get("images", []):
-            err = img.get("ig_error", img.get("ig_completeness_error"))
-            if err is None:
-                continue
-            recs.append({"index": img["index"],
-                         "group": res.get("group"),
-                         "target": img.get("target_name", "pred_cnn"),
-                         "error": err,
-                         "unreliable": img.get("ig_unreliable")})
-    return pd.DataFrame(recs)
-          
-def plot_ig_completeness_errors_old(cfg,
-                                json_path,
-                                threshold,
-                                save_path=None,
-                                pdf=None,
-                                show_plot=True, 
-                                show_text_in_pdf=False
-                            ):
-    """
-        The completeness_error how much the attribution is near to the difference 
-        between the output's model on image and one of baseline. 
-        It's not a demostration that the sia semantic correctly and that show the importance area
-        
-        Gli indici delle immagini non hanno un ordine con significato, 
-        quindi lo scatter è difficile da leggere. 
-        Un boxplot o uno strip plot per gruppo con la linea della soglia dice di più.
-        
-    """
-
-    
-    result_df = load_ig_records(json_path)      # path or list of paths
-    if result_df.empty:
-        return None , None
-    
-    # filter on record CNN
-    if "model" in df.columns:
-        df = df[df["model"] == "cnn"].copy()
-
-    if "technique" in df.columns:
-        df = df[df["technique"] == "integrated_gradients"].copy()
-
-    records = []
-
-    # a pair of col for target
-    for _, row in df.iterrows():
-
-        records.append({ "index": row["index"],
-                        "group": row["group"],
-                        "target": row["target_name"],
-                        "error": row["ig_error"],
-                        "unreliable": row["ig_unreliable"]
-                    })
-
-    result_df = pd.DataFrame(records)
-
-    if result_df.empty:
-        return  None , None
-
-    result_df["error"] = pd.to_numeric(result_df["error"],errors="coerce")
-
-    result_df = result_df.dropna(subset=["error"])
-
-    if result_df.empty:
-        return  None , None
-
-    # Converte anche eventuali stringhe "True"/"False" del CSV
-    def parse_bool(value):
-        if pd.isna(value):
-            return None
-        if isinstance(value, (bool, np.bool_)):
-            return bool(value)
-        if str(value).strip().lower() in ("true", "1", "yes"):
-            return True
-        if str(value).strip().lower() in ("false", "0", "no"):
-            return False
-        return None
-
-    
-    
-    parsed_unreliable = result_df["unreliable"].apply(parse_bool)
-    miss_flag = parsed_unreliable.isna()
-    parsed_unreliable = parsed_unreliable.where(~miss_flag,
-                                                result_df["error"] > threshold,
-                                            )
-    result_df["unreliable"] = parsed_unreliable.astype(bool)
-
-    # if there is not error over the theshold not visualize
-    if not result_df["unreliable"].any():
-        return  None , None
-
-    targets = [t for t in ("pred_cnn", "true")
-                    if t in result_df["target"].unique()
-                ]
-                
-    if not targets:
-        return  None , None
-      
-    fig, axes = plt.subplots(1,
-                            len(targets),
-                            figsize=(8 * len(targets), 5),
-                            squeeze=False
-                        )
-                                
-    try:
-                       
-        for i, target in enumerate(targets):
-
-            ax = axes[0, i]
-            subset = result_df[result_df["target"] == target].copy()
-
-            for group in sorted(subset["group"].unique()):
-                group_df = subset[subset["group"] == group]
-                ok_df = group_df[~group_df["unreliable"]]
-
-                ko_df = group_df[ group_df["unreliable"]]
-
-                ax.scatter( ok_df["index"],
-                            ok_df["error"],
-                            label=f"{group} - OK",
-                            marker="o",
-                            alpha=0.75
-                        )
-
-                ax.scatter( ko_df["index"],
-                            ko_df["error"],
-                            label=f"{group} - KO",
-                            marker="X",
-                            color="red",
-                            s=90
-                        )
-
-            ax.axhline( threshold,
-                        color="black",
-                        linestyle="--",
-                        label=f"Threshold = {threshold:g}"
-                    )
-
-            ax.set_title(f"Integrated Gradients - {target}")
-            ax.set_xlabel("Image index")
-            ax.set_ylabel("Completeness error")
-            ax.grid(alpha=0.3)
-            ax.legend(fontsize=8)
-
-        fig.suptitle("Integrated Gradients - Completeness error analysis")
-        fig.tight_layout()
-
-        if save_path is not None:
-            save_fig(fig,
-                     cfg,
-                     save_path,
-                     pdf=pdf, 
-                     show_plot=show_plot,
-                     dpi=300, 
-                     bbox_inches="tight")
-        
-        if show_text_in_pdf and pdf is not None:
-             text_to_pdf_page( pdf,
-                               title="Integrated Gradients - Completeness error analysis",
-                               text="COMMENTO DEL GRAFICO",show_plot=False)
-
-    finally:
-        plt.close(fig)
-        
-    # Statistiche descrittive per gruppo e target
-    summary = ( result_df
-              .groupby(["group", "target"])["error"]
-              .agg(
-                  count="count",
-                  mean="mean",
-                  median="median",
-                  std="std",
-                  q1=lambda x: x.quantile(0.25),
-                  q3=lambda x: x.quantile(0.75)
-              )
-              .reset_index()
-            )
-    
-    summary["IQR"] = summary["q3"] - summary["q1"]
-
-    return result_df, summary
-  
-
-                              
+                                   
 def plot_ig_completeness_errors(cfg,
-                                json_path,
+                                csv_path,
                                 threshold,
                                 group_order=("both_ok", "lr_ko_cnn_ok", "lr_ok_cnn_ko", "both_ko"),
                                 log_y=False,
@@ -2302,7 +2108,10 @@ def plot_ig_completeness_errors(cfg,
         threshold=0.05 è il valore che avevo proposto: scegli e dichiara tu quello da usare
 
     """                         
-    result_df = load_ig_records(json_path)          # path or list of paths
+           
+    # path or list of paths
+    result_df = load_ig_records_csv(csv_path)   
+
     if result_df.empty:
         return None, None
 

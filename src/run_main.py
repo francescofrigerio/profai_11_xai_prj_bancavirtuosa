@@ -836,7 +836,7 @@ def analysis_3_xai(cfg,
         
     # here we show the completeness error for IG 
     ig_records, ig_summary = plot_ig_completeness_errors(cfg,
-                                                         json_path=out_path / f"xai_metrics_all_1.csv",
+                                                         csv_path=out_path / f"xai_metrics_all_1.csv",
                                                          threshold=cfg.IG_MAX_COMPLETENESS_ERROR,
                                                          group_order=("both_ok", "lr_ko_cnn_ok", "lr_ok_cnn_ko", "both_ko"),
                                                          # group_order=active_groups,
