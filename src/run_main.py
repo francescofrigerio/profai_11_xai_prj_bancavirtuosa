@@ -143,6 +143,13 @@ def generate_2_xai( cfg,
     if len(list_img) == 0 :
         raise ValueError("list_img non può essere vuota")
 
+
+    section_display_title("FASE 2 : GENERAZIONE MAPPE XAI ", 
+                            description=" Verifiche e Controlli Selezione delle immagini da classificare e spiegare",
+                            pdf=pdf_report,
+                            show_plot=True, 
+                            show_text_in_pdf=True)
+    
     callback = make_gradcam_callback(cfg,
                                       val_loader_cnn, 
                                       device, 
@@ -250,20 +257,15 @@ def generate_2_xai( cfg,
                                                                         list_images,
                                                                         pdf_report ) 
                                                             
+        section_display_title("DOMANDA: Le immagini sono visualizzate correttamente ?", 
+                                    description="Risultato: tutte le maschere sono simili all'originale.",
+                                    pdf=pdf_report,
+                                    show_plot=True, 
+                                    show_text_in_pdf=True)
+        
         all_results_1[group] = results_1
         all_records_1 += records_1
-        
-        # plot_stability_group(cfg,
-        #                      json_path=out_path / f"stage2_compare1_results_{group}.json", 
-        #                      save_path=out_path / f"stability_lime_shap_pred_cnn_{group}.png", 
-        #                      target="pred_cnn",
-        #                      tech_names=("lime", "shap"), 
-        #                      log_rel=False,
-        #                      pdf=pdf_report,
-        #                      show_plot=True, 
-        #                      show_text_in_pdf=False
-        #                      )
-                        
+                      
         logger.debug("START run_generate_group_xai_2 ")
         results_2, records_2 , records_del = run_generate_group_xai_2( cfg, 
                                                                       logger, 
@@ -279,21 +281,12 @@ def generate_2_xai( cfg,
         all_records_2 += records_2
          
     logger.debug(f"active_groups {active_groups} ")
-    # ig_records, ig_summary = plot_ig_completeness_errors(cfg,
-    #                                                     json_path=out_path / f"stage2_compare1_results_{group}.json",
-    #                                                     threshold=cfg.IG_MAX_COMPLETENESS_ERROR,
-    #                                                     group_order=("both_ok", "lr_ko_cnn_ok", "lr_ok_cnn_ko", "both_ko"),
-    #                                                     # group_order=active_groups,
-    #                                                     log_y=False,
-    #                                                     save_path=out_path / f"ig_completeness_errors_{group}.png",
-    #                                                     pdf=pdf_report,
-    #                                                     show_plot=True, 
-    #                                                     show_text_in_pdf=False
-    #                                                     )
+       
+    # Mettere in fase 2
+    # Al controllo visivo le tecniche con mappe migliori 
+    # sono a pari merito la lr e IG 
+    # poi in seconda posizione Shap. <br>
 
-    # if ig_summary is not None:
-    #         print(ig_summary)       
-              
     if all_records_1:
         with open(out_path / "xai_metrics_all_1.csv", "w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=list(all_records_1[0]))
@@ -610,9 +603,7 @@ def analysis_3_xai(cfg,
                             pdf=pdf_report,
                             show_plot=True, 
                             show_text_in_pdf=True)
-    # vedere il commento nel report footer 
-    # su cfg.FILE_TXT_CONTENTS_SENS_FRAC_MASK)
-                              
+                           
     section_display_title("FASE 3 : ANALISI RIASSUNTIVA SENSIBILITA SPIEGAZIONI XAI ALLA DILATAZIONE DELLA MASCHERA ", 
                             description="Verifica se la maggiore importanza riscontrata all'interno della figura è una proprietà effettiva della spiegazione XAI, oppure dipende, in parte, dall'espansione della maschera.",
                             pdf=pdf_report,
@@ -733,9 +724,7 @@ def analysis_3_xai(cfg,
                         show_text_in_pdf=True)
                              
 
-    # da testare in fase 2
-    # records_del = normalize_json_records(records_del)
-    # ERRORE BLOCCANTE
+   
     logger.debug("start deletion_curves_all ")
     records_del = json.loads((out_path / "deletion_curves_all.json").read_text(encoding="utf-8"))
     
@@ -750,7 +739,11 @@ def analysis_3_xai(cfg,
 
     type_debug = type(records_del[0]["curves"]["gradcam"])
     logger.debug(f"2 type_debug {type_debug}")
-    
+    # To avoid this error we have to convert str to float
+    # DTypePromotionError: The DType 
+    # <class 'numpy.dtypes.StrDType'> could not be promoted by
+    #  <class 'numpy.dtypes._PyFloatDType'>. 
+    # This means that no common DType exists for the given inputs. For example they cannot be stored in a single array unless the dtype is `object`. The full list of DTypes is: (<class 'numpy.dtypes.StrDType'>, <class 'numpy.dtypes._PyFloatDType'>)
     records_del = normalize_json_records(records_del)
     section_display_title("FASE 3 : ANALISI  XAI FEDELTA' XAI RISPETTO AL MODELLO ", 
                                     description="Verifica le metriche di deletion e il plot della deletion curve per ogni tecnica XAI.",

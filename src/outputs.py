@@ -127,20 +127,6 @@ def parse_numeric_1d(val):
         return np.asarray(nums, dtype=np.float64)
     raise TypeError(f"Tipo non supportato per serie numerica: {type(val).__name__}")
 
-def parse_numeric_1d_old(val):
-    if isinstance(val, np.ndarray):
-        return val.astype(np.float64, copy=False)
-    if isinstance(val, (list, tuple)):
-        return np.asarray(val, dtype=np.float64)
-    if isinstance(val, str):
-        # clean JSON "[0.0, 0.05]" and str NumPy "[0.   0.05 0.1 ]"
-        cleaned = re.sub(r"[\[\],]", " ", val)
-        arr = np.fromstring(cleaned, sep=" ", dtype=np.float64)
-        if arr.size > 0:
-            return arr
-        return np.asarray(json.loads(val), dtype=np.float64)
-    raise TypeError(f"Tipo non supportato per serie numerica: {type(val).__name__}")
-
 def normalize_json_records(records , 
                       field_1= "fractions" , 
                       field_2 = "random_curve" ,
@@ -166,7 +152,15 @@ def normalize_json_records(records ,
     return normalized
 
 
-def _plain_text(raw_txt: str) -> str:
+def plain_text(raw_txt: str) -> str:
+    """
+         This functions format the html text into simple txt
+         and normalize spaces tab and newline
+    """
+    unescaped = html.unescape(raw_txt or "")
+    return " ".join(unescaped.split())
+
+def _plain_text_old(raw_txt: str) -> str:
     
     unescaped = html.unescape(raw_txt).replace("\t", "    ")
     lines = []
@@ -176,7 +170,7 @@ def _plain_text(raw_txt: str) -> str:
             lines.append(textwrap.fill(stripped, width=95))
     return "\n".join(lines)
    
-def text_to_pdf_page(pdf, title, text, show_plot=False):
+def text_to_pdf_page_old(pdf, title, text, show_plot=False):
     if pdf is None:
         return
     
@@ -204,32 +198,57 @@ def text_to_pdf_page(pdf, title, text, show_plot=False):
         pdf.savefig(fig, bbox_inches="tight")
     finally:
         plt.close(fig)
-         
-def text_to_pdf_page_old(pdf, title, text, show_plot=False):
+
+def text_to_pdf_page(pdf, title, text, show_plot=False):
     """
-         Write text into pdf
+         This function generates a pdf page with A4 format
+         with center title and text align to the left
     """
+
     if pdf is None:
         return
-    
-    
-    fig, ax = plt.subplots(figsize=(8.5, 11))
-    ax.axis("off")
-    ax.set_title(title, loc="left", fontsize=8, fontweight="bold", pad=12)
-    ax.text( 0.0,0.96,text,
-             transform=ax.transAxes,
-             va="top",
-             ha="left",
-             family="monospace",
-             fontsize=8.5 )
+
+    # Normalizzazione del testo: i newline originali non vengono conservati
+    clean_text = " ".join((text or "").split())
+
+    # Larghezza di impaginazione del testo
+    wrapped_text = textwrap.fill( clean_text,
+                                    width=92,
+                                    break_long_words=False,
+                                    break_on_hyphens=False
+                                )
+
+    # Formato A4 verticale in pollici
+    fig = plt.figure(figsize=(8.27, 11.69))
+
+    # Titolo centrato
+    fig.text( 0.5,
+                0.94,
+                title,
+                ha="center",
+                va="top",
+                fontsize=18,
+                fontweight="bold",
+                family="DejaVu Sans"
+            )
+
+    # Testo allineato a sinistra, con margini laterali
+    fig.text( 0.11,
+                0.87,
+                wrapped_text,
+                ha="left",
+                va="top",
+                fontsize=11,
+                linespacing=1.45,
+                family="DejaVu Sans"
+            )
+
     try:
-        pdf.savefig(fig, bbox_inches="tight")
-        # if show_plot:
-        #    plt.show()
+        pdf.savefig(fig)
     finally:
-            plt.close(fig)
-    
-def section_display_title(title, description="",pdf=None,show_plot=True, show_text_in_pdf=False):
+        plt.close(fig)
+
+def section_display_title_old(title, description="",pdf=None,show_plot=True, show_text_in_pdf=False):
     html = f"""<div style="margin-top: 35px; margin-bottom: 15px; padding: 12px 16px; 
                 border-left: 5px solid #1a73e8; background-color: #f1f3f4; 
                 border-radius: 4px; color: #202124;">
@@ -242,7 +261,95 @@ def section_display_title(title, description="",pdf=None,show_plot=True, show_te
     if show_text_in_pdf and pdf is not None:
         text_to_pdf_page(pdf, title=title, text=description, show_plot=show_text_in_pdf)
 
-def section_display_content(title, 
+def section_display_title( title,
+                            description="",
+                            pdf=None,
+                            show_plot=True,
+                            show_text_in_pdf=False
+                        ):
+    """
+        This function show the title and description.
+        It doesn't create a new page into pdf but adds
+        the same title and description to the current page.
+
+        With this code Title and description don't occupy a 
+        separate page but don't leave too much empty space
+        from itself and the next figure.
+    """
+
+    html = f"""
+    <div style="
+        margin-top: 35px;
+        margin-bottom: 20px;
+        padding: 18px 24px;
+        background-color: #f1f3f4;
+        border-left: 5px solid #1a73e8;
+        border-radius: 5px;
+        color: #202124;
+        font-family: sans-serif;
+    ">
+        <h2 style="
+            margin: 0 0 14px 0;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+        ">
+            {title}
+        </h2>
+
+        <p style="
+            margin: 0;
+            font-size: 17px;
+            line-height: 1.6;
+            text-align: left;
+        ">
+            {description}
+        </p>
+    </div>
+    """
+
+    if show_plot:
+        display(HTML(html))
+
+    if show_text_in_pdf and pdf is not None:
+        # text on a single logic row without original newline
+        clean_description = plain_text(description)
+
+        # paging with 100 characters
+        wrapped_description = textwrap.fill(
+            clean_description,
+            width=100,
+            break_long_words=False,
+            break_on_hyphens=False
+        )
+
+        # Page A4 title and description into the up side
+        fig = plt.figure(figsize=(8.27, 11.69))
+
+        fig.text( 0.5, 0.96,
+                    title,
+                    ha="center",
+                    va="top",
+                    fontsize=18,
+                    fontweight="bold",
+                    family="DejaVu Sans"
+                )
+
+        fig.text( 0.11, 0.91,
+                    wrapped_description,
+                    ha="left",
+                    va="top",
+                    fontsize=12,
+                    linespacing=1.4,
+                    family="DejaVu Sans"
+                )
+
+        try:
+            pdf.savefig(fig)
+        finally:
+            plt.close(fig)
+
+def section_display_content_old(title, 
                             content_html="",
                             content_txt="",
                             pdf=None,
@@ -296,12 +403,100 @@ def section_display_content(title,
         display(HTML(html))
         
     if show_text_in_pdf and pdf is not None:
-        text=_plain_text(content_txt)
+        text=plain_text(content_txt)
         text_to_pdf_page(pdf, title=title, text=text, show_plot=show_text_in_pdf)
 
 
 
 
+def section_display_content( title,
+                            content_html="",
+                            content_txt="",
+                            pdf=None,
+                            show_plot=True,
+                            show_text_in_pdf=False
+                        ):
+    """
+        This function show the html content into the notebook
+        and if the flag_pdf in on creates an A4 pdf page.
+    """
+
+    html = f"""
+    <style>
+        .xai-box table {{
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 14px;
+            background-color: #ffffff;
+        }}
+
+        .xai-box th, .xai-box td {{
+            border: 1px solid #dadce0;
+            padding: 8px 12px;
+            text-align: left;
+        }}
+
+        .xai-box th {{
+            background-color: #e8f0fe;
+            color: #1967d2;
+            font-weight: bold;
+        }}
+
+        .xai-box code {{
+            background-color: #f1f3f4;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-family: monospace;
+            color: #d93025;
+        }}
+    </style>
+
+    <div class="xai-box" style="
+        margin-top: 30px;
+        margin-bottom: 20px;
+        padding: 20px 24px;
+        border-left: 5px solid #1a73e8;
+        background-color: #f8f9fa;
+        border-radius: 6px;
+        color: #202124;
+        font-family: sans-serif;
+        line-height: 1.6;
+    ">
+
+        <h2 style="
+            margin: 0 0 18px 0;
+            text-align: center;
+            font-size: 23px;
+            font-weight: bold;
+            color: #1967d2;
+        ">
+            {title}
+        </h2>
+
+        <div style="
+            font-size: 16px;
+            color: #3c4043;
+            text-align: left;
+        ">
+            {content_html}
+        </div>
+
+    </div>
+    """
+
+    if show_plot:
+        display(HTML(html))
+
+    if show_text_in_pdf and pdf is not None:
+
+        text = _plain_text(content_txt)
+
+        text_to_pdf_page(
+            pdf=pdf,
+            title=title,
+            text=text
+        )
 
 def save_fig(fig, 
              cfg, 
