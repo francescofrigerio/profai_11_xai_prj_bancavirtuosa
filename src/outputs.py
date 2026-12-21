@@ -160,7 +160,7 @@ def plain_text(raw_txt: str) -> str:
     unescaped = html.unescape(raw_txt or "")
     return " ".join(unescaped.split())
 
-def _plain_text_old(raw_txt: str) -> str:
+def plain_text_old(raw_txt: str) -> str:
     
     unescaped = html.unescape(raw_txt).replace("\t", "    ")
     lines = []
@@ -490,7 +490,7 @@ def section_display_content( title,
 
     if show_text_in_pdf and pdf is not None:
 
-        text = _plain_text(content_txt)
+        text = plain_text(content_txt)
 
         text_to_pdf_page(
             pdf=pdf,
