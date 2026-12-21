@@ -733,12 +733,12 @@ def analysis_3_xai(cfg,
                         show_text_in_pdf=True)
                              
 
-    logger.debug("start deletion_curves_all ")
-    records_del = json.loads((out_path / "deletion_curves_all.json").read_text(encoding="utf-8"))
-    
     # da testare in fase 2
     # records_del = normalize_json_records(records_del)
     # ERRORE BLOCCANTE
+    logger.debug("start deletion_curves_all ")
+    records_del = json.loads((out_path / "deletion_curves_all.json").read_text(encoding="utf-8"))
+    
     len_debug_1 = len(records_del[0]["fractions"])
     len_debug_2 = len(records_del[0]["random_curve"])
     len_debug_3 = len(records_del[0]["curves"])
@@ -751,6 +751,7 @@ def analysis_3_xai(cfg,
     type_debug = type(records_del[0]["curves"]["gradcam"])
     logger.debug(f"2 type_debug {type_debug}")
     
+    records_del = normalize_json_records(records_del)
     section_display_title("FASE 3 : ANALISI  XAI FEDELTA' XAI RISPETTO AL MODELLO ", 
                                     description="Verifica le metriche di deletion e il plot della deletion curve per ogni tecnica XAI.",
                                     pdf=pdf_report,

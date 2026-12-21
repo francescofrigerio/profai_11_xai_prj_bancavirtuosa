@@ -1034,7 +1034,7 @@ def run_generate_group_xai_2(cfg,
     type_debug = type(deletion_records[0]["curves"]["gradcam"])
     logger.info(f"1 type_debug {type_debug}")
 
-    deletion_records = normalize_json_records(deletion_records)
+    # deletion_records = normalize_json_records(deletion_records)
     
     len_debug_1 = len(deletion_records[0]["fractions"])
     len_debug_2 = len(deletion_records[0]["random_curve"])
