@@ -515,7 +515,13 @@ def analysis_3_xai(cfg,
     logger.debug("Selezione gruppi XAI attiva: mode=%s -> %s", selected_mode, list(active_groups.keys()))
     
     masks = {}   
-                                                                                                         
+
+    section_display_title("FASE 3 : ANALISI IMMAGINI SOTTILI E SPESSE ", 
+                        description="Immagini originali con le maschere sovrapposteper ogni coppia dei parametri soglia e dilatazione ",
+                        pdf=pdf_report,
+                        show_plot=True, 
+                        show_text_in_pdf=True)
+                                                                                                      
     for group in active_groups:
         logger.debug(f"start {group}")     
         _json_path = out_path / f"stage2_maps_{group}.json"  
@@ -537,12 +543,7 @@ def analysis_3_xai(cfg,
                                                     cfg=cfg)
                     
         
-        # iterate a dict element
-        section_display_title("FASE 3 : ANALISI IMMAGINI SOTTILI E SPESSE ", 
-                             description="Immagini originali con le maschere sovrapposteper ogni coppia dei parametri soglia e dilatazione ",
-                             pdf=pdf_report,
-                             show_plot=True, 
-                             show_text_in_pdf=True)
+        
         
         for digit , examples in (selected.items()):
             # iterate a thickness element
@@ -572,7 +573,6 @@ def analysis_3_xai(cfg,
                                     )
                                     
                                     
-    # 
     section_display_title("DOMANDA: Le immagini sono visualizzate correttamente ?", 
                             description="Risultato: tutte le maschere sono simili all'originale.",
                             pdf=pdf_report,
@@ -845,10 +845,10 @@ def analysis_3_xai(cfg,
             print(ig_summary)
 
         section_display_title("DOMANDA:  Integrated Gradicence ha commesso errori di completezza ?", 
-                                                description="Risultato: Non sono stati riscontrati errori di completeezza da parte di IG",
-                                                pdf=pdf_report,
-                                                show_plot=True, 
-                                                show_text_in_pdf=True)
+                            description="Risultato: Non sono stati riscontrati errori di completeezza da parte di IG",
+                            pdf=pdf_report,
+                            show_plot=True, 
+                            show_text_in_pdf=True)
                                                 
                                  
 
@@ -899,15 +899,21 @@ def compare_3_xai(cfg,
     logger.debug("Selezione gruppi XAI attiva: mode=%s -> %s", selected_mode, list(active_groups.keys()))
     
     only_techs=("gradcam","integrated_gradients","shap")
-                                                                   
+
+    section_display_title("FASE 3 : ACCORDO FRA TECNICHE XAI e ACCORDO TRA XAI e LR", 
+                            description="Verifica l'indice di correlazione di Spearman(+ alto meglio e') e TopK Ios(intersection of Union)  ",
+                            pdf=pdf_report,
+                            show_plot=True, 
+                            show_text_in_pdf=True)
+                                                                 
     for group in active_groups:     
         _json_path = out_path / f"stage2_maps_{group}.json"  
-        logger.info(f"start {_json_path}")
+        logger.debug(f"start {_json_path}")
         
         # compare Integrated Gradients Shap ecc
         comparisons_maps_cnn = run_comparison_maps_cnn(cfg,val_loader_lr, _json_path,logger)
         if len(comparisons_maps_cnn):
-            logger.info(f"start plot_spearman_vs_iou {_json_path}")
+            logger.debug(f"start plot_spearman_vs_iou {_json_path}")
             df_metrics = plot_spearman_vs_iou( cfg,
                                                 f"{group} - ACCORDO TRA MAPPE (Spearman e IoU top-k)", 
                                                 comparisons_maps_cnn,
@@ -917,6 +923,12 @@ def compare_3_xai(cfg,
                                                 show_plot=True, 
                                                 show_text_in_pdf=False ) 
                                   
+            section_display_title("DOMANDA: Quali sono le tecniche XAI che mostrano maggiore accordo ?", 
+                                        description="Risultato: Shap e Integrated Gradience da una parte e Lime/Occlusion(perturbazioni) sono le tecniche che mostrano maggiore accordo",
+                                        pdf=pdf_report,
+                                        show_plot=True, 
+                                        show_text_in_pdf=True)
+            
             summarize_xai_comparisons(df_metrics,
                                       save_path=out_path / f"comparison_stats_{group}_xai.csv")  
                                       
@@ -927,16 +939,22 @@ def compare_3_xai(cfg,
                                            pdf=pdf_report,
                                            show_plot=True, 
                                            show_text_in_pdf=False)
-            
+
+            section_display_title("DOMANDA: Quali sono le tecniche XAI che mostrano maggiore accordo dal punto di vista statistico ?", 
+                                description="Risultato: Anche dal punto di vista statistico Shap e Integrated Gradience da una parte e Lime/Occlusion(perturbazioni) sono le tecniche che mostrano maggiore accordo",
+                                pdf=pdf_report,
+                                show_plot=True, 
+                                show_text_in_pdf=True)
+          
         # compare cnn and lr 
-        logger.info(f"start run_comparison_cnn_lr {_json_path}")
+        logger.debug(f"start run_comparison_cnn_lr {_json_path}")
         comparisons_cnn_lr = run_comparison_cnn_lr(cfg,val_loader_lr,
                                                    _json_path,
                                                    logger,
                                                    X_data=X_val_lr, 
                                                    only_techniques=only_techs)  
         if len(comparisons_cnn_lr):
-            logger.info(f"start plot_spearman_vs_iou {_json_path}")
+            logger.debug(f"start plot_spearman_vs_iou {_json_path}")
             df_metrics = plot_spearman_vs_iou( cfg,
                                                f"{group} - ACCORDO LR CNN (Spearman e IoU top-k)", 
                                                 comparisons_cnn_lr,
@@ -947,11 +965,18 @@ def compare_3_xai(cfg,
                                                 show_plot=True, 
                                                 show_text_in_pdf=False )  
                                    
-            logger.info(f"start summarize_cnn_lr_comparisons {_json_path}")
+            
+            section_display_title("DOMANDA: Quali sono le tecniche XAI che mostrano maggiore accordo con la LR ?", 
+                                description="Risultato: Integrated Gradience e' in assoluto la tecnica XAI che mostra maggiore accordo con la LR.",
+                                pdf=pdf_report,
+                                show_plot=True, 
+                                show_text_in_pdf=True)
+
+            logger.debug(f"start summarize_cnn_lr_comparisons {_json_path}")
             summarize_cnn_lr_comparisons(df_metrics,
                                              save_path=out_path / f"comparison_stats_{group}_cnn_lr.csv")
                                                                      
-            logger.info(f"start plot_cnn_lr_comparison_statistics  {_json_path}")
+            logger.debug(f"start plot_cnn_lr_comparison_statistics  {_json_path}")
             plot_cnn_lr_comparison_statistics(cfg,                                  
                                               f"Confronto statistico dell'accordo tra tecniche LR e CNN - {group}",
                                               only_techniques=only_techs,
@@ -960,8 +985,15 @@ def compare_3_xai(cfg,
                                               pdf=pdf_report, 
                                               show_plot=True, 
                                               show_text_in_pdf=False)
+
+            section_display_title("DOMANDA: Quali sono le tecniche XAI che mostrano maggiore accordo con la LR dal punto di vista statistico?", 
+                                            description="Risultato: Integrated Gradience e' in assoluto la tecnica XAI che mostra maggiore accordo con la LR anche a livello statistico.",
+                                            pdf=pdf_report,
+                                            show_plot=True, 
+                                            show_text_in_pdf=True)
+            
                                                                             
-        logger.info(f"end {_json_path}") 
+        logger.debug(f"end {_json_path}") 
          
     return 
 
