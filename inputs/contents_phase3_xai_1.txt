@@ -16,6 +16,20 @@ Domande a cui rispondono le metriche:
 2. MASK_FRACTION :	"Quanto spazio occupa la cifra nell'immagine ?"
 MASK_FRACTION = mask.mean()
 
+Poiché ogni pixel vale 1 se fa parte della cifra 0 se fa parte dello sfondo
+la somma calcolata da mean() e' :
+$\sum \text{mask}_i$ (il numero di pixel della cifra)
+Diviso per il numero totale di pixel $N$ .
+Chiamando la funzione mean() si ottiene la proporzione di immagine 
+coperta dalla cifra (un valore compreso tra 0.0 e 1.0):
+mask.mean() == 0.15: la cifra occupa il 15% dell'area totale dell'immagine.
+mask.mean() == 0.50: la cifra occupa metà dell'immagine.
+
+Le tecniche XAI sono informative solo se concentrano nella maschera 
+una frazione di attribuzione sensibilmente maggiore di mask_fraction per questo
+si usa focus_ratio il cui calcolo riporta focus_ratio al denominatore.
+
+
 3. MASK_SHARE : "Quanta parte dell'importanza complessiva della mappa 
    ricade nella maschera della cifra ?" 
 MASK_SHARE e' la quota assoluta di importanza attribuita alla cifra; 

@@ -10,6 +10,9 @@ import seaborn as sns
 import pandas as pd
 import torch
 
+import logging
+import math
+
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_pdf import PdfPages
 from IPython.display import Image, display
@@ -19,6 +22,7 @@ from utility import img28 , digit_mask , to_numpy_1d , to_grid28
 from outputs import to_json_value 
 from constants import TITLES , MASK_THRESHOLD_LIST , TECH_COLORS
 from outputs import save_fig , text_to_pdf_page
+from utility 
 
 def format_json_xai_rows(rows,include_maps=False):
     """
@@ -703,7 +707,7 @@ def plot_mask_sensitivity( json_path,
     
     return masks
   
-def plot_mask_sensitivity_frac_mask( json_paths_by_group,
+def plot_mask_sensitivity_frac_mask_json( json_paths_by_group,
                                       X_data,
                                       cfg,
                                       thresholds=(0.1, 0.2),
@@ -827,18 +831,18 @@ def plot_mask_sensitivity_frac_mask( json_paths_by_group,
             
     return summary_df, fig
       
-def plot_mask_sensitivity_all( json_paths_by_group,
-                              X_data,
-                              target_label,
-                              cfg,
-                              thresholds=(0.1, 0.2),
-                              dilations=(0, 1),
-                              idx_to_pos=None,
-                              save_path=None,
-                              pdf=None,
-                              show_plot=True, 
-                              show_text_in_pdf=False
-                          ):
+def plot_mask_sensitivity_all_json( json_paths_by_group,
+                                    X_data,
+                                    target_label,
+                                    cfg,
+                                    thresholds=(0.1, 0.2),
+                                    dilations=(0, 1),
+                                    idx_to_pos=None,
+                                    save_path=None,
+                                    pdf=None,
+                                    show_plot=True, 
+                                    show_text_in_pdf=False
+                                ):
     """
          Compare la sensitivuty of frac mask between different groups
          
@@ -1053,30 +1057,32 @@ def plot_mask_sensitivity_all( json_paths_by_group,
     dilation_styles = { 0: {"color": "#C9A227", "linestyle": "--"},  
                         1: {"color": "#1F8A9E", "linestyle": "-"},   
                         }
+
+    try:
+
+        for r, group in enumerate(groups):
     
-    for r, group in enumerate(groups):
-    
-        group_df = summary_df[summary_df["group"] == group]
+            group_df = summary_df[summary_df["group"] == group]
 
-        for c, metric in enumerate(metrics):
+            for c, metric in enumerate(metrics):
 
-            ax = axes[r, c]
+                ax = axes[r, c]
 
-            for technique in group_df["technique"].unique():
+                for technique in group_df["technique"].unique():
 
-                technique_df = group_df[group_df["technique"] == technique]
+                    technique_df = group_df[group_df["technique"] == technique]
                 
                 
 
-                for dilation in dilations:
-                    # subset = group_df[group_df["dilation"] == dilation]
-                    subset = technique_df[technique_df["dilation"] == dilation]
+                    for dilation in dilations:
+                        # subset = group_df[group_df["dilation"] == dilation]
+                        subset = technique_df[technique_df["dilation"] == dilation]
 
-                    if subset.empty:
-                        continue
+                        if subset.empty:
+                            continue
 
-                    style = dilation_styles.get(dilation, {})
-                    ax.errorbar( subset["threshold"],
+                        style = dilation_styles.get(dilation, {})
+                        ax.errorbar( subset["threshold"],
                                   subset[(metric, "mean")],
                                   yerr=subset[(metric, "std")].fillna(0),
                                   marker="o",
@@ -1087,78 +1093,267 @@ def plot_mask_sensitivity_all( json_paths_by_group,
                               )
                     
                               
-        # ax.set_title(f"{group}-{target_label}\n{metric_titles[metric]}")
-        # ax.set_xlabel("Threshold")
-        # ax.set_ylabel(metric)
-        # ax.set_xticks(list(thresholds))
-        # ax.grid(True, alpha=0.3)
-        # if r == 0 and c == 0:
-        #    ax.legend(title="Tecnica e dilation",
-        #                          bbox_to_anchor=(1.02, 1),
-        #                          loc="upper left"
-        #                            )
+                    # ax.set_title(f"{group}-{target_label}\n{metric_titles[metric]}")
+                    # ax.set_xlabel("Threshold")
+                    # ax.set_ylabel(metric)
+                    # ax.set_xticks(list(thresholds))
+                    # ax.grid(True, alpha=0.3)
+                    # if r == 0 and c == 0:
+                    #    ax.legend(title="Tecnica e dilation",
+                    #                          bbox_to_anchor=(1.02, 1),
+                    #                          loc="upper left"
+                    #                            )
                         
-        # label on alla axes, 
-        # unique legend extern and margins 
-        title = f"{group} ({target_label})\n{metric_titles[metric]}"
-        ax.set_title(title, fontsize=10)
+                    # label on alla axes, 
+                    # unique legend extern and margins 
+                    title = f"{group} ({target_label})\n{metric_titles[metric]}"
+                    ax.set_title(title, fontsize=10)
 
-        ax.set_xlabel("Threshold")
-        # ax.set_ylabel(metric_ylabels.get(metric, metric))
-        ax.set_ylabel(metric)
-        ax.set_xticks(list(thresholds))
-        ax.grid(True, alpha=0.3)
+                    ax.set_xlabel("Threshold")
+                    # ax.set_ylabel(metric_ylabels.get(metric, metric))
+                    ax.set_ylabel(metric)
+                    ax.set_xticks(list(thresholds))
+                    ax.grid(True, alpha=0.3)
 
-        if r == 0 and c == len(metrics) - 1:
-            handles, labels = ax.get_legend_handles_labels()
-            uniq = dict(zip(labels, handles))
-            ax.legend(uniq.values(),
+            if r == 0 and c == len(metrics) - 1:
+                handles, labels = ax.get_legend_handles_labels()
+                uniq = dict(zip(labels, handles))
+                ax.legend(uniq.values(),
                       uniq.keys(),
                       title="Tecnica e dilatazione",
                       bbox_to_anchor=(1.03, 1.0),
                       loc="upper left",
                       frameon=True)
 
-    # title = f"Sensibilità delle spiegazioni XAI alla dilatazione della maschera - {target_label}"
-    # fig.suptitle(title)
-    # fig.tight_layout()
-    title = f"Sensibilità delle spiegazioni XAI alla dilatazione della maschera - {target_label}"
-    fig.suptitle(title, fontsize=13, y=1.01)
-    fig.tight_layout(rect=[0, 0, 0.86, 0.97])
+        # title = f"Sensibilità delle spiegazioni XAI alla dilatazione della maschera - {target_label}"
+        # fig.suptitle(title)
+        # fig.tight_layout()
+        title = f"Sensibilità delle spiegazioni XAI alla dilatazione della maschera - {target_label}"
+        fig.suptitle(title, fontsize=13, y=1.01)
+        fig.tight_layout(rect=[0, 0, 0.86, 0.97])
 
-    if save_path is not None:
-        # fig.savefig(save_path, dpi=150, bbox_inches="tight")
-        save_fig(fig,cfg,
+        if save_path is not None:
+            # fig.savefig(save_path, dpi=150, bbox_inches="tight")
+            save_fig(fig,cfg,
                      f"{save_path}.png",
                      pdf=pdf, 
                      show_plot=show_plot,
                      dpi=150, 
                      bbox_inches="tight")
                      
-        for_image_df.to_csv(f"{save_path}_images.csv",
+            for_image_df.to_csv(f"{save_path}_images.csv",
                             index=False,
                             encoding="utf-8"
                         )
 
-        summary_df.to_csv( f"{save_path}_summary.csv",
+            summary_df.to_csv( f"{save_path}_summary.csv",
                             index=False,
                             encoding="utf-8"
                         )
 
-        paired_df.to_csv( f"{save_path}_paired.csv",
+            paired_df.to_csv( f"{save_path}_paired.csv",
                             index=False,
                             encoding="utf-8"
                         )
-    # if show_plot:
-    #    plt.show()
-
-    if show_text_in_pdf and pdf is not None:
+    
+        if show_text_in_pdf and pdf is not None:
             text_to_pdf_page( pdf,title=title,text="COMMENTO DEL GRAFICO",show_plot=False)
-            
-    # return summary_df, fig
-    return summary_df, paired_df, paired_summary_df, fig
 
-   
+    finally:
+        plt.close(fig)
+         
+    return summary_df, paired_df, paired_summary_df
+
+ 
+
+
+def load_mask_csv(csv_source, required , logger):
+    """
+        path | list of paths | 
+        DataFrame -> DataFrame (several runs are concatenated)
+    """
+    if isinstance(csv_source, pd.DataFrame):
+        df = csv_source.copy()
+    else:
+        paths = [csv_source] if isinstance(csv_source, (str, Path)) else list(csv_source)
+        df = pd.concat([pd.read_csv(p) for p in paths], ignore_index=True)
+    missing = set(required) - set(df.columns)
+    if missing:
+        raise ValueError(f"Colonne mancanti nel csv: {sorted(missing)}")
+    df = df.rename(columns={"mask_threshold": "threshold", "mask_dilation": "dilation"})
+    n_comb = df[["threshold", "dilation"]].drop_duplicates().shape[0]
+    if n_comb < 2:
+        logger.warning("Il csv contiene una sola combinazione soglia/dilatazione: "
+                     "nessuna sensibilità da mostrare, solo un punto per curva.")
+    return df
+
+
+def plot_mask_sensitivity_frac_mask_csv(csv_source,
+                                cfg,
+                                groups=None,
+                                save_path=None,
+                                pdf=None,
+                                show_plot=True,
+                                show_text_in_pdf=False):
+    """
+        Mean mask area fraction for group, threshold and dilation, read from the csv
+        (column mask_frac). The area does not depend on the technique, so the csv
+        rows (one for technique) are reduced to one row for image.
+        
+        
+        Nel main verificare la congruenza tra json file e csv file
+        
+    """
+    df = load_mask_csv(csv_source, ["group", "index", "mask_frac",
+                                     "mask_threshold", "mask_dilation"])
+    for_image_df = (df.drop_duplicates(["group", "index", "threshold", "dilation"])
+                      [["group", "index", "threshold", "dilation", "mask_frac"]]
+                      .rename(columns={"mask_frac": "mask_fraction"}))
+
+    summary_df = (for_image_df
+                  .groupby(["group", "threshold", "dilation"])["mask_fraction"]
+                  .agg(["mean", "std", "count"]).reset_index())
+
+    groups = list(groups) if groups else list(dict.fromkeys(summary_df["group"]))
+    thresholds = sorted(summary_df["threshold"].unique())
+    dilations = sorted(summary_df["dilation"].unique())
+
+    ncols = 2
+    nrows = math.ceil(len(groups) / ncols)
+    fig, axes = plt.subplots(nrows, ncols, figsize=(12, 4.5 * nrows), squeeze=False)
+    axes = axes.ravel()
+    try:
+        for ax, group in zip(axes, groups):
+            g = summary_df[summary_df["group"] == group]
+            for dilation in dilations:
+                s = g[g["dilation"] == dilation].sort_values("threshold")
+                if s.empty:
+                    continue
+                ax.errorbar(s["threshold"], s["mean"], yerr=s["std"].fillna(0),
+                            marker="o", capsize=4, label=f"dilation={dilation}")
+            ax.set_title(group)
+            ax.set_xlabel("Threshold")
+            ax.set_ylabel("Frazione media di pixel selezionati")
+            ax.set_xticks(thresholds)
+            ax.grid(True, alpha=0.3)
+            ax.legend(title="Dilation")
+        for ax in axes[len(groups):]:
+            ax.set_visible(False)
+
+        title = "Sensibilità della frazione di maschera per gruppo"
+        fig.suptitle(title)
+        fig.tight_layout()
+        if save_path is not None:
+            save_fig(fig, cfg, save_path, pdf=pdf, show_plot=show_plot,
+                     dpi=150, bbox_inches="tight")
+        if show_text_in_pdf and pdf is not None:
+            text_to_pdf_page(pdf, title=title, text="COMMENTO DEL GRAFICO", show_plot=False)
+    finally:
+        plt.close(fig)
+    return summary_df
+
+
+def plot_mask_sensitivity_all_csv(csv_source,
+                                  target_label,
+                                  cfg,
+                                  groups=None,
+                                  include_lr=False,
+                                  save_path=None,
+                                  pdf=None,
+                                  show_plot=True,
+                                  show_text_in_pdf=False):
+    """
+        mask_frac, mask_share and focus_ratio for group, technique, threshold and dilation,
+        read from the csv (nothing is recomputed from the maps).
+        target_label: "pred_cnn" or "true" (column target_name).
+    """
+    df = load_mask_csv(csv_source, ["group", "index", "model", "target_name", "technique",
+                                     "mask_frac", "mask_share", "focus_ratio",
+                                     "mask_threshold", "mask_dilation"])
+    keep = df["model"].isin(["cnn", "lr"] if include_lr else ["cnn"])
+    for_image_df = (df[keep & (df["target_name"] == target_label)]
+                    .rename(columns={"mask_frac": "mask_fraction"})
+                    [["group", "technique", "target_name", "index", "threshold",
+                      "dilation", "mask_fraction", "mask_share", "focus_ratio"]]
+                    .copy())
+    if for_image_df.empty:
+        raise ValueError(f"Nessuna riga nel csv per target={target_label!r}")
+
+    metrics = ["mask_fraction", "mask_share", "focus_ratio"]
+    keys = ["group", "technique", "threshold", "dilation"]
+
+    summary_df = (for_image_df.groupby(keys)[metrics]
+                  .agg(["mean", "median", "std", "count"]).reset_index())
+
+    # paired difference dilation 1 - dilation 0 on the same image
+    paired_df = pd.DataFrame()
+    paired_summary_df = pd.DataFrame()
+    if {0, 1} <= set(for_image_df["dilation"].unique()):
+        pv = for_image_df.pivot_table(index=["group", "index", "technique", "threshold"],
+                                      columns="dilation", values=metrics)
+        paired_df = pd.concat({f"delta_{m}": pv[(m, 1)] - pv[(m, 0)] for m in metrics},
+                              axis=1).reset_index()
+        paired_summary_df = (paired_df
+                             .groupby(["group", "technique", "threshold"])
+                             [[f"delta_{m}" for m in metrics]]
+                             .agg(["mean", "median", "std", "count"]).reset_index())
+
+    groups = list(groups) if groups else list(dict.fromkeys(for_image_df["group"]))
+    thresholds = sorted(for_image_df["threshold"].unique())
+    dilations = sorted(for_image_df["dilation"].unique())
+    metric_titles = {"mask_fraction": "Area occupata dalla maschera",
+                     "mask_share": "Quota di importanza nella maschera",
+                     "focus_ratio": "Concentrazione rispetto all'area"}
+    dilation_styles = {0: {"color": "#C9A227", "linestyle": "--"},
+                       1: {"color": "#1F8A9E", "linestyle": "-"}}
+
+    fig, axes = plt.subplots(len(groups), len(metrics),
+                             figsize=(14.5, 4.8 * len(groups)), squeeze=False)
+    try:
+        for r, group in enumerate(groups):
+            g = summary_df[summary_df["group"] == group]
+            for c, metric in enumerate(metrics):
+                ax = axes[r, c]
+                for technique in g["technique"].unique():
+                    for dilation in dilations:
+                        s = (g[(g["technique"] == technique) & (g["dilation"] == dilation)]
+                             .sort_values("threshold"))
+                        if s.empty:
+                            continue
+                        st = dilation_styles.get(dilation, {})
+                        ax.errorbar(s["threshold"], s[(metric, "mean")],
+                                    yerr=s[(metric, "std")].fillna(0),
+                                    marker="o", capsize=3, color=st.get("color"),
+                                    linestyle=st.get("linestyle", "-"),
+                                    label=f"{technique}, dilation={dilation}")
+                # per-axes formatting (inside the loop on purpose)
+                ax.set_title(f"{group} ({target_label})\n{metric_titles[metric]}", fontsize=10)
+                ax.set_xlabel("Threshold")
+                ax.set_ylabel(metric)
+                ax.set_xticks(thresholds)
+                ax.grid(True, alpha=0.3)
+                if r == 0 and c == len(metrics) - 1:
+                    h, l = ax.get_legend_handles_labels()
+                    uniq = dict(zip(l, h))
+                    ax.legend(uniq.values(), uniq.keys(), title="Tecnica e dilatazione",
+                              bbox_to_anchor=(1.03, 1.0), loc="upper left", frameon=True)
+
+        title = f"Sensibilità delle spiegazioni XAI alla dilatazione della maschera - {target_label}"
+        fig.suptitle(title, fontsize=13, y=1.01)
+        fig.tight_layout(rect=[0, 0, 0.86, 0.97])
+        if save_path is not None:
+            save_fig(fig, cfg, f"{save_path}.png", pdf=pdf, show_plot=show_plot,
+                     dpi=150, bbox_inches="tight")
+            for_image_df.to_csv(f"{save_path}_images.csv", index=False, encoding="utf-8")
+            summary_df.to_csv(f"{save_path}_summary.csv", index=False, encoding="utf-8")
+            if not paired_df.empty:
+                paired_df.to_csv(f"{save_path}_paired.csv", index=False, encoding="utf-8")
+        if show_text_in_pdf and pdf is not None:
+            text_to_pdf_page(pdf, title=title, text="COMMENTO DEL GRAFICO", show_plot=False)
+    finally:
+        plt.close(fig)
+    return summary_df, paired_df, paired_summary_df, fig
+      
 def plot_mask_metrics_all( cfg,
                           filename,
                           save_path=None,

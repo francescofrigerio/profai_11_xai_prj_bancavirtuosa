@@ -51,7 +51,8 @@ from xai.explore_xai import run_exp , make_gradcam_callback
 
 from xai.generate_xai import run_generate_group_xai_1 , run_generate_group_xai_2
 from xai.outputs_xai import plot_mask_sensitivity 
-from xai.outputs_xai import plot_mask_sensitivity_frac_mask , plot_mask_sensitivity_all
+from xai.outputs_xai import plot_mask_sensitivity_frac_mask_json 
+from xai.outputs_xai import plot_mask_sensitivity_all_json , plot_mask_sensitivity_all_csv
 from xai.outputs_xai import plot_masks_for_image , plot_mask_metrics_all
 from xai.outputs_xai import plot_metrics_xai_all , plot_spearman_vs_iou 
 from xai.outputs_xai import plot_xai_comparison_statistics , plot_cnn_lr_comparison_statistics
@@ -592,7 +593,7 @@ def analysis_3_xai(cfg,
                                      show_plot=True, 
                                      show_text_in_pdf=True)
     
-    plot_mask_sensitivity_frac_mask(json_paths_by_group=json_paths_by_group,
+    plot_mask_sensitivity_frac_mask_json(json_paths_by_group=json_paths_by_group,
                                         X_data=X_val_lr,
                                         cfg=cfg,
                                         thresholds=(0.1, 0.2),
@@ -617,31 +618,31 @@ def analysis_3_xai(cfg,
                             show_plot=True, 
                             show_text_in_pdf=True)
     
-    plot_mask_sensitivity_all(json_paths_by_group=json_paths_by_group,
-                              X_data=X_val_lr,
-                              target_label="pred_cnn",
-                              # xai_maps_by_group=json_paths_by_group["maps_cnn"]
-                              cfg=cfg,
-                              thresholds=(0.1, 0.2),
-                              dilations=(0, 1),
-                              idx_to_pos=idx_position_orig,
-                              save_path=out_path / "mask_sensitivity_all_groups_pred_cnn",
-                              pdf=pdf_report,
-                              show_plot=True, 
-                              show_text_in_pdf=False  )
+    plot_mask_sensitivity_all_json(json_paths_by_group=json_paths_by_group,
+                                    X_data=X_val_lr,
+                                    target_label="pred_cnn",
+                                    # xai_maps_by_group=json_paths_by_group["maps_cnn"]
+                                    cfg=cfg,
+                                    thresholds=(0.1, 0.2),
+                                    dilations=(0, 1),
+                                    idx_to_pos=idx_position_orig,
+                                    save_path=out_path / "mask_sensitivity_all_groups_pred_cnn",
+                                    pdf=pdf_report,
+                                    show_plot=True, 
+                                    show_text_in_pdf=False  )
                               
-    plot_mask_sensitivity_all(json_paths_by_group=json_paths_by_group,
-                              X_data=X_val_lr,
-                              target_label="true",
-                              # xai_maps_by_group=json_paths_by_group["maps_cnn"]
-                              cfg=cfg,
-                              thresholds=(0.1, 0.2),
-                              dilations=(0, 1),
-                              idx_to_pos=idx_position_orig,
-                              save_path=out_path / "mask_sensitivity_all_groups_true",
-                              pdf=pdf_report,
-                              show_plot=True, 
-                              show_text_in_pdf=False  )
+    plot_mask_sensitivity_all_json(json_paths_by_group=json_paths_by_group,
+                                    X_data=X_val_lr,
+                                    target_label="true",
+                                    # xai_maps_by_group=json_paths_by_group["maps_cnn"]
+                                    cfg=cfg,
+                                    thresholds=(0.1, 0.2),
+                                    dilations=(0, 1),
+                                    idx_to_pos=idx_position_orig,
+                                    save_path=out_path / "mask_sensitivity_all_groups_true",
+                                    pdf=pdf_report,
+                                    show_plot=True, 
+                                    show_text_in_pdf=False  )
 
 
     section_display_title("DOMANDA: Il risultato dipende dal gruppo d'immagini considerato e dalla correttezza delle classificazioni ?", 
@@ -649,6 +650,28 @@ def analysis_3_xai(cfg,
                             pdf=pdf_report,
                             show_plot=True, 
                             show_text_in_pdf=True)
+    
+    plot_mask_sensitivity_all_csv(csv_source=out_path / "xai_metrics_all_1.csv",
+                                  target_label="pred_cnn",
+                                  cfg=cfg,
+                                  # groups=None,
+                                  # include_lr=False,
+                                  save_path=None,
+                                  save_path=out_path / "mask_sensitivity_all_csv_prec_cnn",
+                                  pdf=pdf_report,
+                                  show_plot=True,
+                                  show_text_in_pdf=False)
+
+    plot_mask_sensitivity_all_csv(csv_source=out_path / "xai_metrics_all_1.csv",
+                                      target_label="true",
+                                      cfg=cfg,
+                                      # groups=None,
+                                      # include_lr=False,
+                                      save_path=None,
+                                      save_path=out_path / "mask_sensitivity_all_csv_true",
+                                      pdf=pdf_report,
+                                      show_plot=True,
+                                      show_text_in_pdf=False)
     
     logger.debug("4 elaborazione grafici summary ")
     plot_mask_metrics_all( cfg,
