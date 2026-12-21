@@ -926,6 +926,65 @@ def select_thin_thick_examples(X_data, y_data, cfg, quantiles=(0.2, 0.8)):
                                 }
 
     return selected
+
+
+
+def check_csv_vs_json_mask_sens(csv_images_path, 
+                                json_images_path, 
+                                target_label,
+                                threshold=0.1, 
+                                dilation=1, 
+                                tol=1e-6):
+    """
+        compare localization metrics: csv (attribution phase) 
+        vs json (recomputed)
+    """
+    new = pd.read_csv(csv_images_path)          # <save>_images.csv from the _csv function
+    old = pd.read_csv(json_images_path)         # <save>_images.csv from the _json function
+
+    new = new[(new["target_name"] == target_label)
+              & np.isclose(new["threshold"], threshold)
+              & (new["dilation"] == dilation)]
+    old = old[(old["target"] == target_label)
+              & np.isclose(old["threshold"], threshold)
+              & (old["dilation"] == dilation)]
+
+    keys = ["group", "index", "technique"]
+    m = old.merge(new, on=keys, suffixes=("_json", "_csv"), how="outer", indicator=True)
+
+    print("righe solo json:", (m["_merge"] == "left_only").sum(),
+          "| solo csv:", (m["_merge"] == "right_only").sum(),
+          "| in comune:", (m["_merge"] == "both").sum())
+
+    both = m[m["_merge"] == "both"]
+    out = {}
+    for c in ("mask_fraction", "mask_share", "focus_ratio"):
+        d = (both[f"{c}_json"] - both[f"{c}_csv"]).abs()
+        out[c] = {"max_diff": float(d.max()), "mean_diff": float(d.mean()),
+                  "n_over_tol": int((d > tol).sum())}
+        print(f"{c:14s} max {d.max():.2e}  media {d.mean():.2e}  oltre tol: {(d > tol).sum()}")
+    return both, pd.DataFrame(out).T
+
+def load_mask_csv(csv_source, required ):
+    """
+        path | list of paths | 
+        DataFrame -> DataFrame (several runs are concatenated)
+    """
+    if isinstance(csv_source, pd.DataFrame):
+        df = csv_source.copy()
+    else:
+        paths = [csv_source] if isinstance(csv_source, (str, Path)) else list(csv_source)
+        df = pd.concat([pd.read_csv(p) for p in paths], ignore_index=True)
+    missing = set(required) - set(df.columns)
+    if missing:
+        raise ValueError(f"Colonne mancanti nel csv: {sorted(missing)}")
+    df = df.rename(columns={"mask_threshold": "threshold", "mask_dilation": "dilation"})
+    n_comb = df[["threshold", "dilation"]].drop_duplicates().shape[0]
+    if n_comb < 2:
+        print("Il csv contiene una sola combinazione soglia/dilatazione: ")
+        print("nessuna sensibilità da mostrare, solo un punto per curva.")
+    return df
+
     
     
 

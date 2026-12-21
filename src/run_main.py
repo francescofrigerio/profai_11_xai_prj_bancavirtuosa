@@ -67,7 +67,7 @@ from xai import build_techniques
 from xai.shap_explainer import make_background
 
 from pdf_report import pdf_report_phase3_header , pdf_report_phase3_footer
-from xai.outputs_xai import check_csv_vs_json_mask_sens
+from utility import check_csv_vs_json_mask_sens
 
 # Configuration Warnings 
 warnings.filterwarnings('ignore', category=UserWarning, message=".*pretrained.*")
@@ -657,7 +657,7 @@ def analysis_3_xai(cfg,
                                   cfg=cfg,
                                   # groups=None,
                                   # include_lr=False,
-                                  save_path=out_path / "mask_sensitivity_all_csv_prec_cnn",
+                                  save_path=out_path / "mask_sensitivity_all_csv_pred_cnn",
                                   pdf=pdf_report,
                                   show_plot=True,
                                   show_text_in_pdf=False)
@@ -673,13 +673,16 @@ def analysis_3_xai(cfg,
                                       show_text_in_pdf=False)
     
     
-    file_img_from_csv="mask_sensitivity_all_csv_prec_cnn_images.csv"
+    file_img_from_csv="mask_sensitivity_all_csv_pred_cnn.csv"
     file_img_from_json="mask_sensitivity_all_groups_pred_cnn_images.csv"
 
     both, report = check_csv_vs_json_mask_sens(out_path / file_img_from_csv,
                                     out_path / file_img_from_json,
                                     "pred_cnn")
 
+    file_img_from_csv="mask_sensitivity_all_csv_true_images.csv",
+    file_img_from_json="mask_sensitivity_all_groups_true_images.csv"
+    
     both, report = check_csv_vs_json_mask_sens(out_path / file_img_from_csv,
                                         out_path / file_img_from_json,
                                         "true")
@@ -717,31 +720,7 @@ def analysis_3_xai(cfg,
     
     
     # da testare in fase 2
-    # len_debug_1 = len(records_del[0]["fractions"])
-    # len_debug_2 = len(records_del[0]["random_curve"])
-    # len_debug_3 = len(records_del[0]["curves"])
-    # logger.info(f"1 len_debug {len_debug_1} {len_debug_2} {len_debug_3} ")
-
-    # group_debug = {r.get("group") for r in records_del}
-    # target_debug = {r.get("target") for r in records_del}
-    # logger.info(f"1 group_debug={sorted(group_debug, key=str)} target_debug={sorted(target_debug, key=str)}")
-
-    # type_debug = type(records_del[0]["curves"]["gradcam"])
-    # logger.info(f"1 type_debug {type_debug}")
-    
     # records_del = normalize_json_records(records_del)
-    # 
-    # len_debug_1 = len(records_del[0]["fractions"])
-    # len_debug_2 = len(records_del[0]["random_curve"])
-    # len_debug_3 = len(records_del[0]["curves"])
-    # logger.info(f"2 len_debug {len_debug_1} {len_debug_2} {len_debug_3} ")
-
-    # group_debug = {r.get("group") for r in records_del}
-    # target_debug = {r.get("target") for r in records_del}
-    # logger.info(f"2 group_debug={sorted(group_debug, key=str)} target_debug={sorted(target_debug, key=str)}")
-
-    # type_debug = type(records_del[0]["curves"]["gradcam"])
-    # logger.info(f"2 type_debug {type_debug}")
     # ERRORE BLOCCANTE
            
     for target_name in ("pred_cnn", "true"):

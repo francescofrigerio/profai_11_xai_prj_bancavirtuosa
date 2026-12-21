@@ -18,7 +18,8 @@ from matplotlib.backends.backend_pdf import PdfPages
 from IPython.display import Image, display
 
 from logger import LOGGER
-from utility import img28 , digit_mask , to_numpy_1d , to_grid28
+from utility import img28 , digit_mask , to_numpy_1d 
+from utility import to_grid28 , load_mask_csv
 from outputs import to_json_value 
 from constants import TITLES , MASK_THRESHOLD_LIST , TECH_COLORS
 from outputs import save_fig , text_to_pdf_page
@@ -1090,19 +1091,7 @@ def plot_mask_sensitivity_all_json( json_paths_by_group,
                                   linestyle=style.get("linestyle", "-"),
                                   label=f"{technique}, dilation={dilation}"
                               )
-                    
-                              
-                # ax.set_title(f"{group}-{target_label}\n{metric_titles[metric]}")
-                # ax.set_xlabel("Threshold")
-                # ax.set_ylabel(metric)
-                # ax.set_xticks(list(thresholds))
-                # ax.grid(True, alpha=0.3)
-                # if r == 0 and c == 0:
-                #    ax.legend(title="Tecnica e dilation",
-                #                          bbox_to_anchor=(1.02, 1),
-                #                          loc="upper left"
-                #                            )
-                        
+                       
                 # label on alla axes, 
                 # unique legend extern and margins 
                 title = f"{group} ({target_label})\n{metric_titles[metric]}"
@@ -1124,9 +1113,7 @@ def plot_mask_sensitivity_all_json( json_paths_by_group,
                                 loc="upper left",
                                 frameon=True)
 
-        # title = f"Sensibilità delle spiegazioni XAI alla dilatazione della maschera - {target_label}"
-        # fig.suptitle(title)
-        # fig.tight_layout()
+        
         title = f"Sensibilità delle spiegazioni XAI alla dilatazione della maschera - {target_label}"
         fig.suptitle(title, fontsize=13, y=1.01)
         fig.tight_layout(rect=[0, 0, 0.86, 0.97])
@@ -1139,7 +1126,8 @@ def plot_mask_sensitivity_all_json( json_paths_by_group,
                      show_plot=show_plot,
                      dpi=150, 
                      bbox_inches="tight")
-                     
+
+            # used for check compare     
             for_image_df.to_csv(f"{save_path}_images.csv",
                             index=False,
                             encoding="utf-8"
@@ -1166,126 +1154,6 @@ def plot_mask_sensitivity_all_json( json_paths_by_group,
  
 
 
-def check_csv_vs_json_mask_sens(csv_images_path, 
-                                json_images_path, 
-                                target_label,
-                                threshold=0.1, 
-                                dilation=1, 
-                                tol=1e-6):
-    """
-        compare localization metrics: csv (attribution phase) 
-        vs json (recomputed)
-    """
-    new = pd.read_csv(csv_images_path)          # <save>_images.csv from the _csv function
-    old = pd.read_csv(json_images_path)         # <save>_images.csv from the _json function
-
-    new = new[(new["target_name"] == target_label)
-              & np.isclose(new["threshold"], threshold)
-              & (new["dilation"] == dilation)]
-    old = old[(old["target"] == target_label)
-              & np.isclose(old["threshold"], threshold)
-              & (old["dilation"] == dilation)]
-
-    keys = ["group", "index", "technique"]
-    m = old.merge(new, on=keys, suffixes=("_json", "_csv"), how="outer", indicator=True)
-
-    print("righe solo json:", (m["_merge"] == "left_only").sum(),
-          "| solo csv:", (m["_merge"] == "right_only").sum(),
-          "| in comune:", (m["_merge"] == "both").sum())
-
-    both = m[m["_merge"] == "both"]
-    out = {}
-    for c in ("mask_fraction", "mask_share", "focus_ratio"):
-        d = (both[f"{c}_json"] - both[f"{c}_csv"]).abs()
-        out[c] = {"max_diff": float(d.max()), "mean_diff": float(d.mean()),
-                  "n_over_tol": int((d > tol).sum())}
-        print(f"{c:14s} max {d.max():.2e}  media {d.mean():.2e}  oltre tol: {(d > tol).sum()}")
-    return both, pd.DataFrame(out).T
-
-def load_mask_csv(csv_source, required ):
-    """
-        path | list of paths | 
-        DataFrame -> DataFrame (several runs are concatenated)
-    """
-    if isinstance(csv_source, pd.DataFrame):
-        df = csv_source.copy()
-    else:
-        paths = [csv_source] if isinstance(csv_source, (str, Path)) else list(csv_source)
-        df = pd.concat([pd.read_csv(p) for p in paths], ignore_index=True)
-    missing = set(required) - set(df.columns)
-    if missing:
-        raise ValueError(f"Colonne mancanti nel csv: {sorted(missing)}")
-    df = df.rename(columns={"mask_threshold": "threshold", "mask_dilation": "dilation"})
-    n_comb = df[["threshold", "dilation"]].drop_duplicates().shape[0]
-    if n_comb < 2:
-        print("Il csv contiene una sola combinazione soglia/dilatazione: ")
-        print("nessuna sensibilità da mostrare, solo un punto per curva.")
-    return df
-
-
-def plot_mask_sensitivity_frac_mask_csv(csv_source,
-                                cfg,
-                                groups=None,
-                                save_path=None,
-                                pdf=None,
-                                show_plot=True,
-                                show_text_in_pdf=False):
-    """
-        Mean mask area fraction for group, threshold and dilation, read from the csv
-        (column mask_frac). The area does not depend on the technique, so the csv
-        rows (one for technique) are reduced to one row for image.
-        
-        
-        Nel main verificare la congruenza tra json file e csv file
-        
-    """
-    df = load_mask_csv(csv_source, ["group", "index", "mask_frac",
-                                     "mask_threshold", "mask_dilation"])
-    for_image_df = (df.drop_duplicates(["group", "index", "threshold", "dilation"])
-                      [["group", "index", "threshold", "dilation", "mask_frac"]]
-                      .rename(columns={"mask_frac": "mask_fraction"}))
-
-    summary_df = (for_image_df
-                  .groupby(["group", "threshold", "dilation"])["mask_fraction"]
-                  .agg(["mean", "std", "count"]).reset_index())
-
-    groups = list(groups) if groups else list(dict.fromkeys(summary_df["group"]))
-    thresholds = sorted(summary_df["threshold"].unique())
-    dilations = sorted(summary_df["dilation"].unique())
-
-    ncols = 2
-    nrows = math.ceil(len(groups) / ncols)
-    fig, axes = plt.subplots(nrows, ncols, figsize=(12, 4.5 * nrows), squeeze=False)
-    axes = axes.ravel()
-    try:
-        for ax, group in zip(axes, groups):
-            g = summary_df[summary_df["group"] == group]
-            for dilation in dilations:
-                s = g[g["dilation"] == dilation].sort_values("threshold")
-                if s.empty:
-                    continue
-                ax.errorbar(s["threshold"], s["mean"], yerr=s["std"].fillna(0),
-                            marker="o", capsize=4, label=f"dilation={dilation}")
-            ax.set_title(group)
-            ax.set_xlabel("Threshold")
-            ax.set_ylabel("Frazione media di pixel selezionati")
-            ax.set_xticks(thresholds)
-            ax.grid(True, alpha=0.3)
-            ax.legend(title="Dilation")
-        for ax in axes[len(groups):]:
-            ax.set_visible(False)
-
-        title = "Sensibilità della frazione di maschera per gruppo"
-        fig.suptitle(title)
-        fig.tight_layout()
-        if save_path is not None:
-            save_fig(fig, cfg, save_path, pdf=pdf, show_plot=show_plot,
-                     dpi=150, bbox_inches="tight")
-        if show_text_in_pdf and pdf is not None:
-            text_to_pdf_page(pdf, title=title, text="COMMENTO DEL GRAFICO", show_plot=False)
-    finally:
-        plt.close(fig)
-    return summary_df
 
 
 def plot_mask_sensitivity_all_csv(csv_source,
@@ -1377,8 +1245,11 @@ def plot_mask_sensitivity_all_csv(csv_source,
         fig.suptitle(title, fontsize=13, y=1.01)
         fig.tight_layout(rect=[0, 0, 0.86, 0.97])
         if save_path is not None:
+            
             save_fig(fig, cfg, f"{save_path}.png", pdf=pdf, show_plot=show_plot,
                      dpi=150, bbox_inches="tight")
+            
+            # used for check compare
             for_image_df.to_csv(f"{save_path}_images.csv", index=False, encoding="utf-8")
             summary_df.to_csv(f"{save_path}_summary.csv", index=False, encoding="utf-8")
             if not paired_df.empty:
