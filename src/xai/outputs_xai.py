@@ -1869,10 +1869,14 @@ def plot_paired_bootstrap_comparisons( cfg,
       with bootstrap confidence intervals.
       Positive values favor SHAP.
       
-      For each group and target, compare SHAP against another technique using the same samples. 
-      The bootstrapping process must resample the images as pairs: 
-      if an image is selected, both its SHAP value and the value from the comparison technique 
-      are included. This preserves the pairing, allowing for the estimation of a confidence interval 
+      For each group and target, compare SHAP against 
+      another technique using the same samples. 
+      The bootstrapping process must resample 
+      the images as pairs: 
+      if an image is selected, both its SHAP value 
+      and the value from the comparison technique 
+      are included. This preserves the pairing, 
+      allowing for the estimation of a confidence interval 
       for the mean difference.
 
       To ensure the sign is intuitive, we define the difference such that a positive value favors SHAP:

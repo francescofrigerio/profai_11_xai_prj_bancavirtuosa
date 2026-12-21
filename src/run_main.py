@@ -613,7 +613,7 @@ def analysis_3_xai(cfg,
     # vedere il commento nel report footer 
     # su cfg.FILE_TXT_CONTENTS_SENS_FRAC_MASK)
                               
-    section_display_title("FASE 3 : ANALISI SENSIBILITA SPIEGAZIONI XAI ALLA DILATAZIONE DELLA MASCHERA ", 
+    section_display_title("FASE 3 : ANALISI RIASSUNTIVA SENSIBILITA SPIEGAZIONI XAI ALLA DILATAZIONE DELLA MASCHERA ", 
                             description="Verifica se la maggiore importanza riscontrata all'interno della figura è una proprietà effettiva della spiegazione XAI, oppure dipende, in parte, dall'espansione della maschera.",
                             pdf=pdf_report,
                             show_plot=True, 
@@ -646,50 +646,69 @@ def analysis_3_xai(cfg,
                                     show_text_in_pdf=False  )
 
 
-    section_display_title("DOMANDA: Il risultato dipende dal gruppo d'immagini considerato e dalla correttezza delle classificazioni ?", 
-                            description="Risultato:La dilatione non espande eccessivamente la cifra verso lo sfondo. Il comportamento e' simile nei quattro gruppi e non emerge una forte dipendenza dalla correttezza delle classificazioni.",
+    section_display_title("DOMANDA: La maggiore importanza riscontrata all'interno della figura è una proprietà effettiva della spiegazione XAI, oppure dipende, in parte, dall'espansione della maschera. ?", 
+                            description="Risultato:una parte rilevante dell'attribuzione non e' esattamente sui pixel del tratto centrale, ma cade attorno ai contorni (la corona di 1 pixel aggiunta dalla dilatazione) confermando quanto indicato dal primo grafico.",
                             pdf=pdf_report,
                             show_plot=True, 
                             show_text_in_pdf=True)
     
-    plot_mask_sensitivity_all_csv(csv_source=out_path / "xai_metrics_all_1.csv",
-                                  target_label="pred_cnn",
-                                  cfg=cfg,
-                                  # groups=None,
-                                  # include_lr=False,
-                                  save_path=out_path / "mask_sensitivity_all_csv_pred_cnn",
-                                  pdf=pdf_report,
-                                  show_plot=True,
-                                  show_text_in_pdf=False)
+    # Here we run an optional check once the aligment between
+    # the graph product from all_json function (sensibility)
+    # that has different value for dilation(0,1) and threshold(0.1,0.2)
+    # and the all_csv graph that has the data from all_csv
+    # that has only metrics for dilation=1 and threhold=0.1
+    # So we would expect from a CSV with a single combination 
+    # (threshold 0.1, dilation 1). Each panel has only 
+    # one value on the x-axis, so we should get one point 
+    # for technique, with a standard deviation bar 
+    # representing the variation across images. 
+    # The message "no sensitivity to show" 
+    # have to alerted us that's all is OK to this.
+    if cfg.FLAG_PHASE3_INSPECT_ACTION:
+        plot_mask_sensitivity_all_csv(csv_source=out_path / "xai_metrics_all_1.csv",
+                                          target_label="pred_cnn",
+                                          cfg=cfg,
+                                          # groups=None,
+                                          # include_lr=False,
+                                          save_path=out_path / "mask_sensitivity_all_csv_pred_cnn",
+                                          pdf=pdf_report,
+                                          show_plot=True,
+                                          show_text_in_pdf=False)
+        
+        plot_mask_sensitivity_all_csv(csv_source=out_path / "xai_metrics_all_1.csv",
+                                              target_label="true",
+                                              cfg=cfg,
+                                              # groups=None,
+                                              # include_lr=False,
+                                              save_path=out_path / "mask_sensitivity_all_csv_true",
+                                              pdf=pdf_report,
+                                              show_plot=True,
+                                              show_text_in_pdf=False)
 
-    plot_mask_sensitivity_all_csv(csv_source=out_path / "xai_metrics_all_1.csv",
-                                      target_label="true",
-                                      cfg=cfg,
-                                      # groups=None,
-                                      # include_lr=False,
-                                      save_path=out_path / "mask_sensitivity_all_csv_true",
-                                      pdf=pdf_report,
-                                      show_plot=True,
-                                      show_text_in_pdf=False)
-    
-    
-    file_img_from_csv="mask_sensitivity_all_csv_pred_cnn.csv"
-    file_img_from_json="mask_sensitivity_all_groups_pred_cnn_images.csv"
+            
+        file_img_from_csv="mask_sensitivity_all_csv_pred_cnn.csv"
+        file_img_from_json="mask_sensitivity_all_groups_pred_cnn_images.csv"
 
-    both, report = check_csv_vs_json_mask_sens(out_path / file_img_from_csv,
+        both, report = check_csv_vs_json_mask_sens(out_path / file_img_from_csv,
                                     out_path / file_img_from_json,
                                     "pred_cnn")
 
-    file_img_from_csv="mask_sensitivity_all_csv_true_images.csv",
-    file_img_from_json="mask_sensitivity_all_groups_true_images.csv"
+        file_img_from_csv="mask_sensitivity_all_csv_true_images.csv",
+        file_img_from_json="mask_sensitivity_all_groups_true_images.csv"
     
-    both, report = check_csv_vs_json_mask_sens(out_path / file_img_from_csv,
+        both, report = check_csv_vs_json_mask_sens(out_path / file_img_from_csv,
                                         out_path / file_img_from_json,
                                         "true")
 
 
-    raise ValueError("Mi fermo x debug")
-    logger.debug("4 elaborazione grafici summary ")
+    
+
+    section_display_title("FASE 3 :  ANALISI SENSIBILITA SPIEGAZIONI XAI ALLA DILATAZIONE DELLA MASCHERA ", 
+                                description="Verifica le metriche del_auc e del_gain per ogni tecnica XAI.",
+                                pdf=pdf_report,
+                                show_plot=True, 
+                                show_text_in_pdf=True)
+    
     plot_mask_metrics_all( cfg,
                           filename=out_path / "xai_metrics_all_2.csv",
                             target_name="true",
@@ -706,23 +725,26 @@ def analysis_3_xai(cfg,
                                show_plot=True, 
                                show_text_in_pdf=False 
                              )
+
+    section_display_title("DOMANDA: Quale tecnica XAI emerge come la più fedele al modello CNN ?", 
+                        description="Risultato:SHAP mostra tra tutte le tecniche il valore più basso di deletion quindi una maggiore fedelta' rispetto al modello CNN.",
+                        pdf=pdf_report,
+                        show_plot=True, 
+                        show_text_in_pdf=True)
                              
        
-    
-    
-    
-    # ERRORE BLOCCANTE
-    # df = pd.read_csv(out_path / "deletion_curves_all.csv", encoding="utf-8")
-    # records_del = df.to_dict(orient="records")
-    logger.info("5 start elaborazione grafici summary ")
     records_del = json.loads((out_path / "deletion_curves_all.json").read_text(encoding="utf-8"))
-    logger.info("5 end elaborazione grafici summary ")
-    
     
     # da testare in fase 2
     # records_del = normalize_json_records(records_del)
     # ERRORE BLOCCANTE
-           
+
+    section_display_title("FASE 3 : ANALISI  XAI FEDELTA' XAI RISPETTO AL MODELLO ", 
+                                    description="Verifica le metriche di deletion e il plot della deletion curve per ogni tecnica XAI.",
+                                    pdf=pdf_report,
+                                    show_plot=True, 
+                                    show_text_in_pdf=True)
+       
     for target_name in ("pred_cnn", "true"):
         logger.info(f"start deletion curve graph {target_name} ")
         plot_deletion_curves_all(cfg,
@@ -748,7 +770,13 @@ def analysis_3_xai(cfg,
         ci_gain = paired_bootstrap_shap(df,metric="del_gain",sample_col="index")
         ci_auc = paired_bootstrap_shap(df,metric="del_auc",sample_col="index")
 
-        logger.info(f"start paired_bootstrap_comparisons {target_name} ")
+
+        section_display_title("FASE 3 : ANALISI  DIFFERENZE CON INTERVALLO DI CONFIDENZA METRICA del_auc TRA SHAP E LE ALTRE TECNICHE ", 
+                                description="  Verifica se il grafico mostra valori positivi che mostrano valori di del_auc per Shap sempre favorevoli",
+                                pdf=pdf_report,
+                                show_plot=True, 
+                                show_text_in_pdf=True)
+        
         plot_paired_bootstrap_comparisons( cfg,
                                             ci_gain=ci_gain,
                                             ci_auc=ci_auc,
@@ -757,7 +785,21 @@ def analysis_3_xai(cfg,
                                             show_plot=True, 
                                             show_text_in_pdf=False
                                             )
+
+        section_display_title("DOMANDA: Shap(500 campioni) e Lime(100 campioni) del_auc è sempre inferiore al corrispondente valore calcolato per la stessa immagine con le altre tecniche XAI ?", 
+                                description="Il grafico mostra valori sempre superiori allo zero per del_auc di Shap all'interno dell'intervallo di confidenza",
+                                pdf=pdf_report,
+                                show_plot=True, 
+                                show_text_in_pdf=True)
                                             
+        
+        
+        section_display_title("FASE 3 : ANALISI  XAI PARAMETRIZZAZIONE NUMERO CAMPIONI PER SHAP E LIME", 
+                                        description=" Controlla la stabilita' di Shap e Lime eseguendo di nuovo la spiegazione modificando lievemente il parametro di riproducibilita'",
+                                        pdf=pdf_report,
+                                        show_plot=True, 
+                                        show_text_in_pdf=True)
+        
         # here we show spearman = 0.73 for shap and 0.54(noise) for lime
         # it could be better increase to shap_num_samples=1000 and shap_lime_samples=2000
         # but we should be have an other gpu with better performance.
@@ -772,6 +814,19 @@ def analysis_3_xai(cfg,
                              show_text_in_pdf=False
                           )
     
+
+        section_display_title("DOMANDA: Shap(500 campioni) e Lime(1000 campioni) sono stabili o contengono del rumore ?", 
+                                        description="Risultato:Fissato un soglia=0.8 dell'indice di correlazione di spearman tra le due esecuzioni di Lime Shap si nota molto rumore in Lime (spearman=0.54) mentre Shap si avvicina alla soglia(spearman=0.73)",
+                                        pdf=pdf_report,
+                                        show_plot=True, 
+                                        show_text_in_pdf=True)
+        
+        
+        section_display_title("FASE 3 : ANALISI  XAI ERRORI DI COMPLETEZZA PER INTEGRATED GRADIENCE", 
+                                                description="Verifica eventuali errori di completezza durante le spiegazioni di Integrated Gradience",
+                                                pdf=pdf_report,
+                                                show_plot=True, 
+                                                show_text_in_pdf=True)
         
         # here we show the completeness error for IG 
         ig_records, ig_summary = plot_ig_completeness_errors(cfg,
@@ -788,6 +843,13 @@ def analysis_3_xai(cfg,
 
         if ig_summary is not None:
             print(ig_summary)
+
+        section_display_title("DOMANDA:  Integrated Gradicence ha commesso errori di completezza ?", 
+                                                description="Risultato: Non sono stati riscontrati errori di completeezza da parte di IG",
+                                                pdf=pdf_report,
+                                                show_plot=True, 
+                                                show_text_in_pdf=True)
+                                                
                                  
 
 def compare_3_xai(cfg,

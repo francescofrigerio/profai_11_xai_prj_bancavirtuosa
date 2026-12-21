@@ -1,45 +1,67 @@
 Commento al grafico sensitivutry all
 
-1 colonna è uguale al primo grafico rimane x confronto con gli altri due
-mostra mask_fraction = mask.mean() coincide con l'area della maschera ?
+1 colonna e' uguale al primo grafico rimane x confronto con gli altri due
+mostra mask_fraction = mask.mean() 
+coincide con l'area della maschera ?
 
 
-2ª colonna (quota di attribuzione/rilevanza catturata dalla maschera, asse 0–1): 
-mostra quanta "energia" della mappa XAI cade dentro la maschera. 
+2 colonna (quota di attribuzione/rilevanza catturata dalla maschera, asse 0ï¿½1): 
+mostra quanta "energia" della mappa XAI 
+cade dentro la maschera. 
 Qui vedi chiaramente il primo effetto della dilatazione: 
-allargando la maschera da dilation=0 (giallo) a dilation=1 (azzurro), 
-la frazione di spiegazione catturata aumenta sensibilmente (ad esempio a threshold=0.1 passa da ~0.50–0.57 a ~0.70–0.77, 
-e a threshold=0.2 da ~0.21–0.24 a ~0.38–0.42). Questo significa che una parte rilevante dell'attribuzione non è esattamente 
-sui pixel del tratto centrale, ma cade subito attorno ai contorni (la corona di 1 pixel aggiunta dalla dilatazione)
+allargando la maschera da dilation=0 (giallo) a dilation=1 
+(azzurro), 
+la frazione di spiegazione catturata aumenta sensibilmente 
+(ad esempio a threshold=0.1 passa da ~0.50-0.57 a ~0.70-0.77, 
+e a threshold=0.2 da ~0.21-0.24 a ~0.38-0.42). 
+Questo significa che una parte rilevante dell'attribuzione non 
+e' esattamente 
+sui pixel del tratto centrale, ma cade subito attorno 
+ai contorni (la corona di 1 pixel aggiunta dalla dilatazione)
 confermando quanto indicato dalla prima colonna.
 
 
-3ª colonna (focus_ratio — Concentrazione rispetto all'area): 
-è il rapporto tra la quota di rilevanza catturata mask_share
+3 colonna (focus_ratio  Concentrazione rispetto all'area): 
+il rapporto tra la quota di rilevanza catturata mask_share
 e l'area della maschera:
 $$\text{focus\_ratio} = \frac{\text{frazione di attribuzione nella maschera mask_share}}{\text{frazione di area della maschera (mask\_fraction)}}$$
 
-In sostanza misura la densità della spiegazione: quanto è "concentrata" la mappa XAI sulla cifra rispetto a una distribuzione 
-uniforme sull'immagine (focus_ratio = 1 significa nessuna concentrazione particolare, > 1 significa che la spiegazione 
-si concentra più del caso dentro la maschera).
-Il punto chiave che spiega perché le curve si invertono
+In sostanza misura la densita' della spiegazione ovvero
+quanto "concentrata" la mappa XAI sulla cifra rispetto 
+a una distribuzione 
+uniforme sull'immagine 
+(focus_ratio = 1 significa nessuna concentrazione particolare, > 1 significa che la spiegazione 
+si concentra piu' del caso dentro la maschera).
+Il punto chiave che spiega perche' le curve si invertono
 
-Guardando la 3ª colonna, 
-nota che le linee si invertono rispetto alla 2ª colonna: 
-qui la linea gialla (dilation=0) è più alta di quella azzurra (dilation=1) 
-(a threshold=0.1 il focus_ratio medio è circa 2.9–3.1 con dilation=0 
-contro ~2.3–2.4 con dilation=1).
+Guardando la 3 colonna, 
+nota che le linee si invertono rispetto alla 2 colonna: 
+qui la linea gialla (dilation=0) e' piu' alta di quella azzurra (dilation=1) 
+(a threshold=0.1 il focus_ratio medio e' circa 2.9-3.1 
+con dilation=0 
+contro ~2.3-2.4 con dilation=1).
 
-Perché succede? È proprio questo il segnale di sensibilità alla dilatazione:
+Perche' succede? proprio questo il 
+segnale di sensibilita' alla dilatazione:
 
-Passando da dilation=0 a dilation=1, l'area della maschera raddoppia quasi (~+80%, da ~0.17–0.20 a ~0.30–0.34).
-La quantità di spiegazione catturata (2ª colonna) aumenta, ma meno che proporzionalmente rispetto all'aumento di area (~+35–40%).
-Di conseguenza il rapporto (focus_ratio) scende: il nucleo più denso dell'attribuzione rimane sul tratto originale della cifra 
-(dilation=0), mentre l'anello esterno aggiunto da dilation=1 cattura comunque segnale utile (i contorni/sfumature), 
-ma con una densità media leggermente inferiore.
-Perché con threshold=0.2 tutto crolla?
+Passando da dilation=0 a dilation=1, 
+l'area della maschera raddoppia quasi 
+(~+80%, da ~0.17-0.20 a ~0.30-0.34).
+La quantita' di spiegazione catturata (2 colonna) aumenta, 
+ma meno che proporzionalmente rispetto all'aumento di area 
+(~+35-40%).
+Di conseguenza il rapporto (focus_ratio) scende: il nucleo piu'
+ denso dell'attribuzione rimane sul tratto originale della cifra 
+(dilation=0), mentre l'anello esterno aggiunto da dilation=1 
+cattura comunque segnale utile (i contorni/sfumature), 
+ma con una densita' media leggermente inferiore.
+Perche' con threshold=0.2 tutto crolla?
 
-Passando da threshold=0.1 a threshold=0.2 la mask_fraction (1ª colonna) scende solo di pochissimo, 
-ma la 2ª colonna e il focus_ratio (3ª colonna) calano drasticamente (le due linee di dilation=0 e dilation=1 quasi si toccano intorno a 1.3–1.4). 
-Questo indica che una soglia troppo alta (0.2) taglia via una porzione molto importante della spiegazione 
-o lascia fuori aree informative, rendendo il focus_ratio meno discriminante rispetto alla dilatazione.
+Passando da threshold=0.1 a threshold=0.2 la mask_fraction 
+(1 colonna) scende solo di pochissimo, 
+ma la 2 colonna e il focus_ratio (3 colonna) 
+calano drasticamente (le due linee di dilation=0 e dilation=1 quasi si toccano intorno a 1.3ï¿½1.4). 
+Questo indica che una soglia troppo alta (0.2)
+ taglia via una porzione molto importante della spiegazione 
+o lascia fuori aree informative, rendendo 
+il focus_ratio meno discriminante rispetto alla dilatazione.

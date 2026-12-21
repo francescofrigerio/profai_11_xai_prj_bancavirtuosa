@@ -981,10 +981,13 @@ def load_mask_csv(csv_source, required ):
         raise ValueError(f"Colonne mancanti nel csv: {sorted(missing)}")
     df = df.rename(columns={"mask_threshold": "threshold", "mask_dilation": "dilation"})
     n_comb = df[["threshold", "dilation"]].drop_duplicates().shape[0]
+    
     if n_comb < 2:
-        print("Il csv contiene una sola combinazione soglia/dilatazione: ")
-        print("nessuna sensibilità da mostrare, solo un punto per curva.")
-    return df
+        print("OK : Il csv contiene una sola combinazione soglia/dilatazione: ")
+        print("OK: nessuna sensibilità da mostrare, solo un punto per curva.")
+        result_ok = True
+    
+    return df 
 
     
     
