@@ -1166,12 +1166,12 @@ def plot_mask_sensitivity_all_json( json_paths_by_group,
  
 
 
-def check_csv_vs_json(csv_images_path, 
-                      json_images_path, 
-                      target_label,
-                      threshold=0.1, 
-                      dilation=1, 
-                      tol=1e-6):
+def check_csv_vs_json_mask_sens(csv_images_path, 
+                                json_images_path, 
+                                target_label,
+                                threshold=0.1, 
+                                dilation=1, 
+                                tol=1e-6):
     """
         compare localization metrics: csv (attribution phase) 
         vs json (recomputed)

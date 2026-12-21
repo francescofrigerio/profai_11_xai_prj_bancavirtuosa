@@ -67,7 +67,7 @@ from xai import build_techniques
 from xai.shap_explainer import make_background
 
 from pdf_report import pdf_report_phase3_header , pdf_report_phase3_footer
-from xai.outputs_xai import check_csv_vs_json
+from xai.outputs_xai import check_csv_vs_json_mask_sens
 
 # Configuration Warnings 
 warnings.filterwarnings('ignore', category=UserWarning, message=".*pretrained.*")
@@ -676,11 +676,11 @@ def analysis_3_xai(cfg,
     file_img_from_csv="mask_sensitivity_all_csv_prec_cnn_images.csv"
     file_img_from_json="mask_sensitivity_all_groups_pred_cnn_images.csv"
 
-    both, report = check_csv_vs_json(out_path / file_images_from_csv
-                                    out_path / file_img_from_json
+    both, report = check_csv_vs_json_mask_sens(out_path / file_img_from_csv,
+                                    out_path / file_img_from_json,
                                     "pred_cnn")
 
-    both, report = check_csv_vs_json(out_path / file_images_from_csv,
+    both, report = check_csv_vs_json_mask_sens(out_path / file_img_from_csv,
                                         out_path / file_img_from_json,
                                         "true")
 
