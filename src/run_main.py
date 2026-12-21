@@ -732,13 +732,25 @@ def analysis_3_xai(cfg,
                         show_plot=True, 
                         show_text_in_pdf=True)
                              
-       
+
+    logger.debug("start deletion_curves_all ")
     records_del = json.loads((out_path / "deletion_curves_all.json").read_text(encoding="utf-8"))
     
     # da testare in fase 2
     # records_del = normalize_json_records(records_del)
     # ERRORE BLOCCANTE
+    len_debug_1 = len(records_del[0]["fractions"])
+    len_debug_2 = len(records_del[0]["random_curve"])
+    len_debug_3 = len(records_del[0]["curves"])
+    logger.debug(f"2 len_debug {len_debug_1} {len_debug_2} {len_debug_3} ")
 
+    group_debug = {r.get("group") for r in records_del}
+    target_debug = {r.get("target") for r in records_del}
+    logger.debug(f"2 group_debug={sorted(group_debug, key=str)} target_debug={sorted(target_debug, key=str)}")
+
+    type_debug = type(records_del[0]["curves"]["gradcam"])
+    logger.debug(f"2 type_debug {type_debug}")
+    
     section_display_title("FASE 3 : ANALISI  XAI FEDELTA' XAI RISPETTO AL MODELLO ", 
                                     description="Verifica le metriche di deletion e il plot della deletion curve per ogni tecnica XAI.",
                                     pdf=pdf_report,
@@ -1014,13 +1026,10 @@ def phase_4_explain_by_design(cfg,
         return
         
     with PdfPages(Path(cfg.OUTPUT_DIR) / "4_explain_by_design.pdf") as pdf_report:
-        if cfg.SECTION_DISPLAY_ON:
-            section_display_title( "Fase4:Training LR Explain LR BY Costruction", 
-                                       "Training/Test ")
-                
+               
         t_start = time.time()
     
-        logger.info(f"Fase 4 Output dir: {cfg.OUTPUT_DIR}")
+        logger.debug(f"Fase 4 Output dir: {cfg.OUTPUT_DIR}")
     
         device, warning = get_device(cfg)
         if warning:
@@ -1069,6 +1078,12 @@ def phase_4_explain_by_design(cfg,
         logger.debug(f"Val Accuracy (Logistic Regression): {val_accuracy_lr}")
         logger.debug(f"Test Accuracy (Logistic Regression): {test_accuracy_lr}")
 
+        section_display_title("FASE 3 : LR COME MODELLO SPIEGABILE PER COSTRUZIONE", 
+                                    description="Verifica i coefficienti del modello e spiega il suo comportamento ",
+                                    pdf=pdf_report,
+                                    show_plot=True, 
+                                    show_text_in_pdf=True)
+        
         plot_logistic_graph(lr.get_model(), 
                             cfg, 
                             save_path = Path(cfg.OUTPUT_DIR) / "phase0_lr_global_maps.png",
@@ -1087,7 +1102,13 @@ def phase_4_explain_by_design(cfg,
 
         lr.plot_lr_coefficients(cfg.OUTPUT_DIR / "explain_coefficients_lr.png",
                                 pdf=pdf_report,
-                                show_plot=True)   
+                                show_plot=True) 
+
+        section_display_title("FASE 3 : QUALI SONO LE CLASSI DOVE IL MODELO SBAGLIA", 
+                                description=" Le classi dove il modello sbaglia ",
+                                pdf=pdf_report,
+                                show_plot=True, 
+                                show_text_in_pdf=True)  
 
 def phase_3_xai( cfg,
                  logger,
