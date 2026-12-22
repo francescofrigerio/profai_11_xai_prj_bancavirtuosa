@@ -199,7 +199,7 @@ def text_to_pdf_page_old(pdf, title, text, show_plot=False):
     finally:
         plt.close(fig)
 
-def text_to_pdf_page(pdf, title, text, show_plot=False):
+def text_to_pdf_page_portrait(pdf, title, text, show_plot=False):
     """
          This function generates a pdf page with A4 format
          with center title and text align to the left
@@ -242,6 +242,49 @@ def text_to_pdf_page(pdf, title, text, show_plot=False):
                 linespacing=1.45,
                 family="DejaVu Sans"
             )
+
+    try:
+        pdf.savefig(fig)
+    finally:
+        plt.close(fig)
+
+
+def text_to_pdf_page(pdf, title, text, show_plot=False):
+    """
+        This function generates an autonomous page A4 landascape
+        with centened title and text alignment to left
+    """
+
+    if pdf is None:
+        return
+
+    clean_text = plain_text(text)
+
+    # Format A4 landscape
+    fig = plt.figure(figsize=(11.69, 8.27))
+
+    # Title
+    fig.text( 0.5,
+                0.90,
+                title,
+                ha="center",
+                va="top",
+                fontsize=22,
+                fontweight="bold",
+                family="DejaVu Sans"
+            )
+
+    # Text
+    fig.text( 0.10,
+            0.78,
+            clean_text,
+            ha="left",
+            va="top",
+            fontsize=14,
+            linespacing=1.5,
+            family="DejaVu Sans",
+            wrap=True
+        )
 
     try:
         pdf.savefig(fig)

@@ -67,6 +67,8 @@ from xai import build_techniques
 from xai.shap_explainer import make_background
 
 from pdf_report import pdf_report_phase3_header , pdf_report_phase3_footer
+from pdf_report import rpt_phase3_sections_analysis
+from pdf_report import rpt_phase3_sections_compare
 from utility import check_csv_vs_json_mask_sens
 
 # Configuration Warnings 
@@ -471,7 +473,16 @@ def analysis_3_xai(cfg,
     X_val_lr = x_data
     idx_to_pos_lr = idx_val_lr
     val_loader_lr = dataloader 
-    
+
+    section = rpt_phase3_sections_analysis["start_analysis"]
+
+    section_display_title( title=section["title"],
+                            description=section["description"],
+                            pdf=pdf_report,
+                            show_plot=True,
+                            show_text_in_pdf=True
+                         )
+                                                          
     # This check is appropriate if the default value is None. 
     # It's important Don't use `if not X_val_lr with a NumPy array or a tensor, 
     # as it may lead to an ambiguity error.
@@ -509,11 +520,7 @@ def analysis_3_xai(cfg,
     
     masks = {}   
 
-    section_display_title("FASE 3 : ANALISI IMMAGINI SOTTILI E SPESSE ", 
-                        description="Immagini originali con le maschere sovrapposteper ogni coppia dei parametri soglia e dilatazione ",
-                        pdf=pdf_report,
-                        show_plot=True, 
-                        show_text_in_pdf=True)
+    
                                                                                                       
     for group in active_groups:
         logger.debug(f"start {group}")     
@@ -566,26 +573,16 @@ def analysis_3_xai(cfg,
                                     )
                                     
                                     
-    section_display_title("DOMANDA: Le immagini sono visualizzate correttamente ?", 
-                            description="Risultato: tutte le maschere sono simili all'originale.",
-                            pdf=pdf_report,
-                            show_plot=True, 
-                            show_text_in_pdf=True)
+    
         
-    # vedere il commento nel report footer 
-    # su cfg.FILE_TXT_CONTENTS_SENS_FRAC_MASK)
-                         
+                      
     logger.debug("Inizio elaborazione grafici summary ")
     json_paths_by_group = { group: out_path / f"stage2_maps_{group}.json"
                                 for group in active_groups
                           }
                                             
 
-    section_display_title("FASE 3 : ANALISI SENSIBILITA ALLA FRAZIONE DELLA MASCHERA ", 
-                                     description="mask_fraction = pixel appartenenti alla maschera / pixel totali dell'immagine",
-                                     pdf=pdf_report,
-                                     show_plot=True, 
-                                     show_text_in_pdf=True)
+    
     
     plot_mask_sensitivity_frac_mask_json(json_paths_by_group=json_paths_by_group,
                                         X_data=X_val_lr,
@@ -598,18 +595,6 @@ def analysis_3_xai(cfg,
                                         show_plot=True, 
                                         show_text_in_pdf=False )
                                         
-    section_display_title("DOMANDA: Quanto spazio occupa la cifra nell'immagine ?", 
-                            description="Risultato: In tutti i gruppi Dilation espande molto l'area appartenente alla cifra mentre Threshold ha un effetto più contenuto.",
-                            pdf=pdf_report,
-                            show_plot=True, 
-                            show_text_in_pdf=True)
-                           
-    section_display_title("FASE 3 : ANALISI RIASSUNTIVA SENSIBILITA SPIEGAZIONI XAI ALLA DILATAZIONE DELLA MASCHERA ", 
-                            description="Verifica se la maggiore importanza riscontrata all'interno della figura è una proprietà effettiva della spiegazione XAI, oppure dipende, in parte, dall'espansione della maschera.",
-                            pdf=pdf_report,
-                            show_plot=True, 
-                            show_text_in_pdf=True)
-    
     plot_mask_sensitivity_all_json(json_paths_by_group=json_paths_by_group,
                                     X_data=X_val_lr,
                                     target_label="pred_cnn",
@@ -637,11 +622,7 @@ def analysis_3_xai(cfg,
                                     show_text_in_pdf=False  )
 
 
-    section_display_title("DOMANDA: La maggiore importanza riscontrata all'interno della figura è una proprietà effettiva della spiegazione XAI, oppure dipende, in parte, dall'espansione della maschera. ?", 
-                            description="Risultato:una parte rilevante dell'attribuzione non e' esattamente sui pixel del tratto centrale, ma cade attorno ai contorni (la corona di 1 pixel aggiunta dalla dilatazione) confermando quanto indicato dal primo grafico.",
-                            pdf=pdf_report,
-                            show_plot=True, 
-                            show_text_in_pdf=True)
+    
     
     # Here we run an optional check once the aligment between
     # the graph product from all_json function (sensibility)
@@ -694,11 +675,7 @@ def analysis_3_xai(cfg,
 
     
 
-    section_display_title("FASE 3 :  ANALISI SENSIBILITA SPIEGAZIONI XAI ALLA DILATAZIONE DELLA MASCHERA ", 
-                                description="Verifica le metriche del_auc e del_gain per ogni tecnica XAI.",
-                                pdf=pdf_report,
-                                show_plot=True, 
-                                show_text_in_pdf=True)
+    
     
     plot_mask_metrics_all( cfg,
                           filename=out_path / "xai_metrics_all_2.csv",
@@ -717,11 +694,7 @@ def analysis_3_xai(cfg,
                                show_text_in_pdf=False 
                              )
 
-    section_display_title("DOMANDA: Quale tecnica XAI emerge come la più fedele al modello CNN ?", 
-                        description="Risultato:SHAP mostra tra tutte le tecniche il valore più basso di deletion quindi una maggiore fedelta' rispetto al modello CNN.",
-                        pdf=pdf_report,
-                        show_plot=True, 
-                        show_text_in_pdf=True)
+    
                              
 
    
@@ -745,11 +718,7 @@ def analysis_3_xai(cfg,
     #  <class 'numpy.dtypes._PyFloatDType'>. 
     # This means that no common DType exists for the given inputs. For example they cannot be stored in a single array unless the dtype is `object`. The full list of DTypes is: (<class 'numpy.dtypes.StrDType'>, <class 'numpy.dtypes._PyFloatDType'>)
     records_del = normalize_json_records(records_del)
-    section_display_title("FASE 3 : ANALISI  XAI FEDELTA' XAI RISPETTO AL MODELLO ", 
-                                    description="Verifica le metriche di deletion e il plot della deletion curve per ogni tecnica XAI.",
-                                    pdf=pdf_report,
-                                    show_plot=True, 
-                                    show_text_in_pdf=True)
+    
        
     for target_name in ("pred_cnn", "true"):
         logger.info(f"start deletion curve graph {target_name} ")
@@ -777,11 +746,7 @@ def analysis_3_xai(cfg,
         ci_auc = paired_bootstrap_shap(df,metric="del_auc",sample_col="index")
 
 
-        section_display_title("FASE 3 : ANALISI  DIFFERENZE CON INTERVALLO DI CONFIDENZA METRICA del_auc TRA SHAP E LE ALTRE TECNICHE ", 
-                                description="  Verifica se il grafico mostra valori positivi che mostrano valori di del_auc per Shap sempre favorevoli",
-                                pdf=pdf_report,
-                                show_plot=True, 
-                                show_text_in_pdf=True)
+        
         
         plot_paired_bootstrap_comparisons( cfg,
                                             ci_gain=ci_gain,
@@ -792,19 +757,7 @@ def analysis_3_xai(cfg,
                                             show_text_in_pdf=False
                                             )
 
-        section_display_title("DOMANDA: Shap(500 campioni) e Lime(100 campioni) del_auc è sempre inferiore al corrispondente valore calcolato per la stessa immagine con le altre tecniche XAI ?", 
-                                description="Il grafico mostra valori sempre superiori allo zero per del_auc di Shap all'interno dell'intervallo di confidenza",
-                                pdf=pdf_report,
-                                show_plot=True, 
-                                show_text_in_pdf=True)
-                                            
         
-        
-        section_display_title("FASE 3 : ANALISI  XAI PARAMETRIZZAZIONE NUMERO CAMPIONI PER SHAP E LIME", 
-                                        description=" Controlla la stabilita' di Shap e Lime eseguendo di nuovo la spiegazione modificando lievemente il parametro di riproducibilita'",
-                                        pdf=pdf_report,
-                                        show_plot=True, 
-                                        show_text_in_pdf=True)
         
         # here we show spearman = 0.73 for shap and 0.54(noise) for lime
         # it could be better increase to shap_num_samples=1000 and shap_lime_samples=2000
@@ -821,18 +774,10 @@ def analysis_3_xai(cfg,
                           )
     
 
-        section_display_title("DOMANDA: Shap(500 campioni) e Lime(1000 campioni) sono stabili o contengono del rumore ?", 
-                                        description="Risultato:Fissato un soglia=0.8 dell'indice di correlazione di spearman tra le due esecuzioni di Lime Shap si nota molto rumore in Lime (spearman=0.54) mentre Shap si avvicina alla soglia(spearman=0.73)",
-                                        pdf=pdf_report,
-                                        show_plot=True, 
-                                        show_text_in_pdf=True)
         
         
-    section_display_title("FASE 3 : ANALISI  XAI ERRORI DI COMPLETEZZA PER INTEGRATED GRADIENCE", 
-                        description="Verifica eventuali errori di completezza durante le spiegazioni di Integrated Gradience",
-                        pdf=pdf_report,
-                        show_plot=True, 
-                        show_text_in_pdf=True)
+        
+    
         
     # here we show the completeness error for IG 
     ig_records, ig_summary = plot_ig_completeness_errors(cfg,
@@ -850,14 +795,16 @@ def analysis_3_xai(cfg,
     if ig_summary is not None:
         print(ig_summary)
 
-    section_display_title("DOMANDA:  Integrated Gradicence ha commesso errori di completezza ?", 
-                            description="Risultato: Non sono stati riscontrati errori di completeezza da parte di IG",
-                            pdf=pdf_report,
-                            show_plot=True, 
-                            show_text_in_pdf=True)
-                                                
-                                 
+    section = rpt_phase3_sections_analysis["end_analysis"]
+    
+    section_display_title( title=section["title"],
+                                description=section["description"],
+                                pdf=pdf_report,
+                                show_plot=True,
+                                show_text_in_pdf=True
+                             )
 
+    
 def compare_3_xai(cfg,
                    logger,
                    out_path,
@@ -872,7 +819,18 @@ def compare_3_xai(cfg,
     X_val_lr = x_data
     idx_to_pos_lr = idx_val_lr
     val_loader_lr = dataloader 
+
+    section = rpt_phase3_sections_analysis["start_compare"]
     
+    section_display_title( title=section["title"],
+                                description=section["description"],
+                                pdf=pdf_report,
+                                show_plot=True,
+                                show_text_in_pdf=True
+                             )
+
+    
+                                                                           
     # This check is appropriate if the default value is None. 
     # It's important Don't use `if not X_val_lr with a NumPy array or a tensor, 
     # as it may lead to an ambiguity error.
@@ -905,13 +863,7 @@ def compare_3_xai(cfg,
     logger.debug("Selezione gruppi XAI attiva: mode=%s -> %s", selected_mode, list(active_groups.keys()))
     
     only_techs=("gradcam","integrated_gradients","shap")
-
-    section_display_title("FASE 3 : ACCORDO FRA TECNICHE XAI e ACCORDO TRA XAI e LR", 
-                            description="Verifica l'indice di correlazione di Spearman(+ alto meglio e') e TopK Ios(intersection of Union)  ",
-                            pdf=pdf_report,
-                            show_plot=True, 
-                            show_text_in_pdf=True)
-                                                                 
+                                                       
     for group in active_groups:     
         _json_path = out_path / f"stage2_maps_{group}.json"  
         logger.debug(f"start {_json_path}")
@@ -929,11 +881,7 @@ def compare_3_xai(cfg,
                                                 show_plot=True, 
                                                 show_text_in_pdf=False ) 
                                   
-            section_display_title("DOMANDA: Quali sono le tecniche XAI che mostrano maggiore accordo ?", 
-                                        description="Risultato: Shap e Integrated Gradience da una parte e Lime/Occlusion(perturbazioni) sono le tecniche che mostrano maggiore accordo",
-                                        pdf=pdf_report,
-                                        show_plot=True, 
-                                        show_text_in_pdf=True)
+            
             
             summarize_xai_comparisons(df_metrics,
                                       save_path=out_path / f"comparison_stats_{group}_xai.csv")  
@@ -946,11 +894,7 @@ def compare_3_xai(cfg,
                                            show_plot=True, 
                                            show_text_in_pdf=False)
 
-            section_display_title("DOMANDA: Quali sono le tecniche XAI che mostrano maggiore accordo dal punto di vista statistico ?", 
-                                description="Risultato: Anche dal punto di vista statistico Shap e Integrated Gradience da una parte e Lime/Occlusion(perturbazioni) sono le tecniche che mostrano maggiore accordo",
-                                pdf=pdf_report,
-                                show_plot=True, 
-                                show_text_in_pdf=True)
+            
           
         # compare cnn and lr 
         logger.debug(f"start run_comparison_cnn_lr {_json_path}")
@@ -972,11 +916,7 @@ def compare_3_xai(cfg,
                                                 show_text_in_pdf=False )  
                                    
             
-            section_display_title("DOMANDA: Quali sono le tecniche XAI che mostrano maggiore accordo con la LR ?", 
-                                description="Risultato: Integrated Gradience e' in assoluto la tecnica XAI che mostra maggiore accordo con la LR.",
-                                pdf=pdf_report,
-                                show_plot=True, 
-                                show_text_in_pdf=True)
+            
 
             logger.debug(f"start summarize_cnn_lr_comparisons {_json_path}")
             summarize_cnn_lr_comparisons(df_metrics,
@@ -992,15 +932,20 @@ def compare_3_xai(cfg,
                                               show_plot=True, 
                                               show_text_in_pdf=False)
 
-            section_display_title("DOMANDA: Quali sono le tecniche XAI che mostrano maggiore accordo con la LR dal punto di vista statistico?", 
-                                            description="Risultato: Integrated Gradience e' in assoluto la tecnica XAI che mostra maggiore accordo con la LR anche a livello statistico.",
-                                            pdf=pdf_report,
-                                            show_plot=True, 
-                                            show_text_in_pdf=True)
+            
             
                                                                             
         logger.debug(f"end {_json_path}") 
-         
+
+    section = rpt_phase3_sections_analysis["end_compare"]
+        
+    section_display_title( title=section["title"],
+                                    description=section["description"],
+                                    pdf=pdf_report,
+                                    show_plot=True,
+                                    show_text_in_pdf=True
+                                 )
+      
     return 
 
 
@@ -1132,11 +1077,7 @@ def phase_3_xai( cfg,
                      
         if cfg.FLAG_PHASE3_ANALYSIS_ACTION: # fix to True in prod
     
-            section_display_title("FASE 3 : INIZIO ANALISI XAI ", 
-                                description="GRAD CAM - IG - SHAP - LIME - OCCLUSION - LR",
-                                pdf=pdf_report,
-                                show_plot=True, 
-                                show_text_in_pdf=True)
+            
             
             analysis_3_xai(cfg,logger,inp_path,out_path,x_data,idx_val,dataloader_lr,pdf_report)
 

@@ -77,7 +77,8 @@ class IntegratedGradientsCaptum(Explainer):
 
             delta is the benchmark to check the attribution completness
         """
-        base = black_normalized(self.cfg.DENSENET_SIZE, input_img.device)
+        
+        black_normalized(self.cfg.DENSENET_SIZE, input_img.device)
         with torch.no_grad():
             delta = (self.model(input_img)[0, input_label] - self.model(base)[0, input_label]).item()
         # error relative and norm
