@@ -58,11 +58,21 @@ rpt_phase3_sections_analysis = {
         "description": (
             "Commento ai risultati ottenuti dall'analisi "
             "delle tecniche di Explainable AI."
-            "1) Occlusion, le immagini MNIST sono state adattate a 3×128×128." 
+            "1) Occlusion, le immagini MNIST sono state adattate a 3x128x128." 
             "È stata utilizzata una finestra di 16×16 pixel, applicata simultaneamente ai tre canali,con stride spaziale pari a 8 pixel." 
             "La scelta consente di valutare perturbazioni locali con sovrapposizione tra finestre."
             "Non è stata svolta un’analisi di sensibilità rispetto a finestre o stride alternativi." 
             "I risultati sono quindi interpretati come esplorativi e dipendenti da questi parametri."
+            " Lo sfondo nero di MNIST rende la baseline nera plausibile"
+            "La baseline nera risponde alla seguente domanda:"
+             "quali attribuzioni spiegano il passaggio da un’immagine di riferimento nera all’immagine osservata?"
+             "IG_BATCH_SIZE = 50: di norma riguarda memoria e velocità di calcolo." 
+             "Non dovrebbe cambiare le attribuzioni se l’implementazione suddivide correttamente i passi di integrazione"
+             "e conserva lo stesso ordine e gli stessi parametri."   
+             "IG_STEPS = 200: è un punto di partenza ma non garantisce da solo la convergenza."
+              " Andrebbe verificato su un sottoinsieme di immagini come cambia l’errore passando," 
+             " da 200 e 400 step e se resta simile è un’indicazione di stabilità numerica; "
+             "Tuttavia non prova la correttezza semantica della spiegazione."
         )
     }
 }
