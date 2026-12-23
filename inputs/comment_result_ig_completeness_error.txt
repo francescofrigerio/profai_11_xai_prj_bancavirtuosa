@@ -1,0 +1,56 @@
+
+nel pannello pred_cnn di both_ko la mediana sembra vicina alla soglia, ma non posso affermare dal grafico che sia sopra 0,05. La soglia attraversa la distribuzione: sono soprattutto la dispersione e i valori alti a distinguere questo gruppo.
+
+Come leggere questi risultati
+Per ogni immagine, la funzione calcola:
+
+completeness error
+=
+∣
+somma delle attribuzioni IG
+−
+Δ
+∣
+max
+⁡
+(
+∣
+Δ
+∣
+,
+10
+−
+6
+)
+completeness error= 
+max(∣Δ∣,10 
+−6
+ )
+∣somma delle attribuzioni IG−Δ∣
+​
+ 
+
+dove 
+Δ
+Δ è la differenza tra il logit dell’immagine e quello del baseline nero, calcolata per la classe scelta. La soglia 0,05 è il criterio impostato nella tua analisi: non è un limite universale. Un errore sopra soglia segnala che la somma delle attribuzioni si discosta dal valore atteso secondo questo criterio numerico; non stabilisce se la mappa sia semanticamente corretta.
+
+Lettura dei grafici
+pred_cnn: il pannello include i quattro gruppi: both_ok, lr_ko_cnn_ok e lr_ok_cnn_ko con 28 casi ciascuno, both_ko con 24. Le distribuzioni dei primi due appaiono generalmente più raccolte e basse. lr_ok_cnn_ko e soprattutto both_ko mostrano maggiore variabilità e valori alti. In both_ko la mediana appare prossima alla soglia, mentre una parte della distribuzione la supera; non direi però che la mediana sia chiaramente oltre 0,05.
+true: per both_ok e lr_ko_cnn_ok il grafico riporta n=0; non ci sono quindi osservazioni da valutare per questi gruppi. È coerente con il codice: il target true viene salvato solo quando è disponibile la mappa per la classe vera, qui associata ai casi in cui la CNN sbaglia. I dati compaiono per lr_ok_cnn_ko (28 casi) e both_ko (24). In entrambi si vedono errori sopra soglia e alcuni valori elevati; both_ko include un caso molto estremo.
+Nei CSV, per both_ko, l’errore true dell’immagine con index=1222 è 3,142. È un errore relativo, non un residuo di 3,142 logit: indica uno scarto relativo molto grande rispetto a 
+∣
+Δ
+∣
+∣Δ∣. Dato che il denominatore può essere piccolo, per capire perché questo caso sia così alto occorre esaminare anche f_x_minus_f_baseline (
+Δ
+Δ) e la somma delle attribuzioni. Nel gruppo lr_ok_cnn_ko compare inoltre un errore true pari a circa 0,512 per index=31414.
+
+Un confronto diretto fra pred_cnn e true richiede cautela: sono classi-obiettivo differenti, quindi possono cambiare i logits e il denominatore della metrica. I grafici suggeriscono una maggiore criticità per true in alcuni casi, ma non dimostrano da soli che il target true produca sempre errori più alti.
+
+Attenzione nell’elaborazione del CSV
+Il CSV che hai passato contiene più righe per immagine: una per tecnica, e i campi ig_error e ig_unreliable sono ripetuti sulle righe delle tecniche CNN. Per ottenere conteggi e statistiche senza duplicare i casi, filtra model == "cnn" e technique == "integrated_gradients", poi separa target_name (pred_cnn o true) e conta ogni coppia (group, index) una sola volta. I conteggi stampati nel grafico sono il riferimento per la numerosità dei pannelli.
+
+Testo prudente per il report
+«La completezza di Integrated Gradients è stata valutata calcolando l’errore relativo tra la somma delle attribuzioni e la differenza di logit tra l’immagine e il baseline nero, per la classe-obiettivo considerata. Usando 0,05 come soglia operativa, le distribuzioni mostrano variabilità tra i gruppi. Per il target pred_cnn, i gruppi lr_ok_cnn_ko e both_ko presentano una dispersione e alcuni valori elevati; nel gruppo both_ko la mediana appare prossima alla soglia. Per il target true sono disponibili osservazioni solo nei gruppi in cui la CNN ha una classe vera da spiegare (lr_ok_cnn_ko e both_ko); in quest’ultimo è presente un caso estremo con errore relativo pari a circa 3,14. Tale valore va interpretato in rapporto alla differenza di logit usata al denominatore e verificato insieme al residuo assoluto. La metrica costituisce un controllo numerico della completezza, non una misura della correttezza semantica delle mappe; inoltre, i risultati dei due target non sono direttamente equivalenti perché si riferiscono a classi-obiettivo diverse.»
+
+Se vorrai riportare anche mediane, quartili e percentuali esatte sopra soglia, il passaggio successivo è calcolarli sui record filtrati e deduplicati; i CSV attuali consentono di farlo senza bisogno di altro codice della metrica.

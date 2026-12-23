@@ -822,7 +822,7 @@ def compare_3_xai(cfg,
     idx_to_pos_lr = idx_val_lr
     val_loader_lr = dataloader 
 
-    section = rpt_phase3_sections_analysis["start_compare"]
+    section = rpt_phase3_sections_compare["start_compare"]
     
     section_display_title( title=section["title"],
                                 description=section["description"],
@@ -939,7 +939,7 @@ def compare_3_xai(cfg,
                                                                             
         logger.debug(f"end {_json_path}") 
 
-    section = rpt_phase3_sections_analysis["end_compare"]
+    section = rpt_phase3_sections_compare["end_compare"]
         
     section_display_title( title=section["title"],
                                     description=section["description"],
@@ -1091,19 +1091,19 @@ def phase_3_xai( cfg,
             
         if cfg.FLAG_PHASE3_COMPARE_ACTION: # fix to True in prod
 
-            section_display_title("FASE 3 : INIZIO ACCORDO E COMPARAZIONE XAI ", 
-                                description="GRAD CAM - IG - SHAP - LIME - OCCLUSION - LR",
-                                pdf=pdf_report,
-                                show_plot=True, 
-                                show_text_in_pdf=True)
+            # section_display_title("FASE 3 : INIZIO ACCORDO E COMPARAZIONE XAI ", 
+            #                     description="GRAD CAM - IG - SHAP - LIME - OCCLUSION - LR",
+            #                     pdf=pdf_report,
+            #                     show_plot=True, 
+            #                     show_text_in_pdf=True)
     
             compare_3_xai(cfg,logger,out_path,x_data,idx_val,pdf_report)
         
-            section_display_title("FASE 3 : FINE ACCORDO E COMPARAZIONE XAI ", 
-                                description="GRAD CAM - IG - SHAP - LIME - OCCLUSION - LR",
-                                pdf=pdf_report,
-                                show_plot=True, 
-                                show_text_in_pdf=True)
+            # section_display_title("FASE 3 : FINE ACCORDO E COMPARAZIONE XAI ", 
+            #                     description="GRAD CAM - IG - SHAP - LIME - OCCLUSION - LR",
+            #                     pdf=pdf_report,
+            #                     show_plot=True, 
+            #                     show_text_in_pdf=True)
             
         pdf_report_phase3_footer(cfg,logger,inp_path,pdf_report)
 
