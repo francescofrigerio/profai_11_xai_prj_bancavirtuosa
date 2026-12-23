@@ -719,7 +719,7 @@ def analysis_3_xai(cfg,
     # <class 'numpy.dtypes.StrDType'> could not be promoted by
     #  <class 'numpy.dtypes._PyFloatDType'>. 
     # This means that no common DType exists for the given inputs. For example they cannot be stored in a single array unless the dtype is `object`. The full list of DTypes is: (<class 'numpy.dtypes.StrDType'>, <class 'numpy.dtypes._PyFloatDType'>)
-    records_del = normalize_json_records(records_del)
+    # records_del = normalize_json_records(records_del)
     
        
     for target_name in ("pred_cnn", "true"):
@@ -1397,7 +1397,7 @@ def main(cfg=CONFIG, logger=LOGGER):
     # here we define which phase to execute 
     flag_phase_to_run = args.phase
     
-    logger.info(f"Programma Iniziato {flag_phase_to_run}")
+    logger.debug(f"Programma Iniziato {flag_phase_to_run}")
     
     if flag_phase_to_run == cfg.RUN_PHASE:
         logger.debug("Fase da eseguire: TUTTE LE FASI (Default - 9)")
@@ -1426,7 +1426,7 @@ def main(cfg=CONFIG, logger=LOGGER):
     if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_4 ):
         phase_4_explain_by_design(cfg, logger, inp , out) 
         
-    logger.info("Programma Terminato")
+    logger.info("Programma Terminato con successo")
 
 if __name__ == "__main__":
     main()
