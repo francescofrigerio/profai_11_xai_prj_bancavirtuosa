@@ -67,7 +67,7 @@ from xai import build_techniques
 from xai.shap_explainer import make_background
 
 from pdf_report import pdf_report_phase3_header , pdf_report_phase3_footer
-from pdf_report import rpt_phase3_sections_analysis
+from pdf_report import rpt_phase3_sections_analysis , check_report_section
 from pdf_report import rpt_phase3_sections_compare
 from utility import check_csv_vs_json_mask_sens
 
@@ -474,8 +474,10 @@ def analysis_3_xai(cfg,
     idx_to_pos_lr = idx_val_lr
     val_loader_lr = dataloader 
 
+    check_report_section(rpt_phase3_sections_analysis)
+    logger.info("start analysis before title ")
     section = rpt_phase3_sections_analysis["start_analysis"]
-
+    logger.info("start analysis after title ")
     section_display_title( title=section["title"],
                             description=section["description"],
                             pdf=pdf_report,
@@ -1059,7 +1061,7 @@ def phase_3_xai( cfg,
          2 - compare images with Xai (valid for decision)
     """
 
-    logger.info(f"start phase_3_xai 1 ")
+    logger.debug(f"start phase_3_xai 1 ")
     
     # exit only if none action is active
     if not cfg.FLAG_PHASE3_ANALYSIS_ACTION and not cfg.FLAG_PHASE3_COMPARE_ACTION:
@@ -1081,11 +1083,11 @@ def phase_3_xai( cfg,
             
             analysis_3_xai(cfg,logger,inp_path,out_path,x_data,idx_val,dataloader_lr,pdf_report)
 
-            section_display_title("FASE 3 : FINE ANALISI XAI ", 
-                                description="GRAD CAM - IG - SHAP - LIME - OCCLUSION - LR",
-                                pdf=pdf_report,
-                                show_plot=True, 
-                                show_text_in_pdf=True)
+            # section_display_title("FASE 3 : FINE ANALISI XAI ", 
+            #                     description="GRAD CAM - IG - SHAP - LIME - OCCLUSION - LR",
+            #                     pdf=pdf_report,
+            #                     show_plot=True, 
+            #                     show_text_in_pdf=True)
             
         if cfg.FLAG_PHASE3_COMPARE_ACTION: # fix to True in prod
 
