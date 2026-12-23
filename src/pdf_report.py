@@ -107,7 +107,7 @@ rpt_phase3_sections_compare = {
         "title": "FASE 3 - SEZIONE 2 - FINE CONFRONTI E ACCORDO XAI ",
         "description": (
             "Commento ai risultati ottenuti dai confronti delle tecniche di Explainable AI. "
-            "
+            ""
         )
     }
 }
