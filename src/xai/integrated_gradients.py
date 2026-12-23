@@ -59,7 +59,10 @@ class IntegratedGradientsCaptum(Explainer):
                                                             internal_batch_size=self.cfg.IG_BATCH_SIZE,
                                                             return_convergence_delta=True )
         
-        self.last_sum = ig_attr.sum().item()
+        # to be sure we work with a single image
+        # self.last_sum = ig_attr.sum().item()
+        self.last_sum = ig_attr[0].sum().item()
+
         # 1. Take abs to consider the magnitude of the element
         # 2. Select element of the batch 
         # 3. Sum along the channels to reduce the shape at (H, W)
@@ -76,11 +79,39 @@ class IntegratedGradientsCaptum(Explainer):
             differenza effettiva tra il logit dell'immagine originale e quello del baseline.
 
             delta is the benchmark to check the attribution completness
+            
+            It assigns a baseline and—using a batch consisting 
+            of a single image—correctly calculates 
+            the delta relative to the black baseline. 
+            Concatenating the image with the baseline reduces 
+            the number of model calls to just one.
+
         """
         
-        black_normalized(self.cfg.DENSENET_SIZE, input_img.device)
+        # base = black_normalized(self.cfg.DENSENET_SIZE, input_img.device)
+        # with torch.no_grad():
+        #    delta = (self.model(input_img)[0, input_label] - self.model(base)[0, input_label]).item()
+        base = black_normalized(self.cfg.DENSENET_SIZE, input_img.device)
+        base_batch = base.expand_as(input_img)
+
         with torch.no_grad():
-            delta = (self.model(input_img)[0, input_label] - self.model(base)[0, input_label]).item()
+            batch_logits = self.model(torch.cat([input_img, base_batch], dim=0))
+            batch_size = input_img.shape[0]
+
+            logits_input = batch_logits[:batch_size]
+            logits_base = batch_logits[batch_size:]
+
+            delta = (logits_input[0, input_label] - logits_base[0, input_label]).item()
+
         # error relative and norm
         error = abs(self.last_sum - delta) / max(abs(delta), 1e-6)
-        return {"completeness_error": error, "f_x_minus_f_baseline": delta, "steps": self.cfg.IG_STEPS}
+
+        residual_abs = abs(self.last_sum - delta)
+        residual_error = residual_abs / max(abs(delta), 1e-6)
+        
+        return {"completeness_error": error,
+                "f_x_minus_f_baseline": delta, 
+                "steps": self.cfg.IG_STEPS ,
+                "residual_abs" : residual_abs ,
+                "ig_sum": self.last_sum
+                }
