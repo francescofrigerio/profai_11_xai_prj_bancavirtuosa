@@ -359,12 +359,11 @@ def section_display_title( title,
         clean_description = plain_text(description)
 
         # paging with 100 characters
-        wrapped_description = textwrap.fill(
-            clean_description,
-            width=100,
-            break_long_words=False,
-            break_on_hyphens=False
-        )
+        wrapped_description = textwrap.fill( clean_description,
+                                            width=100,
+                                            break_long_words=False,
+                                            break_on_hyphens=False
+                                        )
 
         # Page A4 title and description into the up side
         fig = plt.figure(figsize=(8.27, 11.69))

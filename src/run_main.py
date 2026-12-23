@@ -482,9 +482,7 @@ def analysis_3_xai(cfg,
     val_loader_lr = dataloader 
 
     check_report_section(rpt_phase3_sections_analysis)
-    logger.info("start analysis before title ")
     section = rpt_phase3_sections_analysis["start_analysis"]
-    logger.info("start analysis after title ")
     section_display_title( title=section["title"],
                             description=section["description"],
                             pdf=pdf_report,
@@ -730,7 +728,6 @@ def analysis_3_xai(cfg,
     
        
     for target_name in ("pred_cnn", "true"):
-        logger.info(f"start deletion curve graph {target_name} ")
         plot_deletion_curves_all(cfg,
                                 records=records_del,
                                 target=target_name,
@@ -740,7 +737,6 @@ def analysis_3_xai(cfg,
                                 show_text_in_pdf=False 
                                 )
                                      
-        logger.info(f"start metrics_xai_all {target_name} ")
         plot_metrics_xai_all(cfg,
                             filename=out_path / "xai_metrics_all_2.csv",
                             save_path=out_path / "xai_cnn_deletion_summary",
@@ -748,8 +744,6 @@ def analysis_3_xai(cfg,
                             show_plot=True, 
                             show_text_in_pdf=False )
                         
-        logger.info(f"start read xai_cnn_deletion_summary {target_name} ")
-
         df = pd.read_csv(out_path / "xai_cnn_deletion_summary.csv")
         ci_gain = paired_bootstrap_shap(df,metric="del_gain",sample_col="index")
         ci_auc = paired_bootstrap_shap(df,metric="del_auc",sample_col="index")
@@ -979,7 +973,7 @@ def phase_4_explain_by_design(cfg,
     
         logger.debug(f"Fase 4 Output dir: {cfg.OUTPUT_DIR}")
 
-        section_display_title("FASE 3 : LR COME MODELLO SPIEGABILE PER COSTRUZIONE", 
+        section_display_title("FASE 4 : LR COME MODELLO SPIEGABILE PER COSTRUZIONE", 
                                     description="Caricamento del dataset e addestramento del modello. ",
                                     pdf=pdf_report,
                                     show_plot=True, 
@@ -1032,7 +1026,7 @@ def phase_4_explain_by_design(cfg,
         logger.debug(f"Val Accuracy (Logistic Regression): {val_accuracy_lr}")
         logger.debug(f"Test Accuracy (Logistic Regression): {test_accuracy_lr}")
 
-        section_display_title("FASE 3 : LR COME MODELLO SPIEGABILE PER COSTRUZIONE", 
+        section_display_title("FASE 4 : LR COME MODELLO SPIEGABILE PER COSTRUZIONE", 
                             description="Verifica i coefficienti del modello e spiega il suo comportamento ",
                             pdf=pdf_report,
                             show_plot=True, 
@@ -1058,7 +1052,7 @@ def phase_4_explain_by_design(cfg,
                                 pdf=pdf_report,
                                 show_plot=True) 
 
-        section_display_title("FASE 3 : QUALE MODELLO CONVIENE USARE PER CLASSIFICARE LE IMMAGINI DEL MNIST ? ", 
+        section_display_title("FASE 4 : QUALE MODELLO CONVIENE USARE PER CLASSIFICARE LE IMMAGINI DEL MNIST ? ", 
                                 description=" Commento ai risultati Confronto con la CNN per tempi e prestazioni ",
                                 pdf=pdf_report,
                                 show_plot=True, 

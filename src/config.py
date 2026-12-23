@@ -166,8 +166,6 @@ class ConfigConstantsDefault:
     OUTPUT_DIR: str = ROOT_DIR / "outputs"
     INPUT_DIR: str = ROOT_DIR / "inputs"
     
-    FILE_TXT_CONTENTS_PHASE2_XAI: str = "contents_phase2_xai.txt" 
-    
     FILE_TXT_CONTENTS_PHASE3_XAI_1: str = "contents_phase3_xai_1.txt" # Introduction
     FILE_TXT_CONTENTS_PHASE3_XAI_2: str = "contents_phase3_xai_2.txt" # Dataset
     FILE_TXT_CONTENTS_PHASE3_XAI_3: str = "contents_phase3_xai_3.txt" # Preprocessing

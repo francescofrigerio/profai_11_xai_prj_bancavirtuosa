@@ -121,38 +121,6 @@ def check_report_section(rpt_phase_dict):
         assert isinstance(description, str), ( f"ERRORE: description di {section_name} "
                                                 f"non è una stringa ma {type(description)}"
                                             )
-
-
-def pdf_report_phase3_end(cfg,logger,inp_path,pdf_report,num_type_report=0,descr=""):
-    """
-         This function runs last 4 four page for phase3 report
-    """
-
-    c_html , c_txt = None , None
-    if num_type_report not in ( 5,6,7,8):
-        raise ValueError(f" tipo numero report non ammesso {num_type_report}")
-    title = f"FASE 3 / SEZIONE {num_type_report}: {descr}"
-    if num_type_report == 5:
-        c_html , c_txt = read_text_for_html(inp_path / 
-                                        cfg.FILE_TXT_CONTENTS_PHASE3_XAI_5)
-    elif num_type_report == 6:
-        c_html , c_txt = read_text_for_html(inp_path / 
-                                        cfg.FILE_TXT_CONTENTS_PHASE3_XAI_6)
-    elif num_type_report == 7:
-        c_html , c_txt = read_text_for_html(inp_path / 
-                                        cfg.FILE_TXT_CONTENTS_PHASE3_XAI_7)
-    elif num_type_report == 8:
-        c_html , c_txt = read_text_for_html(inp_path / 
-                                        cfg.FILE_TXT_CONTENTS_PHASE3_XAI_8)
-    section_display_content(title, 
-                            content_html=c_html,
-                            content_txt=c_txt,
-                            pdf=pdf_report,
-                            show_plot=True, 
-                            show_text_in_pdf=True
-                            )
-       
-
 def pdf_report_phase3_header(cfg,logger,inp_path,pdf_report):
     """
          This function runs text header with 4 four page for phase3 report
@@ -167,7 +135,6 @@ def pdf_report_phase3_header(cfg,logger,inp_path,pdf_report):
                                         show_text_in_pdf=True
                                         )
 
-    logger.info(f"start phase_3_xai FLAG_PHASE3_ANALYSIS_ACTION 2 ")
     c_html , c_txt = read_text_for_html(inp_path / 
                                         cfg.FILE_TXT_CONTENTS_PHASE3_XAI_2)
     section_display_content("FASE 3 / SEZIONE 2 : Dataset MNIST (libreria torchvision.datasets.MNIST di PyTorch)", 
