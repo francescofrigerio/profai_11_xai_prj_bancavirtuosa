@@ -93,6 +93,12 @@ def generate_2_xai( cfg,
         - For Integrated Gradients, it also saves the completeness error:
     """
     t_start = time.time()
+
+    section_display_title("FASE 2 : SEZIONE 1  GENERAZIONE DATI LR E CNN PER XAI ", 
+                                description="Caricamento del Dataset Mnist mappe xai test su LR e CNN . Visualizzazione immagini con Grad-Cam per Debug",
+                                pdf=pdf_report,
+                                show_plot=True, 
+                                show_text_in_pdf=True)
     
     device, warning = get_device(cfg)
     if warning:
@@ -145,13 +151,6 @@ def generate_2_xai( cfg,
     if len(list_img) == 0 :
         raise ValueError("list_img non può essere vuota")
 
-
-    section_display_title("FASE 2 : GENERAZIONE MAPPE XAI ", 
-                            description=" Verifiche e Controlli Selezione delle immagini da classificare e spiegare",
-                            pdf=pdf_report,
-                            show_plot=True, 
-                            show_text_in_pdf=True)
-    
     callback = make_gradcam_callback(cfg,
                                       val_loader_cnn, 
                                       device, 
@@ -173,6 +172,13 @@ def generate_2_xai( cfg,
     _ ,  y_pred_cnn_val , y_true_cnn_val, idx_val_cnn = evaluate_model(model, 
                                                                 val_loader_cnn,
                                                                 device)
+    
+    
+    section_display_title("FASE 2 : SEZIONE 2  SELEZIONE DELLE IMMAGINI PER XAI ", 
+                                description="Selezione e Visualizzazione delle immagini da classificare e spiegare. ",
+                                pdf=pdf_report,
+                                show_plot=True, 
+                                show_text_in_pdf=True)
     
     # here we verifiy the alignment
     # It works because because valloader_lr e valloader_cnn has shuffle=False
@@ -239,6 +245,12 @@ def generate_2_xai( cfg,
 
     active_groups = GROUP_SETS_BY_MODE[selected_mode]
     logger.debug("Selezione gruppi XAI attiva: mode=%s -> %s", selected_mode, list(active_groups.keys()))
+    section_display_title("FASE 2 : SEZIONE 3 GENERAZIONE MAPPE XAI ", 
+                                        description="Generazione mappe e controlli su alcune tecniche",
+                                        pdf=pdf_report,
+                                        show_plot=True, 
+                                        show_text_in_pdf=True)
+    
     for group in active_groups:
         list_images = load_images_by_class(logger, 
                                            out_path / f"images_{group}.json",
@@ -248,6 +260,7 @@ def generate_2_xai( cfg,
             continue
 
         logger.debug("START run_generate_group_xai_1 ")
+
         results_1, records_1 , source_row_1 = run_generate_group_xai_1( cfg, 
                                                                         logger, 
                                                                         model, 
@@ -258,13 +271,6 @@ def generate_2_xai( cfg,
                                                                         group,
                                                                         list_images,
                                                                         pdf_report ) 
-                                                            
-        section_display_title("DOMANDA: Le immagini sono visualizzate correttamente ?", 
-                                    description="Risultato: tutte le maschere sono simili all'originale.",
-                                    pdf=pdf_report,
-                                    show_plot=True, 
-                                    show_text_in_pdf=True)
-        
         all_results_1[group] = results_1
         all_records_1 += records_1
                       
@@ -283,7 +289,13 @@ def generate_2_xai( cfg,
         all_records_2 += records_2
          
     logger.debug(f"active_groups {active_groups} ")
-       
+
+    section_display_title("DOMANDA: Le immagini sono visualizzate correttamente ?", 
+                        description="Risultato: tutte le maschere sono simili all'originale in particolare LR e Integrated Gradience ma anche SHAP.",
+                        pdf=pdf_report,
+                        show_plot=True, 
+                        show_text_in_pdf=True)
+    
     # Mettere in fase 2
     # Al controllo visivo le tecniche con mappe migliori 
     # sono a pari merito la lr e IG 
@@ -1134,12 +1146,11 @@ def phase_2_xai( cfg,
         return 
         
     with PdfPages(Path(cfg.OUTPUT_DIR) / "2_generate_xai.pdf") as pdf_report:
-        # EXPLORE AND COMPARE
-        if cfg.SECTION_DISPLAY_ON:
-            content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE2_XAI)
-            section_display_content("Fase2:Inizio Elaborazione Xai", 
-                                content_html=content_html,
-                                content_txt=content_txt )
+        
+        # content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE2_XAI)
+        # section_display_content("Fase2:Inizio Elaborazione Xai", 
+        #                    content_html=content_html,
+        #                    content_txt=content_txt )
    
         t_start = time.time()
     

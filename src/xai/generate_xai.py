@@ -578,7 +578,7 @@ def run_generate_group_xai_1(cfg,
                 if err_value is not None:
                     row["ig_error_pred"] = err_value
                     row["ig_unreliable_pred"] = bool(err_value > ig_max)
-                    row["residual_abs_pred"] = to_valid_float(ig_pred.eta.get("residual_abs"))
+                    row["residual_abs_pred"] = to_valid_float(ig_pred.meta.get("residual_abs"))
                     row["delta_pred"] = to_valid_float(ig_pred.meta.get("f_x_minus_f_baseline"))
                     row["ig_sum_pred"] = to_valid_float(ig_pred.meta.get("ig_sum"))
 
@@ -592,7 +592,7 @@ def run_generate_group_xai_1(cfg,
                     if err_value is not None:
                         row["ig_error_true"] = err_value
                         row["ig_unreliable_true"] = bool(err_value > ig_max)
-                        row["residual_abs_true"] = to_valid_float(ig_true.eta.get("residual_abs"))
+                        row["residual_abs_true"] = to_valid_float(ig_true.meta.get("residual_abs"))
                         row["delta_true"] = to_valid_float(ig_true.meta.get("f_x_minus_f_baseline"))
                         row["ig_sum_true"] = to_valid_float(ig_true.meta.get("ig_sum"))
                         
