@@ -206,6 +206,15 @@ def save_quadrant_balance_to_json(cfg,
     max_pool_per_class = max(cfg.XAI_IMAGES_FOR_CLASS, 20)
     y_true, y_pred_lr, y_pred_cnn, idx = map(np.asarray, (y_true, y_pred_lr, y_pred_cnn, idx))
 
+    # logger.info(f"{y_true.shape} {y_pred_cnn.shape} {y_pred_lr.shape} {len(idx)}")
+    logger.info("shapes y_true=%s y_pred_cnn=%s y_pred_lr=%s len_idx=%d",
+                getattr(y_true, "shape", None),
+                getattr(y_pred_cnn, "shape", None),
+                getattr(y_pred_lr, "shape", None),
+                len(idx)
+                )
+
+
     lr_ok, cnn_ok = (y_pred_lr == y_true), (y_pred_cnn == y_true)
 
     groups = {
