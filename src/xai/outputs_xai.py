@@ -2115,6 +2115,11 @@ def plot_ig_completeness_errors(cfg,
     if result_df.empty:
         return None, None
 
+    print(result_df[(result_df["group"] == "both_ko")
+                     & (result_df["target"] == "true")
+                     & (result_df["index"] == 1222)
+                    ])
+    
     result_df["error"] = pd.to_numeric(result_df["error"], errors="coerce")
     result_df = result_df.dropna(subset=["error"]).copy()
     if result_df.empty:
@@ -2185,14 +2190,32 @@ def plot_ig_completeness_errors(cfg,
     finally:
         plt.close(fig)
 
-    summary = (result_df.groupby(["group", "target"])["error"]
-               .agg(count="count", mean="mean", median="median", std="std",
-                    q1=lambda x: x.quantile(0.25),
-                    q3=lambda x: x.quantile(0.75),
-                    max="max",
-                    n_over=lambda x: int((x > threshold).sum()))
-               .reset_index())
+    # summary = (result_df.groupby(["group", "target"])["error"]
+    #            .agg(count="count", mean="mean", median="median", std="std",
+    #                 q1=lambda x: x.quantile(0.25),
+    #                 q3=lambda x: x.quantile(0.75),
+    #                 max="max",
+    #                 n_over=lambda x: int((x > threshold).sum()))
+    #            .reset_index())
+    # summary["IQR"] = summary["q3"] - summary["q1"]
+
+    summary = ( result_df.groupby(["group", "target"])["error"]
+                        .agg(
+                            count="count",
+                            mean="mean",
+                            median="median",
+                            std="std",
+                            q1=lambda x: x.quantile(0.25),
+                            q3=lambda x: x.quantile(0.75),
+                            max="max",
+                            n_over=lambda x: int((x > threshold).sum()),
+                        )
+                        .reset_index()
+                    )
+
     summary["IQR"] = summary["q3"] - summary["q1"]
+    summary["pct_over"] = 100 * summary["n_over"] / summary["count"]
+    
     return result_df, summary
     
     

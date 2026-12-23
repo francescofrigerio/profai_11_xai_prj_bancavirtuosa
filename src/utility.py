@@ -1010,10 +1010,12 @@ def load_ig_records_json(json_paths):
                          "unreliable": img.get("ig_unreliable")})
     return pd.DataFrame(recs)
 
-def load_ig_records_csv(csv_source):
+def load_ig_records_csv_old(csv_source):
     """
+        this function has to return a single record for image
         csv path | list of paths | 
         DataFrame -> one row per (group, index, target)
+        filter for model , teqnique ecc.
     """
     if isinstance(csv_source, pd.DataFrame):
         df = csv_source.copy()
@@ -1034,6 +1036,47 @@ def load_ig_records_csv(csv_source):
                                "ig_unreliable": "unreliable"})
               [["group", "index", "target", "error", "unreliable"]]
               .reset_index(drop=True))
+
+def load_ig_records_csv(csv_source):
+    """
+        This function returns a single record for image,
+        group , target and is limited to Integrated Gradience of cnn.
+    """
+    if isinstance(csv_source, pd.DataFrame):
+        df = csv_source.copy()
+    else:
+        paths = [csv_source] if isinstance(csv_source, (str, Path)) else list(csv_source)
+        df = pd.concat([pd.read_csv(p) for p in paths], ignore_index=True)
+
+    required = { "group", "index", "model", "technique",
+                    "target_name", "ig_error", "ig_unreliable"
+                }
+    missing = required - set(df.columns)
+    if missing:
+        raise ValueError(f"Colonne mancanti nel csv: {sorted(missing)}")
+
+    df["ig_error"] = pd.to_numeric(df["ig_error"], 
+                                   errors="coerce")
+
+    df = df[ (df["model"] == "cnn")
+            & (df["technique"] == "integrated_gradients")
+            & df["ig_error"].notna()
+        ].copy()
+
+    df = df.drop_duplicates(["group", "index", "target_name"])
+
+    result_df = ( df.rename(columns={
+                "target_name": "target",
+                "ig_error": "error",
+                "ig_unreliable": "unreliable",
+            })[
+                ["group", "index", "target", "error", "unreliable"]
+            ]
+            .reset_index(drop=True)
+        )
+
+    return result_df
+
 
     
     
