@@ -95,7 +95,7 @@ def generate_2_xai( cfg,
     t_start = time.time()
 
     section_display_title("FASE 2 : SEZIONE 1  GENERAZIONE DATI LR E CNN PER XAI ", 
-                                description="Caricamento del Dataset Mnist mappe xai test su LR e CNN . Visualizzazione immagini con Grad-Cam per Debug",
+                                description="Caricamento del Dataset Mnist e test su LR e CNN . Visualizzazione immagini con Grad-Cam per Debug",
                                 pdf=pdf_report,
                                 show_plot=True, 
                                 show_text_in_pdf=True)
@@ -296,11 +296,6 @@ def generate_2_xai( cfg,
                         show_plot=True, 
                         show_text_in_pdf=True)
     
-    # Mettere in fase 2
-    # Al controllo visivo le tecniche con mappe migliori 
-    # sono a pari merito la lr e IG 
-    # poi in seconda posizione Shap. <br>
-
     if all_records_1:
         with open(out_path / "xai_metrics_all_1.csv", "w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=list(all_records_1[0]))
@@ -712,26 +707,26 @@ def analysis_3_xai(cfg,
                              
 
    
-    logger.debug("start deletion_curves_all ")
+    logger.info("start deletion_curves_all ")
     records_del = json.loads((out_path / "deletion_curves_all.json").read_text(encoding="utf-8"))
     
     len_debug_1 = len(records_del[0]["fractions"])
     len_debug_2 = len(records_del[0]["random_curve"])
     len_debug_3 = len(records_del[0]["curves"])
-    logger.debug(f"2 len_debug {len_debug_1} {len_debug_2} {len_debug_3} ")
+    logger.info(f"2 len_debug {len_debug_1} {len_debug_2} {len_debug_3} ")
 
     group_debug = {r.get("group") for r in records_del}
     target_debug = {r.get("target") for r in records_del}
-    logger.debug(f"2 group_debug={sorted(group_debug, key=str)} target_debug={sorted(target_debug, key=str)}")
+    logger.info(f"2 group_debug={sorted(group_debug, key=str)} target_debug={sorted(target_debug, key=str)}")
 
     type_debug = type(records_del[0]["curves"]["gradcam"])
-    logger.debug(f"2 type_debug {type_debug}")
+    logger.info(f"2 type_debug {type_debug}")
     # To avoid this error we have to convert str to float
     # DTypePromotionError: The DType 
     # <class 'numpy.dtypes.StrDType'> could not be promoted by
     #  <class 'numpy.dtypes._PyFloatDType'>. 
     # This means that no common DType exists for the given inputs. For example they cannot be stored in a single array unless the dtype is `object`. The full list of DTypes is: (<class 'numpy.dtypes.StrDType'>, <class 'numpy.dtypes._PyFloatDType'>)
-    # records_del = normalize_json_records(records_del)
+    records_del = normalize_json_records(records_del)
     
        
     for target_name in ("pred_cnn", "true"):
@@ -983,7 +978,13 @@ def phase_4_explain_by_design(cfg,
         t_start = time.time()
     
         logger.debug(f"Fase 4 Output dir: {cfg.OUTPUT_DIR}")
-    
+
+        section_display_title("FASE 3 : LR COME MODELLO SPIEGABILE PER COSTRUZIONE", 
+                                    description="Caricamento del dataset e addestramento del modello. ",
+                                    pdf=pdf_report,
+                                    show_plot=True, 
+                                    show_text_in_pdf=True)
+        
         device, warning = get_device(cfg)
         if warning:
              logger.debug(f"WARNING: {warning}")
@@ -1032,10 +1033,10 @@ def phase_4_explain_by_design(cfg,
         logger.debug(f"Test Accuracy (Logistic Regression): {test_accuracy_lr}")
 
         section_display_title("FASE 3 : LR COME MODELLO SPIEGABILE PER COSTRUZIONE", 
-                                    description="Verifica i coefficienti del modello e spiega il suo comportamento ",
-                                    pdf=pdf_report,
-                                    show_plot=True, 
-                                    show_text_in_pdf=True)
+                            description="Verifica i coefficienti del modello e spiega il suo comportamento ",
+                            pdf=pdf_report,
+                            show_plot=True, 
+                            show_text_in_pdf=True)
         
         plot_logistic_graph(lr.get_model(), 
                             cfg, 
@@ -1057,8 +1058,8 @@ def phase_4_explain_by_design(cfg,
                                 pdf=pdf_report,
                                 show_plot=True) 
 
-        section_display_title("FASE 3 : QUALI SONO LE CLASSI DOVE IL MODELO SBAGLIA", 
-                                description=" Le classi dove il modello sbaglia ",
+        section_display_title("FASE 3 : QUALE MODELLO CONVIENE USARE PER CLASSIFICARE LE IMMAGINI DEL MNIST ? ", 
+                                description=" Commento ai risultati Confronto con la CNN per tempi e prestazioni ",
                                 pdf=pdf_report,
                                 show_plot=True, 
                                 show_text_in_pdf=True)  
@@ -1090,33 +1091,11 @@ def phase_3_xai( cfg,
         x_data , y_data , idx_val , dataloader_lr = None , None , None , None
                      
         if cfg.FLAG_PHASE3_ANALYSIS_ACTION: # fix to True in prod
-    
-            
-            
             analysis_3_xai(cfg,logger,inp_path,out_path,x_data,idx_val,dataloader_lr,pdf_report)
-
-            # section_display_title("FASE 3 : FINE ANALISI XAI ", 
-            #                     description="GRAD CAM - IG - SHAP - LIME - OCCLUSION - LR",
-            #                     pdf=pdf_report,
-            #                     show_plot=True, 
-            #                     show_text_in_pdf=True)
-            
+  
         if cfg.FLAG_PHASE3_COMPARE_ACTION: # fix to True in prod
-
-            # section_display_title("FASE 3 : INIZIO ACCORDO E COMPARAZIONE XAI ", 
-            #                     description="GRAD CAM - IG - SHAP - LIME - OCCLUSION - LR",
-            #                     pdf=pdf_report,
-            #                     show_plot=True, 
-            #                     show_text_in_pdf=True)
-    
             compare_3_xai(cfg,logger,out_path,x_data,idx_val,pdf_report)
-        
-            # section_display_title("FASE 3 : FINE ACCORDO E COMPARAZIONE XAI ", 
-            #                     description="GRAD CAM - IG - SHAP - LIME - OCCLUSION - LR",
-            #                     pdf=pdf_report,
-            #                     show_plot=True, 
-            #                     show_text_in_pdf=True)
-            
+         
         pdf_report_phase3_footer(cfg,logger,inp_path,pdf_report)
 
 
@@ -1146,12 +1125,7 @@ def phase_2_xai( cfg,
         return 
         
     with PdfPages(Path(cfg.OUTPUT_DIR) / "2_generate_xai.pdf") as pdf_report:
-        
-        # content_html , content_txt = read_text_for_html(inp_path / cfg.FILE_TXT_CONTENTS_PHASE2_XAI)
-        # section_display_content("Fase2:Inizio Elaborazione Xai", 
-        #                    content_html=content_html,
-        #                    content_txt=content_txt )
-   
+
         t_start = time.time()
     
         x_data , y_data , idx_val , dataloader_lr = None , None , None , None
@@ -1186,10 +1160,12 @@ def phase_1_train(cfg,
 
     with PdfPages(Path(cfg.OUTPUT_DIR) / "1_train_cnn_lr.pdf") as pdf_report:
     
-        if cfg.SECTION_DISPLAY_ON:
-            section_display_title( "Fase1:Training CNN - Eseguire solo con GPU", 
-                                       "Training/Test Debug GradCam , Metriche , Matrice di Confusione , Grafico a Barre F1_SCORE per Classi")
-                
+        section_display_title("FASE 1 - SEZIONE 1 - Caricamento del dataset Mnist ", 
+                            description="Le immagini sono adattate per lavoare sia con la LR(LogisticRegression) sia con la CNN(DenseNet121)",
+                            pdf=pdf_report,
+                            show_plot=True, 
+                            show_text_in_pdf=True)
+               
         t_start = time.time()
     
         logger.debug(f"Output dir: {cfg.OUTPUT_DIR}")
@@ -1221,6 +1197,13 @@ def phase_1_train(cfg,
                                                  cfg.IMAGE_SIZE, 
                                                  cfg.IMAGE_SIZE)
     
+        
+        section_display_title("FASE 1 - SEZIONE 2 TRAINING CNN/LR - ESEGUIRE SOLO SU GPU ", 
+                                    description="Training/Test , Debug GradCam , Metriche , Matrice di Confusione , Grafico a Barre F1_SCORE per Classi",
+                                    pdf=pdf_report,
+                                    show_plot=True, 
+                                    show_text_in_pdf=True)
+        
         # Logistic regression (train indices only)
         lr = fit_baseline(X_train_lr, y_train_lr, X_val_lr, y_val_lr,cfg,logger)
 

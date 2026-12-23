@@ -1027,37 +1027,34 @@ def run_generate_group_xai_2(cfg,
         json.dump( maps_payload,f,default=str,separators=(",", ":"))
     
     logger.debug("After json.dump maps_payload: %.1f s; file size %.1f MB",time.perf_counter() - t_dump,maps_path.stat().st_size / (1024 ** 2))
-      
-    len_debug_1 = len(deletion_records[0]["fractions"])
-    len_debug_2 = len(deletion_records[0]["random_curve"])
-    len_debug_3 = len(deletion_records[0]["curves"])
-    logger.info(f"1 len_debug {len_debug_1} {len_debug_2} {len_debug_3} ")
+    #   
+    # len_debug_1 = len(deletion_records[0]["fractions"])
+    # len_debug_2 = len(deletion_records[0]["random_curve"])
+    # len_debug_3 = len(deletion_records[0]["curves"])
+    # logger.debug(f"1 len_debug {len_debug_1} {len_debug_2} {len_debug_3} ")
 
-    group_debug = {r.get("group") for r in deletion_records}
-    target_debug = {r.get("target") for r in deletion_records}
-    logger.debug(f"1 group_debug={sorted(group_debug, key=str)} target_debug={sorted(target_debug, key=str)}")
+    # group_debug = {r.get("group") for r in deletion_records}
+    # target_debug = {r.get("target") for r in deletion_records}
+    # logger.debug(f"1 group_debug={sorted(group_debug, key=str)} target_debug={sorted(target_debug, key=str)}")
 
-    type_debug = type(deletion_records[0]["curves"]["gradcam"])
-    logger.info(f"1 type_debug {type_debug}")
+    # type_debug = type(deletion_records[0]["curves"]["gradcam"])
+    # logger.debug(f"1 type_debug {type_debug}")
 
-    deletion_records = normalize_json_records(deletion_records)
-    
-    len_debug_1 = len(deletion_records[0]["fractions"])
-    len_debug_2 = len(deletion_records[0]["random_curve"])
-    len_debug_3 = len(deletion_records[0]["curves"])
-    logger.info(f"2 len_debug {len_debug_1} {len_debug_2} {len_debug_3} ")
+    # len_debug_1 = len(deletion_records[0]["fractions"])
+    # len_debug_2 = len(deletion_records[0]["random_curve"])
+    # len_debug_3 = len(deletion_records[0]["curves"])
+    # logger.debug(f"2 len_debug {len_debug_1} {len_debug_2} {len_debug_3} ")
 
-    group_debug = {r.get("group") for r in deletion_records}
-    target_debug = {r.get("target") for r in deletion_records}
-    logger.info(f"2 group_debug={sorted(group_debug, key=str)} target_debug={sorted(target_debug, key=str)}")
+    # group_debug = {r.get("group") for r in deletion_records}
+    # target_debug = {r.get("target") for r in deletion_records}
+    # logger.debug(f"2 group_debug={sorted(group_debug, key=str)} target_debug={sorted(target_debug, key=str)}")
 
-    type_debug = type(deletion_records[0]["curves"]["gradcam"])
-    logger.info(f"2 type_debug {type_debug}")
+    # type_debug = type(deletion_records[0]["curves"]["gradcam"])
+    # logger.debug(f"2 type_debug {type_debug}")
     
     del_path = out_path / "deletion_curves_all.json" 
 
     with del_path.open("w", encoding="utf-8") as f:
-        # json.dump( to_json_value(deletion_records),f,default=str,separators=(",", ":"))
         del_path.write_text(json.dumps(deletion_records,
                                        # indent=2, 
                                        default=str,
