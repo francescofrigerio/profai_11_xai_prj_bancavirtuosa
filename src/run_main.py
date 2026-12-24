@@ -38,7 +38,7 @@ from utility import  load_images_by_class , read_text_for_html
 from logger import LOGGER
 from metrics import accuracy, confusion, macro_f1, quadrants  
 from outputs import plot_predict_info , plot_quadrants_balance_info 
-from outputs import section_display_title  
+from outputs import section_display_title  , to_python
 from outputs import normalize_json_records , text_to_pdf_page
 from training import get_device, get_trained_model , evaluate_model
 
@@ -1021,12 +1021,12 @@ def phase_4_explain_by_design_old(cfg,
                             show_plot=True, 
                             show_text_in_pdf=True)
         
-        lr.plot_logistic_graph(lr.get_model(), 
-                            cfg, 
-                            save_path = Path(cfg.OUTPUT_DIR) / "phase0_lr_global_maps.png",
-                            pdf=pdf_report,
-                            show_plot=True)
-        
+        lr.plot_logistic_graph(cfg, 
+                                save_path = Path(cfg.OUTPUT_DIR) / "phase0_lr_global_maps.png",
+                                pdf=pdf_report,
+                                show_plot=True)
+
+        # Personalizzare per la LR e mettere nella classe
         plot_predict_info(y_test_lr, 
                           y_pred_test_lr,
                           "CLASSIFIER LR ON MNIST DATASET " , 
@@ -1102,7 +1102,7 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path) -> None:
 
         lr.plot_logistic_graph(cfg, save_path=out_path / "phase4_lr_global_maps.png",
                             pdf=pdf_report, show_plot=True)
-        lr.plot_lr_coefficients(out_path / "explain_coefficients_lr.png", pdf=pdf_report, show_plot=True)
+        lr.plot_coefficients(out_path / "explain_coefficients_lr.png", pdf=pdf_report, show_plot=True)
         plot_predict_info(y_test, p_lr, "CLASSIFIER LR ON MNIST DATASET ", "TEST", cfg, "lr",
                           save_path=out_path / "confusion_matrix_lr_fase4.png",
                           pdf=pdf_report, show_plot=True)
@@ -1164,7 +1164,7 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path) -> None:
 
         results["total_seconds"] = time.time() - t_start
 
-    (out_path / "phase4_results.json").write_text(json.dumps(_py(results), indent=2), encoding="utf-8")
+    (out_path / "phase4_results.json").write_text(json.dumps(to_python(results), indent=2), encoding="utf-8")
     logger.info("Fase 4 completata in %.0fs", results["total_seconds"])
     return results
 
@@ -1439,6 +1439,10 @@ def phase_1_train(cfg,
             
         np.savetxt(out_path / "confusion_densenet.csv", confusion(y_test_lr, y_pred_cnn, cfg.NUM_CLASSES), fmt="%d", delimiter=",")
         np.savetxt(out_path / "confusion_lr.csv", confusion(y_test_lr, y_pred_test_lr, cfg.NUM_CLASSES), fmt="%d", delimiter=",")
+        np.savez(out_path / "predictions_test.npz",
+                 y_true=y_test_lr, 
+                 y_pred_lr=y_pred_test_lr,
+                 y_pred_cnn=info_cnn["y_pred"], idx=idx_test)
         
         logger.debug(f"\nDenseNet: val {val_acc_cnn:.4f}   | " \
                   f"test {test_accuracy_cnn:.4f} | " \

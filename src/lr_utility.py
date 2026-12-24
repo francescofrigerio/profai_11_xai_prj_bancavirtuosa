@@ -2,6 +2,7 @@ import pandas as pd
 import torch
 import os
 import numpy as np
+from scipy.stats import binomtest
 
 def force_cpu_runtime(logger=None):
     """

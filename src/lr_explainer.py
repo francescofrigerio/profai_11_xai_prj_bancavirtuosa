@@ -234,16 +234,16 @@ class LRExplainer:
             self.local_map(X[i], int(preds[i]))
         return (time.perf_counter() - t0) / n          # seconds per explanation
 
-    def collect_costs(self,logger, out_path, lr, X_test, p_lr):
+    def collect_costs(self,logger, out_path,X_test, p_lr):
         """
             collect time performance
         """
-        costs = {"lr_fit_seconds": float(lr.diagnostics["fit_seconds"])}
+        costs = {"lr_fit_seconds": float(self.diagnostics["fit_seconds"])}
         
         t0 = time.perf_counter()
         self.predict(X_test)
         costs["lr_predict_ms_per_image"] = 1000 * (time.perf_counter() - t0) / len(X_test)
-        costs["lr_explain_ms_per_image"] = 1000 * time_lr_explanations(lr, X_test, p_lr)
+        costs["lr_explain_ms_per_image"] = 1000 * self.time_explanations(X_test, p_lr)
 
         f = out_path / "lr_cnn_metrics.json"                        # written by phase 1
         if f.exists():
@@ -372,6 +372,7 @@ class LRExplainer:
 
     def plot_contrastive(self,cfg,X, y, p_lr, p_cnn, save_path, pdf, n=8, seed=0):
         """
+            This Function view explanations about errors
         """
         wrong = np.where(p_lr != y)[0]
         if len(wrong) == 0:
@@ -385,7 +386,7 @@ class LRExplainer:
         try:
             errs = []
             for j, i in enumerate(pick):
-                e = lr.explanation(X[i], target_class=int(p_lr[i]), reference_class=int(y[i]))
+                e = self.explanation(X[i], target_class=int(p_lr[i]), reference_class=int(y[i]))
                 m = e["map"]
                 v = float(np.abs(m).max()) or 1.0
                 axes[0, j].imshow(X[i].reshape(cfg.IMAGE_SIZE, cfg.IMAGE_SIZE), cmap="gray")
@@ -408,8 +409,9 @@ class LRExplainer:
             plt.close(fig)
         return [float(x) for x in errs]
 
-    def confusion_counts(y, p, K):
+    def confusion_counts(self,y, p, K):
         """
+            this function get cm with target
         """
         cm = np.zeros((K, K), dtype=int)
         np.add.at(cm, (y, p), 1)
@@ -417,6 +419,7 @@ class LRExplainer:
 
     def plot_confused_pairs(self,cfg, cm, save_path, pdf, top=4):
         """
+            This confusion plot confused about the class pair
         """
         off = cm.copy()
         np.fill_diagonal(off, 0)
@@ -447,8 +450,9 @@ class LRExplainer:
             plt.close(fig)
         return [(int(a), int(b), int(off[a, b])) for a, b in pairs]
 
-    def plot_lr_vs_cnn(cfg, y, p_lr, p_cnn, df_def, mc, acc_lr, acc_cnn, save_path, pdf):
+    def plot_lr_vs_cnn(self,cfg, y, p_lr, p_cnn, df_def, mc, acc_lr, acc_cnn, save_path, pdf):
         """
+            this function plots deferral between LR and CNN 
         """
         K = cfg.NUM_CLASSES
         cls = np.arange(K)

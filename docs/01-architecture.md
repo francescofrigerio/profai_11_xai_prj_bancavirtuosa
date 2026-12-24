@@ -5,10 +5,10 @@ DataLoader LR ──► LR ──┐                 quadranti (validation)
                        ├─► y_pred ─────► images_<gruppo>.json
 DataLoader CNN ─► CNN ─┘                      │ id_dataset
                                               ▼
-                                  idx_dataset_position -> posizione
+                                  idx_dataset_position -> position
                                               │
                                               ▼
-                            dataset[pos] ─► Explainer.explain ─► stage2_maps_<gruppo>.json
+                            dataset[position] ─► Explainer.explain ─► stage2_maps_<gruppo>.json
                                               │               ─► xai_metrics_all.csv
                                               ▼
 FASE 3: analisi (localizzazione, deletion, accordo, affidabilità) ─► report PDF
