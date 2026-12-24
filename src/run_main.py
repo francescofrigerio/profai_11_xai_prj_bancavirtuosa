@@ -38,9 +38,8 @@ from utility import  load_images_by_class , read_text_for_html
 from logger import LOGGER
 from metrics import accuracy, confusion, macro_f1, quadrants  
 from outputs import plot_predict_info , plot_quadrants_balance_info 
-from outputs import section_display_title , section_display_content 
-from outputs import to_json_safe , parse_space_array , parse_curves_dict
-from outputs import normalize_json_records
+from outputs import section_display_title  
+from outputs import normalize_json_records , text_to_pdf_page
 from training import get_device, get_trained_model , evaluate_model
 
 from utility import create_and_save_images_lists , require , save_quadrant_balance_to_json
@@ -1191,8 +1190,7 @@ def phase_3_xai( cfg,
       
     with PdfPages(Path(cfg.OUTPUT_DIR) / "3_summary_report.pdf") as pdf_report:
     
-        pdf_report_phase3_header(cfg,logger,inp_path,pdf_report)
-            
+        pdf_report_phase3_header(cfg,logger,inp_path,pdf_report)   
         x_data , y_data , idx_val , dataloader_lr = None , None , None , None
                      
         if cfg.FLAG_PHASE3_ANALYSIS_ACTION: # fix to True in prod

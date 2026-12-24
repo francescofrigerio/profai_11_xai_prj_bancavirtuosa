@@ -170,35 +170,6 @@ def plain_text_old(raw_txt: str) -> str:
             lines.append(textwrap.fill(stripped, width=95))
     return "\n".join(lines)
    
-def text_to_pdf_page_old(pdf, title, text, show_plot=False):
-    if pdf is None:
-        return
-    
-    safe_text = text.replace("\t", "    ")
-    wrapped_lines = []
-    for line in safe_text.splitlines():
-        wrapped_lines.append(textwrap.fill(line, width=95, replace_whitespace=False) if line else "")
-    final_text = "\n".join(wrapped_lines)
-
-    fig, ax = plt.subplots(figsize=(8.5, 11))
-    ax.axis("off")
-    ax.set_title(title, loc="left", fontsize=12, fontweight="bold", pad=12)
-    ax.text( 0.0,
-              0.96,
-              final_text,
-              transform=ax.transAxes,
-              va="top",
-              ha="left",
-              family="DejaVu Sans",
-              fontsize=8.5,
-              wrap=True,
-          )
-          
-    try:
-        pdf.savefig(fig, bbox_inches="tight")
-    finally:
-        plt.close(fig)
-
 def text_to_pdf_page_portrait(pdf, title, text, show_plot=False):
     """
          This function generates a pdf page with A4 format
@@ -291,19 +262,6 @@ def text_to_pdf_page(pdf, title, text, show_plot=False):
     finally:
         plt.close(fig)
 
-def section_display_title_old(title, description="",pdf=None,show_plot=True, show_text_in_pdf=False):
-    html = f"""<div style="margin-top: 35px; margin-bottom: 15px; padding: 12px 16px; 
-                border-left: 5px solid #1a73e8; background-color: #f1f3f4; 
-                border-radius: 4px; color: #202124;">
-                <h3 style="margin: 0 0 5px 0; font-family: sans-serif;">{title}</h3>
-                <p style="margin: 0; font-size: 14px; color: #5f6368;">{description}</p>
-            </div>
-            """
-    if show_plot:
-        display(HTML(html))
-    if show_text_in_pdf and pdf is not None:
-        text_to_pdf_page(pdf, title=title, text=description, show_plot=show_text_in_pdf)
-
 def section_display_title( title,
                             description="",
                             pdf=None,
@@ -390,66 +348,6 @@ def section_display_title( title,
             pdf.savefig(fig)
         finally:
             plt.close(fig)
-
-def section_display_content_old(title, 
-                            content_html="",
-                            content_txt="",
-                            pdf=None,
-                            show_plot=True, 
-                            show_text_in_pdf=False):
-    """
-         view html content txt 
-    """
-    html = f"""
-            <style>
-                .xai-box table 
-                {{
-                    width: 100%;
-                    border-collapse: collapse;
-                    margin: 15px 0;
-                    font-size: 14px;
-                    background-color: #ffffff;
-                }}
-                .xai-box th, .xai-box td 
-                {{
-                    border: 1px solid #dadce0;
-                    padding: 8px 12px;
-                    text-align: left;
-                }}
-                .xai-box th 
-                {{
-                    background-color: #e8f0fe;
-                    color: #1967d2;
-                    font-weight: bold;
-                }}
-                .xai-box code 
-                {{
-                    background-color: #f1f3f4;
-                    padding: 2px 5px;
-                    border-radius: 3px;
-                    font-family: monospace;
-                    color: #d93025;
-                }}     
-            </style>
-
-            <div class="xai-box" style="margin-top: 30px; margin-bottom: 20px; padding: 18px 22px; 
-                border-left: 5px solid #1a73e8; background-color: #f8f9fa; 
-                border-radius: 6px; color: #202124; font-family: sans-serif; line-height: 1.5;">
-                <h3 style="margin: 0 0 12px 0; color: #1a73e8;">{title}</h3>
-                <div style="font-size: 14.5px; color: #3c4043;">
-                    {content_html}
-                </div>
-            </div>
-    """
-    if show_plot:
-        display(HTML(html))
-        
-    if show_text_in_pdf and pdf is not None:
-        text=plain_text(content_txt)
-        text_to_pdf_page(pdf, title=title, text=text, show_plot=show_text_in_pdf)
-
-
-
 
 def section_display_content( title,
                             content_html="",
