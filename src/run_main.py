@@ -1478,9 +1478,9 @@ def main(cfg=CONFIG, logger=LOGGER):
     parser.add_argument(
         '--phase',
         type=int,
-        choices=[1, 2, 3, 9],
+        choices=[1, 2, 3,4, 9],
         default=9,
-        help="Fase di esecuzione (9 per tutte le fasi - default, oppure 1, 2, 3)"
+        help="Fase di esecuzione (9 per tutte le fasi - default, oppure 1, 2, 3,4)"
     )
     
     # parse args
