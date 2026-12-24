@@ -3,6 +3,44 @@ from outputs import section_display_title , section_display_content
 from utility import  read_text_for_html          
 
 # put space at the end of every row
+rpt_phase2_sections_generate = {
+    "start_generate": {
+        "title": "FASE 2 : SEZIONE 1  GENERAZIONE DATI LR E CNN PER SPIEGAZIONI XAI ",
+        "description": (
+            "Caricamento del Dataset Mnist e test su LR e CNN ."
+            "Visualizzazione immagini con Grad-Cam per Debug. " 
+            "Selezione delle immagini da spiegarte in base alle classi dove i modelli sono piu' deboli (2,3,5,8). "
+            "Le classi sono divise in gruppi in base all'esito delle previsioni : lr e cnn entrambe corrette oppure entrambe errata oppure una sola errata. " 
+            "Le classi sono visualizzatr su un grafico a barre in ordine crescente dal peggiore al migliore per la metrica F1_SCORE"
+       )
+    },
+    "run_generate": {
+            "title": "FASE 3 - SEZIONE 2 - INIZIO GENERAZIONE MAPPE XAI ",
+            "description": (
+                "Loop di generazione su tutte le tecniche XAI (GradCam , Lime , Shap , Occlusion , Integrated Gradience) "
+                "Le spiegazione sono eseguite sempre sulla classe da spiegare. "
+                "Solo in caso di errori lr o cnn sulla casse vera in modo da avere una spiegazione in + in caso di errore da parte dei modelli"
+                "Spiegare anche classe vera in caso di successo significa invece spiegare due volte la stessa classe. "
+                "Spiegando la classe predetta chiediamo alla tecnica di spiegare perché la CNN ha assegnato quella classe. "
+                "Spiegando la classe vera solo in caso di errore chiediamo alla tecnica di spiegare l'evidenza a favore della classe corretta. "
+                "Spiegare la classe vera quando la CNN o la LR classificano correttamente la classe predetta e classe reale coincidono sarebbe solo un inutile duplicato della spiegazione. "
+
+            )
+        },
+    "end_generate": {
+        "title": "FASE 3 - SEZIONE 3 - FINE GENERAZIONE MAPPE XAI ",
+        "description": (
+            "DOMANDA: Le immagini sono visualizzate correttamente rispetto all'immagine reale ? "
+            "LR e Integrated Gradience sono simili tra loro ed emergono come le tecniche che visulaizzano le immagini in modo molto simili a quella reale."
+            "Anche Shap visualizza un immagine molto simili a quelle reale solo è più sfuocata perchè si è scelto un background sfuocato invece del nero visto che lo sfondo del MNIST e' gia' nero."
+            "Potrebbe valere la pena fare altri test usando un background nero con SHAP per valutare le differenze"
+        )
+    }
+}
+
+
+
+
 rpt_phase3_sections_analysis = {
     "start_analysis": {
         "title": "FASE 3 - SEZIONE 1 - INIZIO ANALISI XAI ",

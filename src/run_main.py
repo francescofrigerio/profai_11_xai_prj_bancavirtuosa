@@ -68,7 +68,7 @@ from xai.shap_explainer import make_background
 
 from pdf_report import pdf_report_phase3_header , pdf_report_phase3_footer
 from pdf_report import rpt_phase3_sections_analysis , check_report_section
-from pdf_report import rpt_phase3_sections_compare
+from pdf_report import rpt_phase3_sections_compare , rpt_phase2_sections_generate
 from utility import check_csv_vs_json_mask_sens
 
 # Configuration Warnings 
@@ -94,11 +94,16 @@ def generate_2_xai( cfg,
     """
     t_start = time.time()
 
-    section_display_title("FASE 2 : SEZIONE 1  GENERAZIONE DATI LR E CNN PER XAI ", 
-                                description="Caricamento del Dataset Mnist e test su LR e CNN . Visualizzazione immagini con Grad-Cam per Debug",
+    check_report_section(rpt_phase2_sections_generate)
+    
+    section = rpt_phase2_sections_generate["start_generate"]
+    section_display_title( title=section["title"],
+                                description=section["description"],
                                 pdf=pdf_report,
-                                show_plot=True, 
-                                show_text_in_pdf=True)
+                                show_plot=True,
+                                show_text_in_pdf=True
+                             )
+    
     
     device, warning = get_device(cfg)
     if warning:
@@ -173,13 +178,6 @@ def generate_2_xai( cfg,
                                                                 val_loader_cnn,
                                                                 device)
     
-    
-    section_display_title("FASE 2 : SEZIONE 2  SELEZIONE DELLE IMMAGINI PER XAI ", 
-                                description="Selezione e Visualizzazione delle immagini da classificare e spiegare. ",
-                                pdf=pdf_report,
-                                show_plot=True, 
-                                show_text_in_pdf=True)
-    
     # here we verifiy the alignment
     # It works because because valloader_lr e valloader_cnn has shuffle=False
     # not works :TypeError list indices must be integers or slices, not str
@@ -245,11 +243,20 @@ def generate_2_xai( cfg,
 
     active_groups = GROUP_SETS_BY_MODE[selected_mode]
     logger.debug("Selezione gruppi XAI attiva: mode=%s -> %s", selected_mode, list(active_groups.keys()))
+    
     section_display_title("FASE 2 : SEZIONE 3 GENERAZIONE MAPPE XAI ", 
                                         description="Generazione mappe e controlli su alcune tecniche",
                                         pdf=pdf_report,
                                         show_plot=True, 
                                         show_text_in_pdf=True)
+
+    section = rpt_phase2_sections_generate["run_generate"]
+    section_display_title( title=section["title"],
+                                        description=section["description"],
+                                        pdf=pdf_report,
+                                        show_plot=True,
+                                        show_text_in_pdf=True
+                                     )
     
     for group in active_groups:
         list_images = load_images_by_class(logger, 
@@ -290,11 +297,13 @@ def generate_2_xai( cfg,
          
     logger.debug(f"active_groups {active_groups} ")
 
-    section_display_title("DOMANDA: Le immagini sono visualizzate correttamente ?", 
-                        description="Risultato: tutte le maschere sono simili all'originale in particolare LR e Integrated Gradience ma anche SHAP.",
-                        pdf=pdf_report,
-                        show_plot=True, 
-                        show_text_in_pdf=True)
+    section = rpt_phase2_sections_generate["end_generate"]
+    section_display_title( title=section["title"],
+                                            description=section["description"],
+                                            pdf=pdf_report,
+                                            show_plot=True,
+                                            show_text_in_pdf=True
+                                         )
     
     if all_records_1:
         with open(out_path / "xai_metrics_all_1.csv", "w", newline="", encoding="utf-8") as f:
