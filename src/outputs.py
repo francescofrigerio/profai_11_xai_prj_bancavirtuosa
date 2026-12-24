@@ -152,13 +152,26 @@ def normalize_json_records(records ,
     return normalized
 
 
-def plain_text(raw_txt: str) -> str:
+def plain_text_old(raw_txt: str) -> str:
     """
          This functions format the html text into simple txt
          and normalize spaces tab and newline
     """
     unescaped = html.unescape(raw_txt or "")
     return " ".join(unescaped.split())
+
+def plain_text(raw_txt: str) -> str:
+    """
+        This functions format the html text into simple txt
+        and normalize spaces tab and newline
+    """
+    unescaped = html.unescape(raw_txt or "")
+
+    lines = [ " ".join(line.split())
+                 for line in unescaped.splitlines()
+            ]
+
+    return "\n".join(lines).strip()
 
 
 def text_to_pdf_page_portrait(pdf, title, text, show_plot=False):
@@ -408,11 +421,17 @@ def section_display_title( title,
             break_on_hyphens=False
         )
 
-        wrapped_description = textwrap.fill( clean_description,
-                                            width=105,
-                                            break_long_words=False,
-                                            break_on_hyphens=False
-                                        )
+        # wrapped_description = textwrap.fill( clean_description,
+        #                                     width=105,
+        #                                     break_long_words=False,
+        #                                     break_on_hyphens=False
+        #                                 )
+        wrapped_description = "\n".join(textwrap.fill( line,
+                                                    width=105,
+                                                    break_long_words=False,
+                                                    break_on_hyphens=False
+                                                    )
+                                        for line in clean_description.splitlines())
 
         # A4 landscape
         fig = plt.figure(figsize=(11.69, 8.27))

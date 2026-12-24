@@ -7,11 +7,10 @@
 
 L'obiettivo generale di fase 1 è generare un modello di classificazione pre-addestrato come DenseNet dalla libreria torchvision
 e completare l'addestramento con un dataset di immagini di cifre scritte a mano come MNIST.
-Il dataset MNIST contiene immagini 28x28 per cui è stato adattato per dimensione e numero di canali
-in modo da poter essere utilizzato
+Il dataset MNIST contiene immagini 28x28 per cui è stato adattato per dimensione e numero di canali in modo da poter essere utilizzato
 dalla rete DenseNet ad immagini 3x128x128 replicando sui tre canali la stessa immagine.
 Sui tre canali così  ottenuti è applicata la nornaliuzzazione secondo media e deviazione standard di ImageNet su cui è basata
-l'architettura della rete DenseNet ne derivano tre copie della stessa immagine 
+l'architettura della rete DenseNet e ne derivano tre copie della stessa immagine 
 con differente scala di grigi.
 Anche l'ultimo strato della rete deve essere adattato 
 alle 10 classi del dataset Mnist.
