@@ -143,7 +143,7 @@ def explain_ig(model, input_img, input_label, cfg, steps=None):
     ig_attr ,delta_attr = IntegratedGradients(model).attribute(input_img, 
                                                    baselines=black_normalized, 
                                                    target=int(input_label),
-                                                   n_steps=cfg.IG_STEPS, 
+                                                   n_steps=steps, 
                                                    # it avoid issue of Out of Memory
                                                    # procede gradually step by step
                                                    internal_batch_size=cfg.IG_BATCH_SIZE,

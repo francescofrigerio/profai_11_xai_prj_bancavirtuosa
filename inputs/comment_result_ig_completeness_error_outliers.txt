@@ -1,0 +1,55 @@
+ vale la pena visualizzare l’immagine 1222 e la relativa mappa IG, ma soprattutto per controllare che immagine, etichetta e preprocessing siano corretti. La visualizzazione, da sola, non spiega l’errore di completezza: quello si capisce meglio dai valori numerici che hai aggiunto al CSV.
+
+Per la classe vera (target=true, classe 5) i dati sono:
+
+Δ
+=
+F
+(
+x
+)
+−
+F
+(
+baseline
+)
+=
+0,0347
+Δ=F(x)−F(baseline)=0,0347
+somma IG = 
+0,1440
+0,1440
+residuo assoluto = 
+∣
+0,1440
+−
+0,0347
+∣
+=
+0,1093
+∣0,1440−0,0347∣=0,1093
+errore relativo = 
+0,1093
+/
+0,0347
+≈
+3,15
+0,1093/0,0347≈3,15
+Quindi l’outlier è coerente con i valori di debug riportati. Il denominatore, cioè la differenza del logit rispetto alla baseline nera, è piccolo: per questo un residuo assoluto di circa 0,109 logit produce un errore relativo molto alto.
+
+Il confronto con il target pred_cnn della stessa immagine lo rende più chiaro: lì il residuo assoluto è circa 0,115, molto simile, ma 
+Δ
+Δ è circa 2,855; perciò l’errore relativo è solo 0,0404. Dunque il valore 3,15 sembra dipendere in larga parte dalla normalizzazione relativa su un 
+Δ
+Δ piccolo, non da un residuo assoluto eccezionalmente maggiore rispetto all’altro target. Resta comunque uno scarto numerico da riportare, non da ignorare.
+
+Sul baco della baseline: se questo CSV è stato generato dopo aver corretto meta() assegnando base = black_normalized(...) e verificando che baseline e IG usino la stessa baseline, allora il valore elevato persiste anche dopo la correzione. Il CSV, da solo, non prova quale codice fosse in esecuzione durante la generazione; ma i campi ig_delta, ig_sum e ig_residual_abs sono aritmeticamente coerenti tra loro.
+
+Per chiudere il controllo senza ricalcolare tutto il dataset, farei solo una verifica mirata su quell’immagine:
+
+controlla che l’indice 1222 selezioni proprio l’immagine MNIST attesa, con etichetta vera 5;
+ricalcola una volta IG per il target 5 con il codice corretto, baseline nera e model.eval();
+confronta delta, somma IG e residuo con i valori del CSV;
+se hai tempo, ripeti solo quel caso con 400 step: è un controllo utile per capire se l’errore cambia sensibilmente, ma non è necessario per visualizzare tutte le immagini.
+Puoi visualizzare immagine originale e mappa IG per verificare l’allineamento e la plausibilità visiva, ma nel report descriverei l’outlier soprattutto così: «L’elevato errore relativo per l’immagine 1222 e il target classe 5 è associato a una differenza di logit rispetto alla baseline vicina a zero; il residuo assoluto è circa 0,109. Il valore va quindi interpretato considerando il denominatore della metrica e non come prova, da solo, di una mappa semanticamente errata.»
+

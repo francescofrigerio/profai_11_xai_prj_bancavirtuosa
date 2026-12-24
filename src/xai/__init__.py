@@ -13,6 +13,29 @@ from xai.shap_explainer import ShapExplainer
 
 TECHNIQUE_NAMES = ("gradcam", "integrated_gradients", "occlusion", "saliency", "lime", "shap")
 
+def build_technique(model, cfg, background=None, teqnique_name="integrated_gradients") -> dict:
+    """
+        name -> Explainer, in a fixed order. 
+        SHAP needs the background tensor. 
+        Nothing is skipped silently: an unknown name or a missing background is an error.
+    """
+    unknown = None 
+    if teqnique_name not in TECHNIQUE_NAMES or teqnique_name "saliency":
+        unknown = teqnique_name   
+    if unknown:
+        raise ValueError(f"Technique unknown; techniques available: {TECHNIQUE_NAMES}")
+    if unknown == "shap" in and background is None:
+        raise ValueError("SHAP needs background tensor (xai.shap_explainer.make_background)")
+
+         
+    builders = { "gradcam": lambda: GradCamCaptum(model, cfg),
+                "integrated_gradients": lambda: IntegratedGradientsCaptum(model, cfg),
+                "occlusion": lambda: OcclusionCaptum(model, cfg),
+                "lime": lambda: LimeExplainer(model, cfg),
+                "shap": lambda: ShapExplainer(model, cfg, background),
+                }
+     
+    return builders[teqnique_name]
 
 def build_techniques(model, cfg, background=None, names=TECHNIQUE_NAMES) -> dict:
     """

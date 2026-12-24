@@ -15,6 +15,7 @@ import math
 
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_pdf import PdfPages
+from matplotlib.colors import TwoSlopeNorm
 from IPython.display import Image, display
 
 from logger import LOGGER
@@ -2315,7 +2316,132 @@ def plot_stability_group(cfg,
                              title=f"Stability vs alternative seed ",
                              text="COMMENTO DEL GRAFICO",show_plot=False)
     finally:
-        plt.close(fig)         
+        plt.close(fig)  
+
+def plot_image_to_verify_outliers_ig( cfg,
+                                      explainer,
+                                      input_img,
+                                      image_to_show,
+                                      save_path=None,
+                                      target=5,
+                                      index=1222,
+                                      steps=400,
+                                      pdf=None,
+                                      show_plot=True, 
+                                      show_text_in_pdf=False
+                                    ):
+    """
+        Recalculate IG for a single image and display:
+        - the original/preprocessed image for visualization;
+        - the IG map with positive and negative values.
+
+        image_to_show must be the image corresponding to `input_img`,
+        in HxW, HxWx1, or HxWx3 format, with values ​​between 0 and 1.
+    """
+
+    # if index != 1222:
+    #    raise ValueError(f"Atteso index=1222, ricevuto {index}")
+
+    # only 1 image for this code
+    if input_img.ndim == 3:
+        input_img = input_img.unsqueeze(0)
+
+    if input_img.shape[0] != 1:
+        raise ValueError("Passa una sola immagine per volta.")
+
+    target = int(target)
+
+    # backup old ig_step parameters
+    old_steps = explainer.cfg.IG_STEPS
+    was_training = explainer.model.training
+
+    try:
+        explainer.cfg.IG_STEPS = steps
+        explainer.model.eval()
+
+        # not use torch.no_grad(): here
+        # Integrated Gradients have to calculate the gradience
+        ig_map = explainer.attribute(input_img, target)
+        meta = explainer.meta(input_img, target)
+
+        # Copy the value before restore or other next call to attribute()
+        ig_sum = explainer.last_sum
+
+    finally:
+        explainer.cfg.IG_STEPS = old_steps
+        explainer.model.train(was_training)
+
+    image = np.asarray(image_to_show)
+
+    # Accetta anche una visualizzazione in formato CxHxW.
+    if image.ndim == 3 and image.shape[0] in (1, 3) and image.shape[-1] not in (1, 3):
+        image = np.moveaxis(image, 0, -1)
+
+    ig_map = np.asarray(ig_map)
+    max_abs = float(np.nanmax(np.abs(ig_map)))
+
+    if not np.isfinite(max_abs) or max_abs == 0:
+        max_abs = 1.0
+
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+
+    try:
+
+        if image.ndim == 3 and image.shape[-1] == 1:
+            axes[0].imshow(image[..., 0], cmap="gray", vmin=0, vmax=1)
+        else:
+            axes[0].imshow(image, vmin=0, vmax=1)
+
+        axes[0].set_title(f"Immagine {index} — target {target}")
+        axes[0].axis("off")
+
+        axes[1].imshow( ig_map,
+                        cmap="coolwarm",
+                        norm=TwoSlopeNorm(vmin=-max_abs, vcenter=0, vmax=max_abs),
+                    )
+        axes[1].set_title(f"Integrated Gradients — {steps} step")
+        axes[1].axis("off")
+
+        fig.colorbar( plt.cm.ScalarMappable( norm=TwoSlopeNorm(vmin=-max_abs, vcenter=0, vmax=max_abs),
+                                                cmap="coolwarm",
+                                            ),
+                        ax=axes[1],
+                        fraction=0.046,
+                        pad=0.04,
+                        label="Attribuzione con segno",
+                    )
+
+        fig.suptitle(f"Indice: {index} | target: {target} | step IG: {steps}",
+                    fontsize=13, fontweight="bold")
+        
+        # plt.tight_layout()
+        # plt.show()
+        if save_path is not None:
+            save_fig(fig,
+                        cfg,
+                        save_path,
+                        pdf=pdf, 
+                        show_plot=show_plot,
+                        dpi=300, 
+                        bbox_inches="tight")
+                    
+        if show_text_in_pdf and pdf is not None:
+            text_to_pdf_page( pdf,
+                                title=f"Outlier Integrated Gradicence index {index} target {target} step {steps}",
+                                text="COMMENTO DEL GRAFICO",show_plot=False)
+                    
+
+        print(f"Indice: {index} | target: {target} | step IG: {steps}")
+        print(f"Delta logit rispetto alla baseline: {meta['f_x_minus_f_baseline']:.6f}")
+        print(f"Somma attribuzioni IG: {ig_sum:.6f}")
+        print(f"Residuo assoluto: {meta['residual_abs']:.6f}")
+        print(f"Errore relativo: {meta['completeness_error']:.6f}")
+        
+    finally:
+        plt.close(fig)  
+
+    return meta
+
     
     
 

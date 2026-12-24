@@ -57,12 +57,13 @@ from xai.outputs_xai import plot_metrics_xai_all , plot_spearman_vs_iou
 from xai.outputs_xai import plot_xai_comparison_statistics , plot_cnn_lr_comparison_statistics
 from xai.outputs_xai import plot_paired_bootstrap_comparisons 
 from xai.outputs_xai import inspect_digit_masks , plot_deletion_curves_all
-from xai.outputs_xai import plot_ig_completeness_errors , plot_stability_group
+from xai.outputs_xai import plot_stability_group
+from xai.outputs_xai import plot_ig_completeness_errors , plot_image_to_verify_outliers_ig
 from xai.compare_xai import run_comparison_maps_cnn , run_comparison_cnn_lr 
 from xai.compare_xai import paired_bootstrap_shap
 from xai.metrics_xai import summarize_xai_comparisons , summarize_cnn_lr_comparisons
 
-from xai import build_techniques
+from xai import build_techniques , build_technique
 from xai.shap_explainer import make_background
 
 from pdf_report import pdf_report_phase3_header , pdf_report_phase3_footer
@@ -786,6 +787,23 @@ def analysis_3_xai(cfg,
 
     if ig_summary is not None:
         print(ig_summary)
+
+    # ig_explainer = explain_ig()
+    # map_ig = ig_explainer.explain(input_img, target
+    ig_technique = build_technique(model, cfg, teqnique_name="integrated_gradients")
+    plot_image_to_verify_outliers_ig( cfg,
+                                      ig_technique,
+                                      input_img,
+                                      image_to_show,
+                                      save_path=out_path / f"ig_verify_outliers_image.png",
+                                      target=5,
+                                      index=1222,
+                                      steps=400,
+                                      pdf=pdf_report,
+                                      show_plot=True, 
+                                      show_text_in_pdf=False
+                                    )
+    
 
     section = rpt_phase3_sections_analysis["end_analysis"]
     
