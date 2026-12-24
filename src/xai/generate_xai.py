@@ -578,8 +578,8 @@ def run_generate_group_xai_1(cfg,
                 if err_value is not None:
                     row["ig_error_pred"] = err_value
                     row["ig_unreliable_pred"] = bool(err_value > ig_max)
-                    row["residual_abs_pred"] = to_valid_float(ig_pred.meta.get("residual_abs"))
-                    row["delta_pred"] = to_valid_float(ig_pred.meta.get("f_x_minus_f_baseline"))
+                    row["ig_residual_abs_pred"] = to_valid_float(ig_pred.meta.get("residual_abs"))
+                    row["ig_delta_pred"] = to_valid_float(ig_pred.meta.get("f_x_minus_f_baseline"))
                     row["ig_sum_pred"] = to_valid_float(ig_pred.meta.get("ig_sum"))
 
 
@@ -592,8 +592,8 @@ def run_generate_group_xai_1(cfg,
                     if err_value is not None:
                         row["ig_error_true"] = err_value
                         row["ig_unreliable_true"] = bool(err_value > ig_max)
-                        row["residual_abs_true"] = to_valid_float(ig_true.meta.get("residual_abs"))
-                        row["delta_true"] = to_valid_float(ig_true.meta.get("f_x_minus_f_baseline"))
+                        row["ig_residual_abs_true"] = to_valid_float(ig_true.meta.get("residual_abs"))
+                        row["ig_delta_true"] = to_valid_float(ig_true.meta.get("f_x_minus_f_baseline"))
                         row["ig_sum_true"] = to_valid_float(ig_true.meta.get("ig_sum"))
                         
 
@@ -708,7 +708,22 @@ def run_generate_group_xai_1(cfg,
                                                   if target_name == "pred_cnn"
                                                   else 
                                                     r["ig_unreliable_true"]
-                                                ),          
+                                                ), 
+                                "ig_residual_abs": ( r["ig_residual_abs_pred"]
+                                                if target_name == "pred_cnn"
+                                                else 
+                                                r["ig_residual_abs_true"]
+                                            ),   
+                                "ig_delta": ( r["ig_delta_pred"]
+                                        if target_name == "pred_cnn"
+                                        else 
+                                        r["ig_delta_true"]
+                                       ),     
+                                "ig_sum": ( r["ig_sum_pred"]
+                                        if target_name == "pred_cnn"
+                                        else 
+                                        r["ig_sum_true"]
+                                       ),        
                                 "agreement": r["meta_cnn"].get(target_name, {}).get("agreement_spearman"),
                                 "iou_top_05": m["iou_top_05"],
                                 "iou_top_10": m["iou_top_10"],
@@ -1027,30 +1042,6 @@ def run_generate_group_xai_2(cfg,
         json.dump( maps_payload,f,default=str,separators=(",", ":"))
     
     logger.debug("After json.dump maps_payload: %.1f s; file size %.1f MB",time.perf_counter() - t_dump,maps_path.stat().st_size / (1024 ** 2))
-    #   
-    # len_debug_1 = len(deletion_records[0]["fractions"])
-    # len_debug_2 = len(deletion_records[0]["random_curve"])
-    # len_debug_3 = len(deletion_records[0]["curves"])
-    # logger.debug(f"1 len_debug {len_debug_1} {len_debug_2} {len_debug_3} ")
-
-    # group_debug = {r.get("group") for r in deletion_records}
-    # target_debug = {r.get("target") for r in deletion_records}
-    # logger.debug(f"1 group_debug={sorted(group_debug, key=str)} target_debug={sorted(target_debug, key=str)}")
-
-    # type_debug = type(deletion_records[0]["curves"]["gradcam"])
-    # logger.debug(f"1 type_debug {type_debug}")
-
-    # len_debug_1 = len(deletion_records[0]["fractions"])
-    # len_debug_2 = len(deletion_records[0]["random_curve"])
-    # len_debug_3 = len(deletion_records[0]["curves"])
-    # logger.debug(f"2 len_debug {len_debug_1} {len_debug_2} {len_debug_3} ")
-
-    # group_debug = {r.get("group") for r in deletion_records}
-    # target_debug = {r.get("target") for r in deletion_records}
-    # logger.debug(f"2 group_debug={sorted(group_debug, key=str)} target_debug={sorted(target_debug, key=str)}")
-
-    # type_debug = type(deletion_records[0]["curves"]["gradcam"])
-    # logger.debug(f"2 type_debug {type_debug}")
     
     del_path = out_path / "deletion_curves_all.json" 
 

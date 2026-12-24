@@ -10,7 +10,7 @@ rpt_phase2_sections_generate = {
             "Caricamento del Dataset Mnist e test su LR e CNN ."
             "Visualizzazione immagini con Grad-Cam per Debug. " 
             "Selezione delle immagini da spiegarte in base alle classi dove i modelli sono piu' deboli (2,3,5,8). "
-            "Le classi sono divise in gruppi in base all'esito delle previsioni : lr e cnn entrambe corrette oppure entrambe errata oppure una sola errata. " 
+            "Le classi sono divise in gruppi/quadranti in base all'esito delle previsioni : lr e cnn entrambe corrette oppure entrambe errata oppure una sola errata. " 
             "Le classi sono visualizzatr su un grafico a barre in ordine crescente dal peggiore al migliore per la metrica F1_SCORE"
        )
     },
@@ -34,6 +34,8 @@ rpt_phase2_sections_generate = {
             "LR e Integrated Gradience sono simili tra loro ed emergono come le tecniche che visulaizzano le immagini in modo molto simili a quella reale."
             "Anche Shap visualizza un immagine molto simili a quelle reale solo è più sfuocata perchè si è scelto un background sfuocato invece del nero visto che lo sfondo del MNIST e' gia' nero."
             "Potrebbe valere la pena fare altri test usando un background nero con SHAP per valutare le differenze"
+            "DATI DI OUTPUT: le mappe XAI sono salvate sul file stage2_maps_<gruppo>.json "
+            "Una nota importante e' che nel file json salva l'indice originale (id_dataset), non la posizione nel loader. "
         )
     }
 }

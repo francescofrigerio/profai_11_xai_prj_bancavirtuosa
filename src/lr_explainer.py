@@ -1,4 +1,6 @@
 import time
+import json
+from pathlib import Path
 import warnings
 from dataclasses import dataclass
 from sklearn.linear_model import LogisticRegression
@@ -6,7 +8,7 @@ from sklearn.exceptions import ConvergenceWarning
 from sklearn.metrics import accuracy_score
 import numpy as np
 import matplotlib.pyplot as plt
-from outputs import save_fig , text_to_pdf_page
+from outputs import save_fig , text_to_pdf_page , to_python
 
 def lr_kwargs(cfg) -> dict:
     """
@@ -96,6 +98,7 @@ class LRExplainer:
         side = self.cfg.IMAGE_SIZE
         return (coef[class_idx] - coef.mean(axis=0)).reshape(side, side)
 
+    # START DIFFERENCE COMPARE TO BASELINE
     def check_exactness(self,cfg, X_sample) -> dict:
         """
             Falsifiable facts about the model, measured on a sample of inputs.
@@ -221,18 +224,113 @@ class LRExplainer:
                   "decomposition_error": float(abs(reconstructed_difference - actual_difference))
                   }
     
-    
-    
+    def time_explanations(self, X, preds, n=500):
+        """
+             get the performance for the model
+        """
+        n = min(n, len(X))
+        t0 = time.perf_counter()
+        for i in range(n):
+            self.local_map(X[i], int(preds[i]))
+        return (time.perf_counter() - t0) / n          # seconds per explanation
 
+    def collect_costs(self,logger, out_path, lr, X_test, p_lr):
+        """
+            collect time performance
+        """
+        costs = {"lr_fit_seconds": float(lr.diagnostics["fit_seconds"])}
+        
+        t0 = time.perf_counter()
+        self.predict(X_test)
+        costs["lr_predict_ms_per_image"] = 1000 * (time.perf_counter() - t0) / len(X_test)
+        costs["lr_explain_ms_per_image"] = 1000 * time_lr_explanations(lr, X_test, p_lr)
 
-    def plot_lr_coefficients(self, 
+        f = out_path / "lr_cnn_metrics.json"                        # written by phase 1
+        if f.exists():
+            d = json.loads(f.read_text(encoding="utf-8"))
+            costs["cnn_train_seconds"] = d["densenet"]["train_sec_cnn"]
+            costs["cnn_device_phase1"] = d.get("model", {}).get("device")
+        else:
+            logger.warning("lr_cnn_metrics.json non trovato: tempi CNN non disponibili")
+
+        # XAI cost per image (CNN): upper bound, the group total also includes metrics and checks
+        tot, n = 0.0, 0
+        for p in out_path.glob("stage2_compare1_results_*.json"):
+            d = json.loads(p.read_text(encoding="utf-8"))
+            tot += float(d.get("total_seconds", 0))
+            n += int(d.get("n_images", 0))
+        if n:
+            costs["cnn_xai_seconds_per_image_upper_bound"] = tot / n
+
+        if "cnn_train_seconds" in costs:
+            costs["ratio_train_cnn_over_lr"] = costs["cnn_train_seconds"] / max(costs["lr_fit_seconds"], 1e-9)
+        if "cnn_xai_seconds_per_image_upper_bound" in costs:
+            costs["ratio_explain_cnn_over_lr"] = (costs["cnn_xai_seconds_per_image_upper_bound"]
+                                                / max(costs["lr_explain_ms_per_image"] / 1000, 1e-12))
+        return costs
+
+    def plot_logistic_graph(self,
+                            cfg , 
+                            save_path=None,
+                            pdf=None, 
+                            show_plot=True
+                            ):
+        """
+            The matrix model_.coef_ has the next shape [10 ,784]:
+            so 10 classes = digits and 784 pixels for every classes
+            Every element is a coefficient w  learned from model.
+            The model use these coefficients to get the score for each classes.
+            
+            The function get the difference between the coefficient for each class
+            and the mean of the coefficients for the same pixel, calculated across all classes.
+            This serves to highlight what distinguishes one class from the others,
+            rather than simply showing the original coefficient.
+            A positive value indicates a coefficient that is higher than the mean across classes for that pixel;
+            a negative value indicates a coefficient that is lower.
+        """
+        out_dir_path = Path(cfg.OUTPUT_DIR)  # Converte la stringa in Path
+        
+        c=cfg.LR_C,    
+        rel = self.model.coef_ - self.model.coef_.mean(axis=0, keepdims=True)
+
+        # 2d-matrix with single graph
+        # axes[0,0], axes[0,1], ..., axes[0,4],
+        # axes[1,0], axes[1,1], ..., axes[1,4]
+        fig, axes = plt.subplots(2, 5, figsize=(11, 4.6))
+
+        try:
+            # axes.ravel() convert 2d-matrix in a 1d-array , reading
+            # elements from left to right from top to bottom .
+            # loop1: k = 0 e ax is the first graph at top left side
+            # loop2: k = 1 e ax is the second graph and so on .
+            for k, ax in enumerate(axes.ravel()):
+                # rel[k] seleziona tutti i coefficienti relativi della classe k: nel nostro esempio, 784 valori=pixels.
+                # np.abs(rel[k]) calcola il valore assoluto di ciascun coefficiente. Per esempio, -0.7 diventa 0.7.
+                # .max() trova il valore assoluto più grande tra tutti i pixel di quella classe.
+                a = max(np.abs(rel[k]).max(), 1e-12)
+
+                # With reshape convert pixels from 1d-array to 2d matrix,
+                # to view the image .
+                ax.imshow(rel[k].reshape(cfg.IMAGE_SIZE, cfg.IMAGE_SIZE), cmap="seismic", vmin=-a, vmax=a)
+                ax.set_title(f"class {k}")
+                ax.axis("off")
+
+            fig.suptitle(f"LR global maps (relative coefficients), C={c}")
+        
+            if save_path is not None:
+                save_fig(fig,cfg,save_path,pdf=pdf,show_plot=show_plot)
+        
+        finally:
+            plt.close(fig)
+
+    def plot_coefficients(self, 
                              save_path=None,
                              pdf=None,
                              show_plot=True):
         """
-        This is an important function of documenting intrinsic interpretability.
-        It can extract the coefficients from the logistic regression (LR) 
-        model and visualize them as 28�28 maps�one for each class.
+            This is an important function of documenting intrinsic interpretability.
+            It can extract the coefficients from the logistic regression (LR) 
+            model and visualize them as 28x28 maps one for each class.
         """
         classes = self.model.classes_
         n_classes = len(classes)
@@ -260,10 +358,6 @@ class LRExplainer:
 
             plt.tight_layout()
 
-            # if save_path is not None:
-            #     fig.savefig(save_path, dpi=300, bbox_inches="tight")
-            #plt.show()
-            #plt.close(fig)
             if save_path is not None:
                 save_fig(fig,
                         self.cfg,
@@ -275,9 +369,126 @@ class LRExplainer:
 
         finally:
             plt.close(fig)
-                    
-# End of Class    
 
+    def plot_contrastive(self,cfg,X, y, p_lr, p_cnn, save_path, pdf, n=8, seed=0):
+        """
+        """
+        wrong = np.where(p_lr != y)[0]
+        if len(wrong) == 0:
+            return []
+        prefer = np.where((p_lr != y) & (p_cnn == y))[0] if p_cnn is not None else wrong
+        pool = prefer if len(prefer) >= n else wrong
+        rng = np.random.default_rng(seed)
+        pick = np.sort(rng.choice(pool, size=min(n, len(pool)), replace=False))
+
+        fig, axes = plt.subplots(2, len(pick), figsize=(2.4 * len(pick), 5), squeeze=False)
+        try:
+            errs = []
+            for j, i in enumerate(pick):
+                e = lr.explanation(X[i], target_class=int(p_lr[i]), reference_class=int(y[i]))
+                m = e["map"]
+                v = float(np.abs(m).max()) or 1.0
+                axes[0, j].imshow(X[i].reshape(cfg.IMAGE_SIZE, cfg.IMAGE_SIZE), cmap="gray")
+                axes[0, j].set_title(f"vera {int(y[i])} | LR {int(p_lr[i])}", fontsize=8)
+                axes[1, j].imshow(m, cmap="seismic", vmin=-v, vmax=v)
+                axes[1, j].set_title(f"err {e['decomposition_error']:.0e}", fontsize=8)
+                axes[0, j].axis("off")
+                axes[1, j].axis("off")
+                errs.append(e["decomposition_error"])
+            fig.suptitle("Perché la LR sbaglia (rosso: verso la classe sbagliata, blu: verso la vera)")
+            if save_path is not None:
+                save_fig(fig, 
+                         cfg, 
+                         save_path, 
+                         pdf=pdf, 
+                         show_plot=True, 
+                         dpi=150, 
+                         bbox_inches="tight")
+        finally:
+            plt.close(fig)
+        return [float(x) for x in errs]
+
+    def confusion_counts(y, p, K):
+        """
+        """
+        cm = np.zeros((K, K), dtype=int)
+        np.add.at(cm, (y, p), 1)
+        return cm
+
+    def plot_confused_pairs(self,cfg, cm, save_path, pdf, top=4):
+        """
+        """
+        off = cm.copy()
+        np.fill_diagonal(off, 0)
+        pairs = [np.unravel_index(k, off.shape) for k in np.argsort(-off, axis=None)[:top]]
+        coef = self.model.coef_
+        side = cfg.IMAGE_SIZE
+        fig, axes = plt.subplots(1, top, figsize=(3.6 * top, 3.8), squeeze=False)
+        
+        try:
+            for ax, (a, b) in zip(axes[0], pairs):
+                m = (coef[b] - coef[a]).reshape(side, side)
+                v = float(np.abs(m).max()) or 1.0
+                ax.imshow(m, cmap="seismic", vmin=-v, vmax=v)
+                ax.set_title(f"vera {a} -> LR {b}  (n={off[a, b]})", fontsize=9)
+                ax.axis("off")
+            
+            fig.suptitle("coef[predetta] - coef[vera]: rosso = pixel che favoriscono l'errore")
+            
+            if save_path is not None:
+               save_fig(fig, 
+                        cfg, 
+                        save_path, 
+                        pdf=pdf, 
+                        show_plot=True, 
+                        dpi=150, 
+                        bbox_inches="tight")
+        finally:
+            plt.close(fig)
+        return [(int(a), int(b), int(off[a, b])) for a, b in pairs]
+
+    def plot_lr_vs_cnn(cfg, y, p_lr, p_cnn, df_def, mc, acc_lr, acc_cnn, save_path, pdf):
+        """
+        """
+        K = cfg.NUM_CLASSES
+        cls = np.arange(K)
+        a_lr = [(p_lr[y == c] == c).mean() for c in cls]
+        a_cnn = [(p_cnn[y == c] == c).mean() for c in cls]
+        fig, (a1, a2) = plt.subplots(1, 2, figsize=(14, 5))
+        try:
+            w = 0.4
+            a1.bar(cls - w / 2, a_lr, w, label="LR")
+            a1.bar(cls + w / 2, a_cnn, w, label="CNN")
+            a1.set_ylim(max(0, min(a_lr + a_cnn) - 0.03), 1.0)
+            a1.set_xticks(cls)
+            a1.set_xlabel("classe")
+            a1.set_ylabel("accuracy per classe (test)")
+            a1.set_title("Dove la CNN guadagna")
+            a1.legend()
+            a1.grid(axis="y", alpha=0.3)
+
+            a2.plot(df_def["frac_cnn"] * 100, df_def["accuracy"] * 100, "o-", ms=3, label="LR + CNN se LR incerta")
+            a2.axhline(acc_lr * 100, ls=":", c="tab:blue", label=f"solo LR {acc_lr:.3f}")
+            a2.axhline(acc_cnn * 100, ls="--", c="tab:orange", label=f"solo CNN {acc_cnn:.3f}")
+            a2.scatter([mc["cnn_only"] / mc["n"] * 100], [(1 - mc["both_ko"] / mc["n"]) * 100],
+                    marker="*", s=150, c="k", label="oracolo (limite non raggiungibile)")
+            a2.set_xlabel("% immagini delegate alla CNN")
+            a2.set_ylabel("accuracy complessiva (%)")
+            a2.set_title("Curva di deferral")
+            a2.grid(alpha=0.3)
+            a2.legend(fontsize=8)
+            fig.tight_layout()
+            if save_path is not None:
+                save_fig(fig, 
+                         cfg, 
+                         save_path, 
+                         pdf=pdf, 
+                         show_plot=True, 
+                         dpi=150, 
+                         bbox_inches="tight")
+        finally:
+            plt.close(fig)
+# End of Class    
 
 def fit_explainer(X_t, y_t, X_v, y_v, cfg, logger) -> "LRBaseline":
     """

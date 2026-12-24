@@ -708,63 +708,6 @@ def plot_predict_info(y_true_,
         plt.close(fig)
     
 
-def plot_logistic_graph(model_,
-                        cfg , 
-                        save_path=None,
-                        pdf=None, 
-                        show_plot=True
-                        ):
-    """
-        The matrix model_.coef_ has the next shape [10 ,784]:
-        so 10 classes = digits and 784 pixels for every classes
-        Every element is a coefficient w  learned from model.
-        The model use these coefficients to get the score for each classes.
-        
-        The function get the difference between the coefficient for each class
-        and the mean of the coefficients for the same pixel, calculated across all classes.
-        This serves to highlight what distinguishes one class from the others,
-        rather than simply showing the original coefficient.
-        A positive value indicates a coefficient that is higher than the mean across classes for that pixel;
-        a negative value indicates a coefficient that is lower.
-
-    
-    """
-    out_dir_path = Path(cfg.OUTPUT_DIR)  # Converte la stringa in Path
-    # if save_path is None: 
-    #    save_path = Path(cfg.OUTPUT_DIR) / "phase0_lr_global_maps.png"
-    c=cfg.LR_C,    
-    rel = model_.coef_ - model_.coef_.mean(axis=0, keepdims=True)
-
-    # 2d-matrix with single graph
-    # axes[0,0], axes[0,1], ..., axes[0,4],
-    # axes[1,0], axes[1,1], ..., axes[1,4]
-    fig, axes = plt.subplots(2, 5, figsize=(11, 4.6))
-
-    try:
-        # axes.ravel() convert 2d-matrix in a 1d-array , reading
-        # elements from left to right from top to bottom .
-        # loop1: k = 0 e ax is the first graph at top left side
-        # loop2: k = 1 e ax is the second graph and so on .
-        for k, ax in enumerate(axes.ravel()):
-
-            # rel[k] seleziona tutti i coefficienti relativi della classe k: nel nostro esempio, 784 valori=pixels.
-            # np.abs(rel[k]) calcola il valore assoluto di ciascun coefficiente. Per esempio, -0.7 diventa 0.7.
-            # .max() trova il valore assoluto più grande tra tutti i pixel di quella classe.
-            a = max(np.abs(rel[k]).max(), 1e-12)
-
-            # With reshape convert pixels from 1d-array to 2d matrix,
-            # to view the image .
-            ax.imshow(rel[k].reshape(cfg.IMAGE_SIZE, cfg.IMAGE_SIZE), cmap="seismic", vmin=-a, vmax=a)
-            ax.set_title(f"class {k}")
-            ax.axis("off")
-
-        fig.suptitle(f"LR global maps (relative coefficients), C={c}")
-    
-        if save_path is not None:
-            save_fig(fig,cfg,save_path,pdf=pdf,show_plot=show_plot)
-        
-    finally:
-        plt.close(fig)
                      
     
 def plot_quadrants_info(path , counts_info , logger):

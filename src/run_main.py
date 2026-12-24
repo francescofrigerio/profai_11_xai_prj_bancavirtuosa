@@ -37,7 +37,7 @@ from utility import  load_images_by_class , read_text_for_html
 
 from logger import LOGGER
 from metrics import accuracy, confusion, macro_f1, quadrants  
-from outputs import plot_predict_info , plot_quadrants_balance_info , plot_logistic_graph
+from outputs import plot_predict_info , plot_quadrants_balance_info 
 from outputs import section_display_title , section_display_content 
 from outputs import to_json_safe , parse_space_array , parse_curves_dict
 from outputs import normalize_json_records
@@ -70,6 +70,8 @@ from pdf_report import pdf_report_phase3_header , pdf_report_phase3_footer
 from pdf_report import rpt_phase3_sections_analysis , check_report_section
 from pdf_report import rpt_phase3_sections_compare , rpt_phase2_sections_generate
 from utility import check_csv_vs_json_mask_sens
+
+from lr_utility import force_cpu_runtime , mcnemar_exact , deferral_curve,frac_needed
 
 # Configuration Warnings 
 warnings.filterwarnings('ignore', category=UserWarning, message=".*pretrained.*")
@@ -710,32 +712,11 @@ def analysis_3_xai(cfg,
                                show_text_in_pdf=False 
                              )
 
-    
-                             
-
-   
-    logger.info("start deletion_curves_all ")
+    logger.debug("start deletion_curves_all ")
     records_del = json.loads((out_path / "deletion_curves_all.json").read_text(encoding="utf-8"))
     
-    len_debug_1 = len(records_del[0]["fractions"])
-    len_debug_2 = len(records_del[0]["random_curve"])
-    len_debug_3 = len(records_del[0]["curves"])
-    logger.info(f"2 len_debug {len_debug_1} {len_debug_2} {len_debug_3} ")
-
-    group_debug = {r.get("group") for r in records_del}
-    target_debug = {r.get("target") for r in records_del}
-    logger.info(f"2 group_debug={sorted(group_debug, key=str)} target_debug={sorted(target_debug, key=str)}")
-
-    type_debug = type(records_del[0]["curves"]["gradcam"])
-    logger.info(f"2 type_debug {type_debug}")
-    # To avoid this error we have to convert str to float
-    # DTypePromotionError: The DType 
-    # <class 'numpy.dtypes.StrDType'> could not be promoted by
-    #  <class 'numpy.dtypes._PyFloatDType'>. 
-    # This means that no common DType exists for the given inputs. For example they cannot be stored in a single array unless the dtype is `object`. The full list of DTypes is: (<class 'numpy.dtypes.StrDType'>, <class 'numpy.dtypes._PyFloatDType'>)
     records_del = normalize_json_records(records_del)
     
-       
     for target_name in ("pred_cnn", "true"):
         plot_deletion_curves_all(cfg,
                                 records=records_del,
@@ -961,7 +942,7 @@ def compare_3_xai(cfg,
     return 
 
 
-def phase_4_explain_by_design(cfg,
+def phase_4_explain_by_design_old(cfg,
                             logger,
                             inp_path,
                             out_path ) -> None :
@@ -1041,7 +1022,7 @@ def phase_4_explain_by_design(cfg,
                             show_plot=True, 
                             show_text_in_pdf=True)
         
-        plot_logistic_graph(lr.get_model(), 
+        lr.plot_logistic_graph(lr.get_model(), 
                             cfg, 
                             save_path = Path(cfg.OUTPUT_DIR) / "phase0_lr_global_maps.png",
                             pdf=pdf_report,
@@ -1057,7 +1038,7 @@ def phase_4_explain_by_design(cfg,
                           pdf=pdf_report,
                           show_plot=True) 
 
-        lr.plot_lr_coefficients(cfg.OUTPUT_DIR / "explain_coefficients_lr.png",
+        lr.plot_coefficients(cfg.OUTPUT_DIR / "explain_coefficients_lr.png",
                                 pdf=pdf_report,
                                 show_plot=True) 
 
@@ -1066,6 +1047,127 @@ def phase_4_explain_by_design(cfg,
                                 pdf=pdf_report,
                                 show_plot=True, 
                                 show_text_in_pdf=True)  
+
+def phase_4_explain_by_design(cfg, logger, inp_path, out_path) -> None:
+    """
+        LR as an interpretable-by-design model:
+        exactness of the explanation, costs, comparison with the CNN on the TEST set,
+        where the LR makes mistakes. Runs on CPU only.
+    """
+    if not cfg.FLAG_PHASE4_EXPLAIN_BY_DESIGN_ACTION:
+        logger.warning("WARNING: PHASE4 EXPLAIN BY DESIGN ACTION DISABLED!!")
+        return None
+
+    out_path = Path(out_path)
+    out_path.mkdir(parents=True, exist_ok=True)
+    force_cpu_runtime(logger)
+    t_start = time.time()
+    results = {}
+
+    with PdfPages(out_path / "4_explain_by_design.pdf") as pdf_report:
+
+        # data (LR only: the CNN is never loaded)
+        _, loaders_dict, _ = load_datasets()
+        side = cfg.IMAGE_SIZE
+        X_train, y_train, _ = data_to_input_lr(loaders_dict["lr"]["train"], 1, side, side)
+        X_val, y_val, _ = data_to_input_lr(loaders_dict["lr"]["val"], 1, side, side)
+        X_test, y_test, idx_test = data_to_input_lr(loaders_dict["lr"]["test"], 1, side, side)
+
+        # 1. model and exactness
+        section_display_title("FASE 4 : LR COME MODELLO SPIEGABILE PER COSTRUZIONE",
+                              description="Esattezza della spiegazione, coefficienti e riproducibilità del modello.",
+                              pdf=pdf_report, show_plot=True, show_text_in_pdf=True)
+
+        lr = fit_explainer(X_train, y_train, X_val, y_val, cfg, logger)
+
+        repro = lr.check_reproducibility(X_train, y_train, cfg)
+        if not all(repro.values()):
+            raise RuntimeError(f"Test di riproducibilità fallito: {[k for k, v in repro.items() if not v]}")
+
+        exact = lr.check_exactness(cfg, X_test[:1000])
+        lr.score_exp_by_design(y_test, X_test, cfg, logger)
+
+        p_lr = lr.predict(X_test)
+        proba_lr = lr.predict_proba(X_test)
+        acc_lr = float((p_lr == y_test).mean())
+        results["lr"] = {"test_accuracy": acc_lr,
+                         "val_accuracy": float(lr.diagnostics["val_accuracy"]),
+                         "reproducibility": repro, "exactness": exact}
+
+        text_to_pdf_page(pdf_report, title="Esattezza e riproducibilità della LR",
+                         text=(f"Accuracy test: {acc_lr:.4f}\n"
+                               f"Errore massimo decision_function vs w*x+b: {exact['decision_exact_max_err']:.2e}\n"
+                               f"Classi allineate a 0..9: {exact['classes_ok']}\n"
+                               f"Riproducibilità: {repro}"),
+                         show_plot=True)
+
+        lr.plot_logistic_graph(cfg, save_path=out_path / "phase4_lr_global_maps.png",
+                            pdf=pdf_report, show_plot=True)
+        lr.plot_lr_coefficients(out_path / "explain_coefficients_lr.png", pdf=pdf_report, show_plot=True)
+        plot_predict_info(y_test, p_lr, "CLASSIFIER LR ON MNIST DATASET ", "TEST", cfg, "lr",
+                          save_path=out_path / "confusion_matrix_lr_fase4.png",
+                          pdf=pdf_report, show_plot=True)
+
+        # 2. costs
+        section_display_title("FASE 4 : COSTO DELLA SPIEGAZIONE",
+                              description="Tempo di training e di spiegazione: LR contro CNN e tecniche XAI.",
+                              pdf=pdf_report, show_plot=True, show_text_in_pdf=True)
+        costs = lr.collect_costs(logger, out_path, X_test, p_lr)
+        results["costs"] = costs
+        lines = [f"{k}: {v:.4g}" if isinstance(v, float) else f"{k}: {v}" for k, v in costs.items()]
+        lines.append("Hardware: LR su CPU in questa fase; CNN come da 'cnn_device_phase1'.")
+        lines.append("cnn_xai_seconds_per_image_upper_bound include metriche e controlli del gruppo.")
+        text_to_pdf_page(pdf_report, title="Costi", text="\n".join(lines), show_plot=True)
+
+        # 3. LR vs CNN on the test set
+        pred_file = out_path / "predictions_test.npz"
+        p_cnn = None
+        if pred_file.exists():
+            d = np.load(pred_file)
+            if np.array_equal(d["idx"], idx_test) and np.array_equal(d["y_true"], y_test):
+                p_cnn = d["y_pred_cnn"]
+            else:
+                logger.warning("predictions_test.npz non coerente con il test set: ignorato")
+        else:
+            logger.warning("predictions_test.npz mancante: rilancia la fase 1 (--mode load)")
+
+        section_display_title("FASE 4 : QUANDO LA LR BASTA E QUANDO SERVE LA CNN",
+                              description="Confronto pareggiato sul test: McNemar e curva di deferral.",
+                              pdf=pdf_report, show_plot=True, show_text_in_pdf=True)
+
+        if p_cnn is not None:
+            acc_cnn = float((p_cnn == y_test).mean())
+            mc = mcnemar_exact(y_test, p_lr, p_cnn)
+            df_def = deferral_curve(y_test, proba_lr, p_lr, p_cnn)
+            df_def.to_csv(out_path / "phase4_deferral_curve.csv", index=False)
+            need = frac_needed(df_def, acc_cnn - 0.005)
+            results["lr_vs_cnn"] = {"acc_cnn": acc_cnn, "mcnemar": mc,
+                                    "frac_cnn_for_acc_minus_0.5pt": need}
+            text_to_pdf_page(pdf_report, title="LR contro CNN (test)",
+                             text=(f"Accuracy LR {acc_lr:.4f} | CNN {acc_cnn:.4f}\n"
+                                   f"Entrambe corrette: {mc['both_ok']} | solo LR: {mc['lr_only']} | "
+                                   f"solo CNN: {mc['cnn_only']} | entrambe errate: {mc['both_ko']}\n"
+                                   f"McNemar esatto, p-value: {mc['p_value']:.3g}\n"
+                                   f"Quota delegata alla CNN per stare entro 0.5 punti dalla CNN: "
+                                   f"{'n/d' if need is None else f'{need:.1%}'}"),
+                             show_plot=True)
+            lr.plot_lr_vs_cnn(cfg, y_test, p_lr, p_cnn, df_def, mc, acc_lr, acc_cnn,
+                           out_path / "phase4_lr_vs_cnn.png", pdf_report)
+
+        # 4. where the LR is wrong
+        section_display_title("FASE 4 : DOVE LA LR SBAGLIA E PERCHÉ",
+                              description="Coppie di classi confuse e spiegazione contrastiva esatta.",
+                              pdf=pdf_report, show_plot=True, show_text_in_pdf=True)
+        cm = lr.confusion_counts(y_test, p_lr, cfg.NUM_CLASSES)
+        results["top_confusions_true_pred_n"] = lr.plot_confused_pairs( cfg, cm, out_path / "phase4_confused_pairs.png", pdf_report)
+        results["contrastive_decomposition_errors"] = lr.plot_contrastive(cfg, X_test, y_test, p_lr, p_cnn,
+                                                                            out_path / "phase4_contrastive_errors.png", pdf_report)
+
+        results["total_seconds"] = time.time() - t_start
+
+    (out_path / "phase4_results.json").write_text(json.dumps(_py(results), indent=2), encoding="utf-8")
+    logger.info("Fase 4 completata in %.0fs", results["total_seconds"])
+    return results
 
 def phase_3_xai( cfg,
                  logger,
@@ -1346,7 +1448,7 @@ def phase_1_train(cfg,
             
         logger.debug(f"LR:       val {val_accuracy_lr:.4f}   | " \
                   f"test {test_accuracy_lr:.4f} | " \
-                  f"F1 {metrics['lr']['test_macro_f1']:.4f} | {train_sec_lr * 1000:.3f} ms/img")
+                  f"F1 {metrics['lr']['test_macro_f1']:.4f} | {train_sec_lr * 1000:.3f} ms time total training")
             
         logger.debug(f"gap on test: {gap * 100:.2f} points | quadrants: {q}")
         # print(f"checkpoint: {info_cnn['path']}\n | total {time.time() - t_start:.0f}s")

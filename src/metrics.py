@@ -7,6 +7,7 @@ import pandas as pd
 from sklearn.metrics import f1_score
 from sklearn.metrics import confusion_matrix
 from sklearn.metrics import accuracy_score
+from scipy.stats import binomtest
 
 from utility import save_dict_to_json
 

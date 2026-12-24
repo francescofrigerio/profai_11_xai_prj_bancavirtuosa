@@ -93,17 +93,6 @@ class LRBaseline:
         side = self.cfg.IMAGE_SIZE
         return (coef[class_idx] - coef.mean(axis=0)).reshape(side, side)
 
-    def check_exactness(self,cfg, X_sample) -> dict:
-        """
-            Falsifiable facts about the model, measured on a sample of inputs.
-        """
-        manual = X_sample @ self.model.coef_.T + self.model.intercept_
-        return {
-            "decision_exact_max_err": float(np.abs(manual - self.decision_function(X_sample)).max()),
-            "coef_colsum_max": float(np.abs(self.model.coef_.sum(axis=0)).max()),
-            "classes_ok": bool(np.array_equal(self.model.classes_, np.arange(self.cfg.NUM_CLASSES))),
-        }
-
     def score_baseline(self,y_t,X_t , cfg,logger):
         """
             print result and score about Logistic Regression.

@@ -5,6 +5,7 @@ FASE 2 GENERAZIONE MAPPE DI SALIENZA XAI
 L'obiettivo generale di fase 2 è generare le mpappe delle spiegazioni XAI (Explainable AI) prodotte dalle diverse metriche.
 ( Grad-CAM, LIME, SHAP, Integrated Gradients e Occlusion Maps).
 Interessa vedere quali zone dell'immagine pesano di più sulla decisione e quanto le diverse tecniche concordano tra loro.
+Una nota importante e' che nel file json viene salvato l'indice originale (id_dataset), non la posizione nel loader.
 
 2. I grafici mostrano affiancate le mappe di LR , Grad-CAM, LIME, SHAP, Integrated Gradients e Occlusion affiancate per le stesse immagini
 in modo da poter effettuare un primo controllo visivo.
@@ -24,7 +25,8 @@ I risultati di SHAP concordano con quelli di IG e rappresentano
 in generale la spiegazione + robusta per cui la parametrizzazione
 viene accettata compreso  
 Il numero di esempi del gradiente shap che è definito da parametro 
-CONFIG.SHAP_NUM_SAMPLES = 100  
+CONFIG.SHAP_NUM_SAMPLES = 500. Sarebbe meglio aumentare a 1000 come indicato
+dal grafico di stabilita in fondo ma le prestazioni peggiorano perchè impiega 1 ora per generare le mappe di un singolo gruppo ed è un tempo inaccettabile.  
 
 
 LIME:
@@ -85,6 +87,10 @@ NUM_SAMPLES=500 con analisi di sensibilità a 100 e 1000
 Passare da 100 a 1000 campioni moltiplica circa per dieci il lavoro di inferenza per ogni spiegazione. 
 Conviene quindi misurare anche il tempo medio per immagine, così da scegliere un compromesso 
 ragionevole tra qualità e costo computazionale.
+Le prestazioni migliorano molto da 100 a 1000 senza aumentare troppo le prestazioni.
+Un valore di 2000 sarebbe ancora migliore per eliminare del tutto il rumore 
+che si vede nel grafico di stabilità rimanendo lontani dalla soglia (0.54 contro 0.8) 
+ma le prestazioni non sarebbero accettabili.Andrebbe fatto un test dopo un investimento sulle GPU UNIT.
 
 
 3) SPIEGAZIONE TRAMITE XAI
@@ -267,6 +273,9 @@ quando calcolo Spearman e Iou sulle maps in fase 3.
 Questo ti permetterebbe di verificare se le tendenze che vediamo nei singoli esempi 
 sono effettivamente presenti sull'intero campione.
 
+GRAFICO STABILITA SU DOPPIA PREDIZIONI SULLE STESSE IMMAGINI
+E VALUTAZIONE CON CORRELAZIONE DI SPEARMAN RISPETTO  LA SOGLIA=0.8 PER SHAP IN CASO DI NUM_SAMPLE=1000
+![Grafico Stabilita NUM_SHAP_SAMPLES=1000](./docs/stability_lime_shap1000_pred_cnn_both_ok.png)
 
 REPORT RIEPILOGATIVO 
 
