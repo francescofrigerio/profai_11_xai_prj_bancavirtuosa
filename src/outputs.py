@@ -160,16 +160,7 @@ def plain_text(raw_txt: str) -> str:
     unescaped = html.unescape(raw_txt or "")
     return " ".join(unescaped.split())
 
-def plain_text_old(raw_txt: str) -> str:
-    
-    unescaped = html.unescape(raw_txt).replace("\t", "    ")
-    lines = []
-    for line in unescaped.splitlines():
-        stripped = " ".join(line.split())
-        if stripped:
-            lines.append(textwrap.fill(stripped, width=95))
-    return "\n".join(lines)
-   
+
 def text_to_pdf_page_portrait(pdf, title, text, show_plot=False):
     """
          This function generates a pdf page with A4 format
@@ -262,7 +253,7 @@ def text_to_pdf_page(pdf, title, text, show_plot=False):
     finally:
         plt.close(fig)
 
-def section_display_title( title,
+def section_display_title_old( title,
                             description="",
                             pdf=None,
                             show_plot=True,
@@ -348,6 +339,111 @@ def section_display_title( title,
             pdf.savefig(fig)
         finally:
             plt.close(fig)
+
+
+def section_display_title( title,
+                            description="",
+                            pdf=None,
+                            show_plot=True,
+                            show_text_in_pdf=False
+                        ):
+    """
+        Visualizza titolo e descrizione nel notebook e genera
+        una pagina autonoma A4 landscape nel PDF.
+
+        This function show the title and description and generate
+        an A4 landscape page into PDF.
+
+        It doesn't create a new page into pdf but adds
+        the same title and description to the current page.
+
+        With this code Title and description don't occupy a 
+        separate page but don't leave too much empty space
+        from itself and the next figure.
+    """
+
+    html = f"""
+    <div style="
+        margin-top: 35px;
+        margin-bottom: 20px;
+        padding: 18px 24px;
+        background-color: #f1f3f4;
+        border-left: 5px solid #1a73e8;
+        border-radius: 5px;
+        color: #202124;
+        font-family: sans-serif;
+    ">
+        <h2 style="
+            margin: 0 0 14px 0;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+        ">
+            {title}
+        </h2>
+
+        <p style="
+            margin: 0;
+            font-size: 17px;
+            line-height: 1.6;
+            text-align: left;
+        ">
+            {description}
+        </p>
+    </div>
+    """
+
+    if show_plot:
+        display(HTML(html))
+
+    if show_text_in_pdf and pdf is not None:
+        clean_description = plain_text(description)
+        clean_title = plain_text(title)
+
+        # An auto return for title and description
+        wrapped_title = textwrap.fill(
+            clean_title,
+            width=75,
+            break_long_words=False,
+            break_on_hyphens=False
+        )
+
+        wrapped_description = textwrap.fill( clean_description,
+                                            width=105,
+                                            break_long_words=False,
+                                            break_on_hyphens=False
+                                        )
+
+        # A4 landscape
+        fig = plt.figure(figsize=(11.69, 8.27))
+
+        # centered title
+        fig.text( 0.5, 0.91,
+                wrapped_title,
+                ha="center",
+                va="top",
+                fontsize=19,
+                fontweight="bold",
+                family="DejaVu Sans",
+                linespacing=1.3
+            )
+
+        # Description with margins 
+        # The rows are algnment to a sx
+        fig.text( 0.12, 0.76,
+                    wrapped_description,
+                    ha="left",
+                    va="top",
+                    fontsize=13,
+                    linespacing=1.5,
+                    family="DejaVu Sans"
+                )
+
+        try:
+            pdf.savefig(fig)
+        finally:
+            plt.close(fig)
+
 
 def section_display_content( title,
                             content_html="",
@@ -450,6 +546,11 @@ def save_fig(fig,
          Codespace (IN_NOTEBOOK=False)
          return None to avoid print(Figure size)
     """
+    import warnings
+
+
+
+
     # converting to Path because it can pass anyway str or Path
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -462,8 +563,10 @@ def save_fig(fig,
                 pdf.savefig(fig, bbox_inches="tight")
 
             if show_plot:
-                plt.show()
-                 
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore")
+                    plt.show()
+                    
     finally:
         plt.close(fig)
     

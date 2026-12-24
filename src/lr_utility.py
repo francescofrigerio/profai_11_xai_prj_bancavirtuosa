@@ -12,7 +12,7 @@ def force_cpu_runtime(logger=None):
     os.environ["CUDA_VISIBLE_DEVICES"] = ""
     still = torch.cuda.is_available()
     if logger:
-        logger.info("GPU visible after force_cpu_runtime: %s (phase 4 uses only numpy/sklearn)", still)
+        logger.debug("GPU visible after force_cpu_runtime: %s (phase 4 uses only numpy/sklearn)", still)
     return torch.device("cpu")
 
 def mcnemar_exact(y, p_lr, p_cnn):

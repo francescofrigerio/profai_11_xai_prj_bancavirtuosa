@@ -2190,15 +2190,6 @@ def plot_ig_completeness_errors(cfg,
     finally:
         plt.close(fig)
 
-    # summary = (result_df.groupby(["group", "target"])["error"]
-    #            .agg(count="count", mean="mean", median="median", std="std",
-    #                 q1=lambda x: x.quantile(0.25),
-    #                 q3=lambda x: x.quantile(0.75),
-    #                 max="max",
-    #                 n_over=lambda x: int((x > threshold).sum()))
-    #            .reset_index())
-    # summary["IQR"] = summary["q3"] - summary["q1"]
-
     summary = ( result_df.groupby(["group", "target"])["error"]
                         .agg(
                             count="count",

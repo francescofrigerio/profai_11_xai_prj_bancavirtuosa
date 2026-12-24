@@ -1165,7 +1165,7 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path) -> None:
         results["total_seconds"] = time.time() - t_start
 
     (out_path / "phase4_results.json").write_text(json.dumps(to_python(results), indent=2), encoding="utf-8")
-    logger.info("Fase 4 completata in %.0fs", results["total_seconds"])
+    logger.debug("Fase 4 completata in %.0fs", results["total_seconds"])
     return results
 
 def phase_3_xai( cfg,

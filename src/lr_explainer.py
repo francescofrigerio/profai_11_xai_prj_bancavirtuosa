@@ -355,7 +355,6 @@ class LRExplainer:
                         )
 
             fig.suptitle("Logistic Regression - Coefficient maps")
-
             plt.tight_layout()
 
             if save_path is not None:
