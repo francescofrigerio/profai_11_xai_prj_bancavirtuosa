@@ -8,16 +8,16 @@ COMPITO : Introduzione generale alle tecniche XAI utilizzate
 
 GRAD CAM , OCCLUSION , LIME ,  SHAP , INTEGRATED GRADIENCE , REGRESSIONE LOGISTICA
 
-5. analisi della localizzazione delle spiegazioni;
-
-3) Parametrizzazione della maschera.
-La sensibilità della copertura indica che la sogliaA tra 0.1 e 0.2 ha un effetto limitato, 
+1. Analisi della localizzazione delle spiegazioni Parametrizzazione della maschera.
+La sensibilità della copertura indica che la soglia tra 0.1 e 0.2 ha un effetto limitato, 
 mentre una dilation pari a 1 amplia sensibilmente le regioni selezionate. 
 
-Si potrebbe adottare quindi threshold=0.1 e dilation=1 come configurazione operativa quando si desidera includere un margine attorno al tratto; 
-la scelta non è interpretata come ottimale in assoluto e le conclusioni sono limitate ai gruppi e alle immagini analizzati.
+E' stata adottata threshold=0.1 e dilation=1 come configurazione operativa 
+perchè si desidera includere un margine attorno al tratto; 
+la scelta non è interpretata come ottimale in assoluto e le conclusioni sono limitate ai gruppi e alle immagini analizzate.
 
-Se invece l'obiettivo è mantenere maschere strette, la configurazione iniziale threshold=0.1, dilation=0 resta difendibile: le mask image mostrano 
+Se invece l'obiettivo è mantenere maschere strette, la configurazione iniziale threshold=0.1, dilation=0 è stata modificata
+con dilation=1 perchè le mask image mostrano 
 che la soglia cambia poco la copertura, mentre è la dilation a determinare la differenza sostanziale.
 
 7)  Quanto è migliore la tecnica rispetto a una selezione casuale ? del_gain
