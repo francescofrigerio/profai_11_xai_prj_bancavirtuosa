@@ -802,22 +802,24 @@ def analysis_3_xai(cfg,
     dataset_org = dataset_dict["trainval"]
     val_loader_cnn = loaders_dict["cnn"]["val"]
     image_to_show, label_to_show = dataset_org[id_image]
-    logger.info(f"label_to_show {label_to_show} image_to_show {image_to_show} ")
-
+    logger.info(f"label_to_show {label_to_show} image_to_show {image_to_show} {cfg.XAI_IMAGES_FOR_CLASS} ")
+    # load all images for botk_ko group
     list_images = load_images_by_class(logger, out_path / f"images_both_ko.json",
                                         n_images_for_class=cfg.XAI_IMAGES_FOR_CLASS)
     item = list_images[label_to_show]
     
     dataset = val_loader_cnn.dataset
-    image_to_check, label_to_check = dataset[id_image]
-    logger.info(f"label_to_show{label_to_show} label_to_show {label_to_check}")
+    #image_to_check, label_to_check = dataset[id_image]
+    #logger.info(f"label_to_show{label_to_show} label_to_show {label_to_check}")
     
     idx_to_pos = dataset.idx_dataset_position()
     org_idx = item["id_dataset"]
     if org_idx not in idx_to_pos:
         raise KeyError(f"id_dataset {org_idx} not in this split")
     position = idx_to_pos[org_idx]
-    
+
+    logger.info(f"position {position} ")
+    logger.info(f"org_idx {org_idx}")
     # get X and y for the current image
     input_image, input_label, idx = dataset[position]
     assert idx == org_idx
