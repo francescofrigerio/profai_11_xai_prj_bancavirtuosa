@@ -1048,115 +1048,6 @@ def compare_3_xai(cfg,
       
     return 
 
-
-def phase_4_explain_by_design_old(cfg,
-                            logger,
-                            inp_path,
-                            out_path ) -> None :
-    """
-        This is the last run.
-        usign Lr as intepretable by design model
-    """
-
-    metrics = {}
-
-    if not cfg.FLAG_PHASE4_EXPLAIN_BY_DESIGN_ACTION:
-        logger.warning(f"WARNING: PHASE2 EXPLAIN BY DESIGN ACTION DISABLED!! ")
-        return
-        
-    with PdfPages(Path(cfg.OUTPUT_DIR) / "4_explain_by_design.pdf") as pdf_report:
-               
-        t_start = time.time()
-    
-        logger.debug(f"Fase 4 Output dir: {cfg.OUTPUT_DIR}")
-
-        section_display_title("FASE 4 : LR COME MODELLO SPIEGABILE PER COSTRUZIONE", 
-                                    description="Caricamento del dataset e addestramento del modello. ",
-                                    pdf=pdf_report,
-                                    show_plot=True, 
-                                    show_text_in_pdf=True)
-        
-        device, warning = get_device(cfg)
-        if warning:
-             logger.debug(f"WARNING: {warning}")
-    
-        _ , loaders_dict , _ = load_datasets()
-    
-        # Load tensor for train and test baseline
-        train_loader_lr = loaders_dict["lr"]["train"]
-        val_loader_lr = loaders_dict["lr"]["val"]
-        test_loader_lr = loaders_dict["lr"]["test"]
-    
-        # Load tensor for train and test cnn
-        train_loader_cnn = loaders_dict["cnn"]["train"]
-        val_loader_cnn = loaders_dict["cnn"]["val"]
-        test_loader_cnn = loaders_dict["cnn"]["test"]
-
-        X_train_lr , y_train_lr , _  = data_to_input_lr(train_loader_lr,1, 
-                                                    cfg.IMAGE_SIZE, 
-                                                    cfg.IMAGE_SIZE)
-        X_val_lr , y_val_lr , idx_val_lr = data_to_input_lr(val_loader_lr,1, 
-                                               cfg.IMAGE_SIZE, 
-                                               cfg.IMAGE_SIZE)
-        
-        X_test_lr , y_test_lr , idx_test = data_to_input_lr(test_loader_lr,1, 
-                                                 cfg.IMAGE_SIZE, 
-                                                 cfg.IMAGE_SIZE)
-    
-        # Logistic regression (train indices only)
-        lr = fit_explainer(X_train_lr, y_train_lr, X_val_lr, y_val_lr,cfg,logger)
-
-        # run reproducibility check
-        repro_results = lr.check_reproducibility(X_train_lr, y_train_lr, cfg)
-        if not all(repro_results.values()):
-            failed_checks = [key for key, value in repro_results.items() if not value]
-            raise RuntimeError(f"Attenzione: test di riproducibilità fallito! {failed_checks}")
-        
-        logger.debug("Test di riproducibilità superato con successo!")
-    
-        y_pred_val_lr = lr.predict(X_val_lr)
-        val_accuracy_lr = accuracy(y_val_lr,y_pred_val_lr)
-
-        y_pred_test_lr = lr.predict(X_test_lr)
-        test_accuracy_lr = accuracy(y_test_lr, y_pred_test_lr)
-
-        logger.debug(f"Val Accuracy (Logistic Regression): {val_accuracy_lr}")
-        logger.debug(f"Test Accuracy (Logistic Regression): {test_accuracy_lr}")
-
-        section_display_title("FASE 4 : LR COME MODELLO SPIEGABILE PER COSTRUZIONE", 
-                            description="Verifica i coefficienti del modello e spiega il suo comportamento ",
-                            pdf=pdf_report,
-                            show_plot=True, 
-                            show_text_in_pdf=True)
-        
-        lr.plot_logistic_graph(cfg, 
-                                save_path = Path(cfg.OUTPUT_DIR) / "phase0_lr_global_maps.png",
-                                pdf=pdf_report,
-                                show_plot=True)
-
-        # Personalizzare per la LR e mettere nella classe
-        plot_predict_info(y_test_lr, 
-                          y_pred_test_lr,
-                          "CLASSIFIER LR ON MNIST DATASET " , 
-                          "TEST",
-                          cfg,
-                          "lr",
-                          save_path = Path(cfg.OUTPUT_DIR) / "confusion_matrix_lr_fase4.png",
-                          pdf=pdf_report,
-                          show_plot=True) 
-
-        lr.plot_coefficients(cfg.OUTPUT_DIR / "explain_coefficients_lr.png",
-                                pdf=pdf_report,
-                                show_plot=True) 
-
-        section_display_title("FASE 4 : QUALE MODELLO CONVIENE USARE PER CLASSIFICARE LE IMMAGINI DEL MNIST ? ", 
-                                description=" Commento ai risultati Confronto con la CNN per tempi e prestazioni ",
-                                pdf=pdf_report,
-                                show_plot=True, 
-                                show_text_in_pdf=True)  
-
-    return
-
 def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained ) -> None:
     """
         LR as an interpretable-by-design model:
@@ -1278,7 +1169,7 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
         results["total_seconds"] = time.time() - t_start
 
     (out_path / "phase4_results.json").write_text(json.dumps(to_python(results), indent=2), encoding="utf-8")
-    logger.info("Fase 4 completata in %.0fs", results["total_seconds"])
+    logger.info("Fase 4 completata in %.0fs", format_duration(results["total_seconds"]))
     return results
 
 def phase_3_xai( cfg,
@@ -1643,19 +1534,19 @@ def main(cfg=CONFIG, logger=LOGGER):
     t_end_1 , t_end_2 , t_end_3 , t_end_4 = 0 , 0 , 0 , 0
     if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_1 ):                          
         t_end_1 = phase_1_train(cfg, logger, out, flag_pretrained)
-        logger.info("BancaVirtuosa Xai Fase 1 completata in %.0fs",t_end_1 )
+        logger.info("BancaVirtuosa Xai Fase 1 completata in %.0fs",format_duration(t_end_1) )
       
     if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_2 ):
         t_end_2 = phase_2_xai(cfg, logger, inp, out , flag_pretrained)
-        logger.info("BancaVirtuosa Xai Fase 2 completata in %.0fs",t_end_2 )
+        logger.info("BancaVirtuosa Xai Fase 2 completata in %.0fs",format_duration(t_end_2) )
 
     if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_3 ): 
         t_end_3 = phase_3_xai(cfg, logger, inp , out , flag_pretrained)
-        logger.info("BancaVirtuosa Xai Fase 3 completata in %.0fs",t_end_3 )
+        logger.info("BancaVirtuosa Xai Fase 3 completata in %.0fs",format_duration(t_end_3) )
         
     if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_4 ):
         t_end_4 = phase_4_explain_by_design(cfg, logger, inp , out , flag_pretrained) 
-        logger.info("BancaVirtuosa Xai Fase 4 completata in %.0fs",t_end_4 ) 
+        logger.info("BancaVirtuosa Xai Fase 4 completata in %.0fs",format_duration(t_end_4) ) 
 
     pdf_report_merge_file( phase3_path=Path(cfg.OUTPUT_DIR) / "3_summary_report.pdf",
                             phase4_path=Path(cfg.OUTPUT_DIR) / "4_summary_report.pdf",
@@ -1663,11 +1554,11 @@ def main(cfg=CONFIG, logger=LOGGER):
                             )
     
     if flag_phase_to_run == cfg.RUN_PHASE:
-        logger.info("Fase 1 completata in %.0fs",t_end_1 )
-        logger.info("Fase 2 completata in %.0fs",t_end_2 )
-        logger.info("Fase 3 completata in %.0fs",t_end_3 )
-        logger.info("Fase 4 completata in %.0fs",t_end_4 ) 
-        logger.info("BancaVirtuosa Xai Terminato con successo in %.0fs" , t_end_1 + t_end_2 + t_end_3 + t_end_4)
+        logger.info("Fase 1 completata in %.0fs",format_duration(t_end_1) )
+        logger.info("Fase 2 completata in %.0fs",format_duration(t_end_2) )
+        logger.info("Fase 3 completata in %.0fs",format_duration(t_end_3) )
+        logger.info("Fase 4 completata in %.0fs",format_duration(t_end_4) ) 
+        logger.info("BancaVirtuosa Xai Terminato con successo " )
   
 if __name__ == "__main__":
     main()
