@@ -1161,7 +1161,7 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
     """
     if not cfg.FLAG_PHASE4_EXPLAIN_BY_DESIGN_ACTION:
         logger.warning("WARNING: PHASE4 EXPLAIN BY DESIGN ACTION DISABLED!!")
-        return None
+        return 
 
     out_path = Path(out_path)
     out_path.mkdir(parents=True, exist_ok=True)
@@ -1293,7 +1293,7 @@ def phase_3_xai( cfg,
             logger.warning(f"WARNING: PHASE3 ANALYSIS ACTION DISABLED!! ")  
         if not cfg.FLAG_PHASE3_COMPARE_ACTION:
             logger.warning(f"WARNING: PHASE3 COMPARE ACTION DISABLED!! ") 
-        return 
+        return 0
       
     with PdfPages(Path(cfg.OUTPUT_DIR) / "3_summary_report.pdf") as pdf_report:
 
@@ -1340,7 +1340,7 @@ def phase_2_xai( cfg,
     
     if not cfg.FLAG_PHASE2_GENERATE_ACTION:
         logger.warning(f"WARNING: PHASE2 GENERATE ACTION DISABLED!! ")
-        return 
+        return 0
         
     with PdfPages(Path(cfg.OUTPUT_DIR) / "2_generate_xai.pdf") as pdf_report:
 
@@ -1376,7 +1376,7 @@ def phase_1_train(cfg,
 
     if not cfg.FLAG_PHASE1_TRAINING_ACTION:
         logger.warning(f"WARNING: PHASE1 TRAINING ACTION DISABLED!! ")
-        return metrics
+        return 0
 
     with PdfPages(Path(cfg.OUTPUT_DIR) / "1_train_cnn_lr.pdf") as pdf_report:
     
@@ -1633,6 +1633,7 @@ def main(cfg=CONFIG, logger=LOGGER):
     out.mkdir(parents=True, exist_ok=True)
 
     # here we test which phase to execute 
+    t_end_1 , t_end_2 , t_end_3 , t_end_4 = 0 , 0 , 0 , 0
     if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_1 ):                          
         t_end_1 = phase_1_train(cfg, logger, out, flag_pretrained)
       
