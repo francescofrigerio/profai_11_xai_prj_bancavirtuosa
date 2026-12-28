@@ -1271,7 +1271,7 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
         results["total_seconds"] = time.time() - t_start
 
     (out_path / "phase4_results.json").write_text(json.dumps(to_python(results), indent=2), encoding="utf-8")
-    logger.debug("Fase 4 completata in %.0fs", results["total_seconds"])
+    logger.info("Fase 4 completata in %.0fs", results["total_seconds"])
     return results
 
 def phase_3_xai( cfg,
@@ -1296,7 +1296,9 @@ def phase_3_xai( cfg,
         return 
       
     with PdfPages(Path(cfg.OUTPUT_DIR) / "3_summary_report.pdf") as pdf_report:
-    
+
+        t_start = time.time()
+        
         pdf_report_phase3_header(cfg,logger,inp_path,pdf_report)   
         x_data , y_data , idx_val , dataloader_lr = None , None , None , None
                      
@@ -1307,6 +1309,11 @@ def phase_3_xai( cfg,
             compare_3_xai(cfg,logger,out_path,x_data,idx_val,pdf_report)
          
         pdf_report_phase3_footer(cfg,logger,inp_path,pdf_report)
+
+        t_end = time.perf_counter() - t_start
+        logger.info("Fase 3 completata in %.0fs", t_end)
+    
+    return t_end
 
 
             
@@ -1347,10 +1354,12 @@ def phase_2_xai( cfg,
         selected_images , position_images  = {} , []
         if cfg.FLAG_PHASE2_INSPECT_ACTION: 
             selected_images , position_images = inspect_2_xai( cfg, x_data,y_data,idx_val) 
-        
-         
-       
-       
+
+        t_end = time.perf_counter() - t_start
+        logger.info("Fase 2 completata in %.0fs",t_end )
+
+    return t_end
+            
 def phase_1_train(cfg,
                 logger,
                 out_path,
@@ -1561,9 +1570,10 @@ def phase_1_train(cfg,
                   f"F1 {metrics['lr']['test_macro_f1']:.4f} | {train_sec_lr * 1000:.3f} ms time total training")
             
         logger.debug(f"gap on test: {gap * 100:.2f} points | quadrants: {q}")
-        # print(f"checkpoint: {info_cnn['path']}\n | total {time.time() - t_start:.0f}s")
-        logger.debug(f"checkpoint: {info_cnn['path']}\n | total {time.perf_counter() - t_start:.0f}s")
-        return metrics
+        t_end = time.perf_counter() - t_start
+        logger.info("Fase 1 completata in %.0fs",t_end )
+
+        return t_end
 
 def main(cfg=CONFIG, logger=LOGGER):
     """
@@ -1624,18 +1634,22 @@ def main(cfg=CONFIG, logger=LOGGER):
 
     # here we test which phase to execute 
     if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_1 ):                          
-        phase_1_train(cfg, logger, out, flag_pretrained)
+        t_end_1 = phase_1_train(cfg, logger, out, flag_pretrained)
       
     if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_2 ):
-        phase_2_xai(cfg, logger, inp, out , flag_pretrained)
+        t_end_2 = phase_2_xai(cfg, logger, inp, out , flag_pretrained)
 
     if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_3 ): 
-        phase_3_xai(cfg, logger, inp , out , flag_pretrained)
+        t_end_3 = phase_3_xai(cfg, logger, inp , out , flag_pretrained)
         
     if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_4 ):
-        phase_4_explain_by_design(cfg, logger, inp , out , flag_pretrained) 
-        
-    logger.info("Programma Terminato con successo")
+        t_end_4 = phase_4_explain_by_design(cfg, logger, inp , out , flag_pretrained) 
+
+    logger.info("Fase 1 completata in %.0fs",t_end_1 )
+    logger.info("Fase 2 completata in %.0fs",t_end_2 )
+    logger.info("Fase 3 completata in %.0fs",t_end_3 )
+    logger.info("Fase 4 completata in %.0fs",t_end_4 ) 
+    logger.info("BancaVirtuosa Xai Terminato con successo in %.0fs" , t_end_1 + t_end_2 + t_end_3 + t_end_4)
 
 if __name__ == "__main__":
     main()

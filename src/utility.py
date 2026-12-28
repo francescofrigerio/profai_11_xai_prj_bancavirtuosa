@@ -765,7 +765,8 @@ def verify_output_files_exist(out_path: Path, cfg) -> bool:
 def print_inspect_function(logger,f_imported_defined):
     """
         logger.debug("Funzione: %s", make_gradcam_callback)
-        logger.debug("Modulo: %s", make_gradcam_callback.__module__)logger.info("File: %s", inspect.getfile(make_gradcam_callback))
+        logger.debug("Modulo: %s", make_gradcam_callback.__module__)
+        logger.info("File: %s", inspect.getfile(make_gradcam_callback))
         logger.debug("Firma: %s", inspect.signature(make_gradcam_callback))
         logger.debug("Sorgente make_gradcam_callback:\n%s",inspect.getsource(make_gradcam_callback))    
     """
