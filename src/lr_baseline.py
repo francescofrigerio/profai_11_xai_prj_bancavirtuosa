@@ -128,7 +128,7 @@ class LRBaseline:
             logger.info(f"[WARN] {tag_diag}: validation accuracy {acc:.4f} "
                         f"(expected ~0.92, range {low}-{high})"
                        )
-        # Classi
+        # Classes
         if self.diagnostics["classes_ok"]:
             logger.debug(f"[OK] {tag_diag}: classes_ == 0..9 (coefficient rows aligned)")
         else:

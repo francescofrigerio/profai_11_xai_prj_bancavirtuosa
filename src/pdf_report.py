@@ -118,6 +118,12 @@ rpt_phase3_sections_analysis = {
                         "La soglia 0,05 è stata usata come criterio operativo per segnalare gli errori relativi più elevati, non come limite universale. \n\n"
                         "Risultato: I casi con errore elevato, in particolare quello con valore circa 3,14, \n\n"
                         "sono stati interpretati con cautela, poiché l’errore è relativo e può risentire di una differenza di logit al denominatore molto piccola \n\n"
+
+                        "E' stata identificata l’immagine 1222, appartenente al gruppo both_ko, perchè presenta un errore relativo di completeness elevato (3.14) per il target vero 5. \n\n"
+                        "Il delta tra logit dell’immagine e della baseline è piccolo e i risultati variano al cambiare del numero di step IG (200, 400 e 800);\n\n"
+                        "il caso viene quindi discusso come osservazione sensibile alla discretizzazione, non come prova di un errore nel dato.\n\n"
+                         "L’immagine è mantenuta nel dataset poiché non è stata riscontrata una ragione indipendente per escluderla.\n\n "
+
         )
     }
 }

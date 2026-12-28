@@ -863,11 +863,11 @@ def analysis_3_xai(cfg,
     else:
         raise ValueError(f"Checkpoint Not exists {path}")
             
-    logger.info(f"saved model: {type(saved)})  ")
+    logger.debug(f"saved model: {type(saved)})  ")
         
     action, reason = resolve_mode(cfg,flag_pretrained, saved is not None)
         
-    logger.info(f"MODE: {action} ({reason})  ")
+    logger.debug(f"MODE: {action} ({reason})  ")
     if action != "load":
         raise ValueError(f"in fase 4 solo MODE: {action}")
         

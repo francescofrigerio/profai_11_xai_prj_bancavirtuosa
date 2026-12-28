@@ -357,6 +357,7 @@ def plot_deletion_curves( metrics,
             fig.tight_layout()
 
             if path is not None:
+                # never on the report
                 fig.savefig(path, dpi=150, bbox_inches="tight")
                 
             if show_plot:
@@ -1463,6 +1464,10 @@ def plot_masks_for_image (  json_path,
                      show_plot=show_plot,
                      dpi=150, 
                      bbox_inches="tight")
+        else:
+            if show_plot:
+                plt.show()
+
 
         # plt.show()
         if show_text_in_pdf and pdf is not None:

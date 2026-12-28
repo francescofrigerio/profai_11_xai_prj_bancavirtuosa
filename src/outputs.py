@@ -421,11 +421,6 @@ def section_display_title( title,
             break_on_hyphens=False
         )
 
-        # wrapped_description = textwrap.fill( clean_description,
-        #                                     width=105,
-        #                                     break_long_words=False,
-        #                                     break_on_hyphens=False
-        #                                 )
         wrapped_description = "\n".join(textwrap.fill( line,
                                                     width=105,
                                                     break_long_words=False,
