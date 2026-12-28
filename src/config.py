@@ -39,9 +39,9 @@ class ConfigConstantsDefault:
     RUN_PHASE_4: int = 4  # lr as model interpretable by design
     
     IN_NOTEBOOK = "ipykernel" in sys.modules
-    FLAG_PHASE1_TRAINING_ACTION: bool = False # True in prod
+    FLAG_PHASE1_TRAINING_ACTION: bool = True # True in prod
     
-    FLAG_PHASE2_GENERATE_ACTION: bool = False # True in prod
+    FLAG_PHASE2_GENERATE_ACTION: bool = True # True in prod
     FLAG_PHASE2_INSPECT_ACTION: bool = False # False in prod 
     
     FLAG_PHASE3_ANALYSIS_ACTION: bool = True # True in prod
@@ -110,7 +110,7 @@ class ConfigConstantsDefault:
 
     # XAI techniques
     # LIME and SHAP always use the reference packages `lime` and `shap` (E24): no backend switch.
-    IG_STEPS: int = 800 # or 400
+    IG_STEPS: int = 200 # or 400
     IG_BATCH_SIZE : int = 50 
     IG_BASELINE_BLUR: bool = True # if false it will be baseline black               
     OCCLUSION_WINDOW: int = 16
