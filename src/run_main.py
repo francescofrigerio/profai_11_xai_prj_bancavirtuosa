@@ -813,6 +813,9 @@ def analysis_3_xai(cfg,
     #logger.info(f"label_to_show{label_to_show} label_to_show {label_to_check}")
     
     idx_to_pos = dataset.idx_dataset_position()
+
+    logger.info(f" item {type(item)} {item} ")
+    raise ValueError("mi fermo x debug")
     org_idx = item["id_dataset"]
     if org_idx not in idx_to_pos:
         raise KeyError(f"id_dataset {org_idx} not in this split")
