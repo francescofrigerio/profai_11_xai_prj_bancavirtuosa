@@ -2399,7 +2399,7 @@ def plot_image_to_verify_outliers_ig( cfg,
                         cmap="coolwarm",
                         norm=TwoSlopeNorm(vmin=-max_abs, vcenter=0, vmax=max_abs),
                     )
-        axes[1].set_title(f"Integrated Gradients — {steps} step")
+        axes[1].set_title(f"Integrated Gradients — {cfg.IG_STEPS} step")
         axes[1].axis("off")
 
         fig.colorbar( plt.cm.ScalarMappable( norm=TwoSlopeNorm(vmin=-max_abs, vcenter=0, vmax=max_abs),
