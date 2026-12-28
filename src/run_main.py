@@ -73,7 +73,7 @@ from pdf_report import rpt_phase3_sections_analysis , check_report_section
 from pdf_report import rpt_phase3_sections_compare , rpt_phase2_sections_generate
 from utility import check_csv_vs_json_mask_sens
 
-from lr_utility import force_cpu_runtime , mcnemar_exact , deferral_curve,frac_needed
+from lr_utility import  mcnemar_exact , deferral_curve,frac_needed
 
 # Configuration Warnings 
 warnings.filterwarnings('ignore', category=UserWarning, message=".*pretrained.*")
@@ -788,8 +788,8 @@ def analysis_3_xai(cfg,
                                                          show_text_in_pdf=False
                                                          )
 
-    if ig_summary is not None:
-        print(ig_summary)
+    # if ig_summary is not None:
+    #    print(ig_summary)
 
     # start load data for single image
     id_image = 1222
@@ -815,8 +815,25 @@ def analysis_3_xai(cfg,
     idx_to_pos = dataset.idx_dataset_position()
 
     logger.info(f" item {type(item)} {item} ")
-    raise ValueError("mi fermo x debug")
-    org_idx = item["id_dataset"]
+    
+    # start find id=1222 on list of dict item with label_to_show
+    records = list_images.get(int(label_to_show), [])
+
+    matches = [ record for record in records
+                    if int(record["id_dataset"]) == id_image
+                ]
+
+    if len(matches) != 1:
+        candidate_ids = [record["id_dataset"] for record in records]
+        raise KeyError( f"Atteso un solo record con id_dataset={id_image}, "
+                        f"trovati {len(matches)}. ID disponibili per la classe "
+                        f"{label_to_show}: {candidate_ids}"
+                        )
+
+    item = matches[0]
+    # end find id=1222 on list of dict item with label_to_show
+    org_idx = int(item["id_dataset"])
+
     if org_idx not in idx_to_pos:
         raise KeyError(f"id_dataset {org_idx} not in this split")
     position = idx_to_pos[org_idx]
@@ -1150,7 +1167,7 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
 
     out_path = Path(out_path)
     out_path.mkdir(parents=True, exist_ok=True)
-    force_cpu_runtime(logger)
+    # force_cpu_runtime(logger)
     t_start = time.time()
     results = {}
 
