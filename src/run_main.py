@@ -799,9 +799,10 @@ def analysis_3_xai(cfg,
         logger.info(f"WARNING: {warning}")
 
     dataset_dict , loaders_dict , transform_cnn_dict = load_datasets()
+    dataset_org = dataset_dict["trainval"]
     val_loader_cnn = loaders_dict["cnn"]["val"]
-    image_to_show, label_to_show = dataset_dict[id_image]
-    # logger.info(f"image_to_show {image_to_show} label_to_show {label_to_show}")
+    image_to_show, label_to_show = dataset_org[id_image]
+    logger.info(f"label_to_show {label_to_show} image_to_show {image_to_show} ")
 
     list_images = load_images_by_class(logger, out_path / f"images_both_ko.json",
                                         n_images_for_class=cfg.XAI_IMAGES_FOR_CLASS)
