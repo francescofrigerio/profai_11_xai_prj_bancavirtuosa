@@ -1155,6 +1155,8 @@ def phase_4_explain_by_design_old(cfg,
                                 show_plot=True, 
                                 show_text_in_pdf=True)  
 
+    return
+
 def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained ) -> None:
     """
         LR as an interpretable-by-design model:
@@ -1167,7 +1169,7 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
 
     out_path = Path(out_path)
     out_path.mkdir(parents=True, exist_ok=True)
-    # force_cpu_runtime(logger)
+    
     t_start = time.time()
     results = {}
 
