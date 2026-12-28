@@ -788,33 +788,31 @@ def analysis_3_xai(cfg,
                                                          show_text_in_pdf=False
                                                          )
 
-    # if ig_summary is not None:
-    #    print(ig_summary)
+    if ig_summary is not None:
+        print(ig_summary)
 
     # start load data for single image
     id_image = 1222
 
     device , warning = get_device(cfg)
     if warning:
-        logger.info(f"WARNING: {warning}")
+        logger.debug(f"WARNING: {warning}")
 
     dataset_dict , loaders_dict , transform_cnn_dict = load_datasets()
     dataset_org = dataset_dict["trainval"]
     val_loader_cnn = loaders_dict["cnn"]["val"]
     image_to_show, label_to_show = dataset_org[id_image]
-    logger.info(f"label_to_show {label_to_show} image_to_show {image_to_show} {cfg.XAI_IMAGES_FOR_CLASS} ")
+    logger.debug(f"label_to_show {label_to_show} image_to_show {image_to_show} {cfg.XAI_IMAGES_FOR_CLASS} ")
     # load all images for botk_ko group
     list_images = load_images_by_class(logger, out_path / f"images_both_ko.json",
                                         n_images_for_class=cfg.XAI_IMAGES_FOR_CLASS)
     item = list_images[label_to_show]
     
     dataset = val_loader_cnn.dataset
-    #image_to_check, label_to_check = dataset[id_image]
-    #logger.info(f"label_to_show{label_to_show} label_to_show {label_to_check}")
     
     idx_to_pos = dataset.idx_dataset_position()
 
-    logger.info(f" item {type(item)} {item} ")
+    logger.debug(f" item {type(item)} {item} ")
     
     # start find id=1222 on list of dict item with label_to_show
     records = list_images.get(int(label_to_show), [])
@@ -838,14 +836,14 @@ def analysis_3_xai(cfg,
         raise KeyError(f"id_dataset {org_idx} not in this split")
     position = idx_to_pos[org_idx]
 
-    logger.info(f"position {position} ")
-    logger.info(f"org_idx {org_idx}")
+    logger.debug(f"position {position} ")
+    logger.debug(f"org_idx {org_idx}")
     # get X and y for the current image
     input_image, input_label, idx = dataset[position]
     assert idx == org_idx
 
     # check the target class on record selected
-    logger.info(f"label_to_show{input_label} label_to_show {label_to_show}")
+    logger.debug(f"label_to_show{input_label} label_to_show {label_to_show}")
     assert int(input_label) == int(label_to_show)
 
     # add the batch dimension to the image

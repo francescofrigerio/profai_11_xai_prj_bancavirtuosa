@@ -110,7 +110,7 @@ class ConfigConstantsDefault:
 
     # XAI techniques
     # LIME and SHAP always use the reference packages `lime` and `shap` (E24): no backend switch.
-    IG_STEPS: int = 200 # or 400
+    IG_STEPS: int = 400 # or 400
     IG_BATCH_SIZE : int = 50 
     IG_BASELINE_BLUR: bool = True # if false it will be baseline black               
     OCCLUSION_WINDOW: int = 16

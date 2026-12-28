@@ -294,7 +294,15 @@ def plot_maps_grid(rows, target_key, names, cfg, X_data, title, path, logger, ma
 
 
 
-def plot_deletion_curves( metrics, meta, fractions, path=None, logger=None, group=None,target=None,index=None,show_plot=False):
+def plot_deletion_curves( metrics, 
+                          meta, 
+                          fractions, 
+                          path=None, 
+                          logger=None, 
+                          group=None,
+                          target=None,
+                          index=None,
+                          show_plot=False):
     """
         This function prepares a curve data for a sample and view it under flag condition.
     """
