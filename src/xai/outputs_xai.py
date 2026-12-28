@@ -2411,7 +2411,7 @@ def plot_image_to_verify_outliers_ig( cfg,
                         label="Attribuzione con segno",
                     )
 
-        fig.suptitle(f"Indice: {index} | target: {target} | step IG: {steps}",
+        fig.suptitle(f"Indice: {index} | target: {target} | step IG: {cfg.IG_STEPS}",
                     fontsize=13, fontweight="bold")
         
         # plt.tight_layout()
@@ -2427,11 +2427,11 @@ def plot_image_to_verify_outliers_ig( cfg,
                     
         if show_text_in_pdf and pdf is not None:
             text_to_pdf_page( pdf,
-                                title=f"Outlier Integrated Gradicence index {index} target {target} step {steps}",
+                                title=f"Outlier Integrated Gradicence index {index} target {target} step {cfg.IG_STEPS}",
                                 text="COMMENTO DEL GRAFICO",show_plot=False)
                     
 
-        print(f"Indice: {index} | target: {target} | step IG: {steps}")
+        print(f"Indice: {index} | target: {target} | step IG: {cfg.IG_STEPS}")
         print(f"Delta logit rispetto alla baseline: {meta['f_x_minus_f_baseline']:.6f}")
         print(f"Somma attribuzioni IG: {ig_sum:.6f}")
         print(f"Residuo assoluto: {meta['residual_abs']:.6f}")
