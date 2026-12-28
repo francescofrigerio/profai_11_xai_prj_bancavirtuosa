@@ -1163,15 +1163,18 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
         exactness of the explanation, costs, comparison with the CNN on the TEST set,
         where the LR makes mistakes. Runs on CPU only.
     """
+
+    results = {}
+    
     if not cfg.FLAG_PHASE4_EXPLAIN_BY_DESIGN_ACTION:
         logger.warning("WARNING: PHASE4 EXPLAIN BY DESIGN ACTION DISABLED!!")
-        return 
+        return results
 
     out_path = Path(out_path)
     out_path.mkdir(parents=True, exist_ok=True)
     
     t_start = time.time()
-    results = {}
+    
 
     with PdfPages(out_path / "4_explain_by_design.pdf") as pdf_report:
     
