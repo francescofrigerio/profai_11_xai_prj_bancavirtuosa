@@ -2335,8 +2335,8 @@ def plot_image_to_verify_outliers_ig( cfg,
         - the original/preprocessed image for visualization;
         - the IG map with positive and negative values.
 
-        image_to_show must be the image corresponding to `input_img`,
-        in HxW, HxWx1, or HxWx3 format, with values ​​between 0 and 1.
+        image_to_show must be the image corresponding to input_img,
+        in HxW, HxWx1, or HxWx3 format, with values between 0 and 1.
     """
 
     # if index != 1222:

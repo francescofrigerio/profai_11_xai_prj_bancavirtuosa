@@ -793,6 +793,11 @@ def analysis_3_xai(cfg,
 
     # start load data for single image
     id_image = 1222
+
+    device , warning = get_device(cfg)
+    if warning:
+        logger.info(f"WARNING: {warning}")
+
     dataset_dict , loaders_dict , transform_cnn_dict = load_datasets()
     val_loader_cnn = loaders_dict["cnn"]["val"]
     image_to_show, label_to_show = dataset_dict[id_image]
@@ -829,9 +834,7 @@ def analysis_3_xai(cfg,
     path = Path(cfg.CHECKPOINT_PATH)
     logger.debug(f"Checkpoint path: {path}")
     logger.debug(f"Checkpoint exists: {path.exists()}")
-    device , warning = get_device(cfg)
-    if warning:
-        logger.debug(f"WARNING: {warning}")
+    
     
     if path.exists():
         # load saved model weights
