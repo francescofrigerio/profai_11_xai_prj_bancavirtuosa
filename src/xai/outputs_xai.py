@@ -2325,7 +2325,7 @@ def plot_image_to_verify_outliers_ig( cfg,
                                       save_path=None,
                                       target=5,
                                       index=1222,
-                                      steps=400,
+                                      # steps=400,
                                       pdf=None,
                                       show_plot=True, 
                                       show_text_in_pdf=False
@@ -2352,11 +2352,11 @@ def plot_image_to_verify_outliers_ig( cfg,
     target = int(target)
 
     # backup old ig_step parameters
-    old_steps = explainer.cfg.IG_STEPS
+    # old_steps = explainer.cfg.IG_STEPS
     was_training = explainer.model.training
 
     try:
-        explainer.cfg.IG_STEPS = steps
+        # explainer.cfg.IG_STEPS = steps
         explainer.model.eval()
 
         # not use torch.no_grad(): here
@@ -2368,7 +2368,7 @@ def plot_image_to_verify_outliers_ig( cfg,
         ig_sum = explainer.last_sum
 
     finally:
-        explainer.cfg.IG_STEPS = old_steps
+        # explainer.cfg.IG_STEPS = old_steps
         explainer.model.train(was_training)
 
     image = np.asarray(image_to_show)

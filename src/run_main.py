@@ -888,7 +888,7 @@ def analysis_3_xai(cfg,
                                       save_path=out_path / f"ig_verify_outliers_image.png",
                                       target=5,
                                       index=1222,
-                                      steps=400,
+                                      # steps=400,
                                       pdf=pdf_report,
                                       show_plot=True, 
                                       show_text_in_pdf=False
