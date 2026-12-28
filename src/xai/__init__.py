@@ -15,16 +15,21 @@ TECHNIQUE_NAMES = ("gradcam", "integrated_gradients", "occlusion", "saliency", "
 
 def build_technique(model, cfg, background=None, teqnique_name="integrated_gradients") -> dict:
     """
-        name -> Explainer, in a fixed order. 
+        teqnique_name -> Explainer 
         SHAP needs the background tensor. 
         Nothing is skipped silently: an unknown name or a missing background is an error.
+    
+        The builders approach using a lambda is a best (precise because the lambda 
+        defers instantiation until the function calls builders[name](). 
+        The other option is match / case (available from Python 3.10+).
     """
+    key = teqnique_name.strip().lower()
     unknown = None 
-    if teqnique_name not in TECHNIQUE_NAMES or teqnique_name "saliency":
-        unknown = teqnique_name   
+    if key not in TECHNIQUE_NAMES or key == "saliency":
+        unknown = key   
     if unknown:
         raise ValueError(f"Technique unknown; techniques available: {TECHNIQUE_NAMES}")
-    if unknown == "shap" in and background is None:
+    if key == "shap" and background is None:
         raise ValueError("SHAP needs background tensor (xai.shap_explainer.make_background)")
 
          
@@ -35,7 +40,12 @@ def build_technique(model, cfg, background=None, teqnique_name="integrated_gradi
                 "shap": lambda: ShapExplainer(model, cfg, background),
                 }
      
-    return builders[teqnique_name]
+    try:
+        builder = builders[key]
+    except KeyError as exc:
+        supported = ", ".join(sorted(builders))
+        raise ValueError(f"Explainer non supportato: {key!r}. Disponibili: {supported}") from exc
+    return builder()
 
 def build_techniques(model, cfg, background=None, names=TECHNIQUE_NAMES) -> dict:
     """

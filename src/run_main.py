@@ -16,6 +16,7 @@ import time
 import warnings
 import numpy as np
 import pandas as pd
+import torch
 
 # Conflict between colab and last numy version
 # where could ben substitide from np.trapezoid
@@ -40,7 +41,8 @@ from metrics import accuracy, confusion, macro_f1, quadrants
 from outputs import plot_predict_info , plot_quadrants_balance_info 
 from outputs import section_display_title  , to_python
 from outputs import normalize_json_records , text_to_pdf_page
-from training import get_device, get_trained_model , evaluate_model
+from training import get_device, get_trained_model , evaluate_model , resolve_mode
+from model import build_densenet
 
 from utility import create_and_save_images_lists , require , save_quadrant_balance_to_json
 from utility import select_thin_thick_examples ,select_thin_thick_from_maps_json 
@@ -107,7 +109,7 @@ def generate_2_xai( cfg,
                              )
     
     
-    device, warning = get_device(cfg)
+    device , warning = get_device(cfg)
     if warning:
         logger.debug(f"WARNING: {warning}")
     
@@ -480,7 +482,8 @@ def analysis_3_xai(cfg,
                    x_data=None,
                    idx_val_lr=None,
                    dataloader=None,
-                   pdf_report=None ):
+                   pdf_report=None,
+                   flag_pretrained = True ):
     """
           X_data = X_val_lr must be the same value of the function compare 2 xai
           In the next version we can modify both to pass argument instead of
@@ -788,8 +791,69 @@ def analysis_3_xai(cfg,
     if ig_summary is not None:
         print(ig_summary)
 
-    # ig_explainer = explain_ig()
-    # map_ig = ig_explainer.explain(input_img, target
+    # start load data for single image
+    id_image = 1222
+    dataset_dict , loaders_dict , transform_cnn_dict = load_datasets()
+    val_loader_cnn = loaders_dict["cnn"]["val"]
+    image_to_show, label_to_show = dataset_dict[id_image]
+    # logger.info(f"image_to_show {image_to_show} label_to_show {label_to_show}")
+
+    list_images = load_images_by_class(logger, out_path / f"images_both_ko.json",
+                                        n_images_for_class=cfg.XAI_IMAGES_FOR_CLASS)
+    item = list_images[label_to_show]
+    
+    dataset = val_loader_cnn.dataset
+    image_to_check, label_to_check = dataset[id_image]
+    logger.info(f"label_to_show{label_to_show} label_to_show {label_to_check}")
+    
+    idx_to_pos = dataset.idx_dataset_position()
+    org_idx = item["id_dataset"]
+    if org_idx not in idx_to_pos:
+        raise KeyError(f"id_dataset {org_idx} not in this split")
+    position = idx_to_pos[org_idx]
+    
+    # get X and y for the current image
+    input_image, input_label, idx = dataset[position]
+    assert idx == org_idx
+
+    # check the target class on record selected
+    logger.info(f"label_to_show{input_label} label_to_show {label_to_show}")
+    assert int(input_label) == int(label_to_show)
+
+    # add the batch dimension to the image
+    # from (3,H,W) to (1,3,H,W)
+    input_img = input_image.unsqueeze(0).to(device)
+    
+    # end load data for single image
+    # start load model
+    path = Path(cfg.CHECKPOINT_PATH)
+    logger.debug(f"Checkpoint path: {path}")
+    logger.debug(f"Checkpoint exists: {path.exists()}")
+    device , warning = get_device(cfg)
+    if warning:
+        logger.debug(f"WARNING: {warning}")
+    
+    if path.exists():
+        # load saved model weights
+        saved = torch.load(path, map_location=device, weights_only=False)
+    else:
+        raise ValueError(f"Checkpoint Not exists {path}")
+            
+    logger.info(f"saved model: {type(saved)})  ")
+        
+    action, reason = resolve_mode(cfg,flag_pretrained, saved is not None)
+        
+    logger.info(f"MODE: {action} ({reason})  ")
+    if action != "load":
+        raise ValueError(f"in fase 4 solo MODE: {action}")
+        
+    model = build_densenet(cfg,logger)
+    model.load_state_dict(saved["state_dict"])
+        
+    model = model.to(device)
+    model.eval()
+    # end load model
+    
     ig_technique = build_technique(model, cfg, teqnique_name="integrated_gradients")
     plot_image_to_verify_outliers_ig( cfg,
                                       ig_technique,
@@ -1065,7 +1129,7 @@ def phase_4_explain_by_design_old(cfg,
                                 show_plot=True, 
                                 show_text_in_pdf=True)  
 
-def phase_4_explain_by_design(cfg, logger, inp_path, out_path) -> None:
+def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained ) -> None:
     """
         LR as an interpretable-by-design model:
         exactness of the explanation, costs, comparison with the CNN on the TEST set,
@@ -1189,7 +1253,8 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path) -> None:
 def phase_3_xai( cfg,
                  logger,
                  inp_path,
-                 out_path ) -> None :
+                 out_path,
+                 flag_pretrained ) -> None :
     """
          This function runs phase_3 as two steps
          1 - analysy compare metrics for group (valid for decision)
@@ -1212,7 +1277,7 @@ def phase_3_xai( cfg,
         x_data , y_data , idx_val , dataloader_lr = None , None , None , None
                      
         if cfg.FLAG_PHASE3_ANALYSIS_ACTION: # fix to True in prod
-            analysis_3_xai(cfg,logger,inp_path,out_path,x_data,idx_val,dataloader_lr,pdf_report)
+            analysis_3_xai(cfg,logger,inp_path,out_path,x_data,idx_val,dataloader_lr,pdf_report,flag_pretrained)
   
         if cfg.FLAG_PHASE3_COMPARE_ACTION: # fix to True in prod
             compare_3_xai(cfg,logger,out_path,x_data,idx_val,pdf_report)
@@ -1232,7 +1297,8 @@ def phase_3_xai( cfg,
 def phase_2_xai( cfg,
                  logger,
                  inp_path,
-                 out_path ) -> None :
+                 out_path ,
+                 flag_pretrained ) -> None :
     """
          This function runs phase_2 as two steps
          1 - generate and debug images with Xai ( not valid for decision)
@@ -1537,13 +1603,13 @@ def main(cfg=CONFIG, logger=LOGGER):
         phase_1_train(cfg, logger, out, flag_pretrained)
       
     if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_2 ):
-        phase_2_xai(cfg, logger, inp, out)
+        phase_2_xai(cfg, logger, inp, out , flag_pretrained)
 
     if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_3 ): 
-        phase_3_xai(cfg, logger, inp , out)
+        phase_3_xai(cfg, logger, inp , out , flag_pretrained)
         
     if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_4 ):
-        phase_4_explain_by_design(cfg, logger, inp , out) 
+        phase_4_explain_by_design(cfg, logger, inp , out , flag_pretrained) 
         
     logger.info("Programma Terminato con successo")
 
