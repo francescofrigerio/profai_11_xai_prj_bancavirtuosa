@@ -139,7 +139,6 @@ def make_gradcam_callback(cfg,
                 for row in (0, 1):
                     axes[row, i].axis("off")
 
-            # logger.info("End Callback Grad-CAM epoch: %d",epoch)
             if ( flag_test ):
                 fig.suptitle(f"Grad-CAM View Debug Test")
             else:

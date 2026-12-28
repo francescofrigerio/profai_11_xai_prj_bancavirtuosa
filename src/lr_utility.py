@@ -25,6 +25,7 @@ def mcnemar_exact(y, p_lr, p_cnn):
     n = b + c
     return {"both_ok": int((lr_ok & cnn_ok).sum()), "lr_only": b, "cnn_only": c,
             "both_ko": int((~lr_ok & ~cnn_ok).sum()),
+            "n": n ,
             "p_value": float(binomtest(b, n, 0.5).pvalue) if n else 1.0}
 
 

@@ -39,7 +39,7 @@ from utility import  load_images_by_class , read_text_for_html
 from logger import LOGGER
 from metrics import accuracy, confusion, macro_f1, quadrants  
 from outputs import plot_predict_info , plot_quadrants_balance_info 
-from outputs import section_display_title  , to_python
+from outputs import section_display_title  , to_python , format_duration
 from outputs import normalize_json_records , text_to_pdf_page
 from training import get_device, get_trained_model , evaluate_model , resolve_mode
 from model import build_densenet
@@ -68,12 +68,14 @@ from xai.metrics_xai import summarize_xai_comparisons , summarize_cnn_lr_compari
 from xai import build_techniques , build_technique
 from xai.shap_explainer import make_background
 
+from utility import check_csv_vs_json_mask_sens
+from lr_utility import  mcnemar_exact , deferral_curve,frac_needed
+
 from pdf_report import pdf_report_phase3_header , pdf_report_phase3_footer
 from pdf_report import rpt_phase3_sections_analysis , check_report_section
 from pdf_report import rpt_phase3_sections_compare , rpt_phase2_sections_generate
-from utility import check_csv_vs_json_mask_sens
+from pdf_report import pdf_report_merge_file , pdf_report_summary_table_page
 
-from lr_utility import  mcnemar_exact , deferral_curve,frac_needed
 
 # Configuration Warnings 
 warnings.filterwarnings('ignore', category=UserWarning, message=".*pretrained.*")
@@ -1170,7 +1172,7 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
     results = {}
 
     with PdfPages(out_path / "4_explain_by_design.pdf") as pdf_report:
-
+    
         # data (LR only: the CNN is never loaded)
         _, loaders_dict, _ = load_datasets()
         side = cfg.IMAGE_SIZE
@@ -1636,21 +1638,31 @@ def main(cfg=CONFIG, logger=LOGGER):
     t_end_1 , t_end_2 , t_end_3 , t_end_4 = 0 , 0 , 0 , 0
     if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_1 ):                          
         t_end_1 = phase_1_train(cfg, logger, out, flag_pretrained)
+        logger.info("BancaVirtuosa Xai Fase 1 completata in %.0fs",t_end_1 )
       
     if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_2 ):
         t_end_2 = phase_2_xai(cfg, logger, inp, out , flag_pretrained)
+        logger.info("BancaVirtuosa Xai Fase 2 completata in %.0fs",t_end_2 )
 
     if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_3 ): 
         t_end_3 = phase_3_xai(cfg, logger, inp , out , flag_pretrained)
+        logger.info("BancaVirtuosa Xai Fase 3 completata in %.0fs",t_end_3 )
         
     if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_4 ):
         t_end_4 = phase_4_explain_by_design(cfg, logger, inp , out , flag_pretrained) 
+        logger.info("BancaVirtuosa Xai Fase 4 completata in %.0fs",t_end_4 ) 
 
-    logger.info("Fase 1 completata in %.0fs",t_end_1 )
-    logger.info("Fase 2 completata in %.0fs",t_end_2 )
-    logger.info("Fase 3 completata in %.0fs",t_end_3 )
-    logger.info("Fase 4 completata in %.0fs",t_end_4 ) 
-    logger.info("BancaVirtuosa Xai Terminato con successo in %.0fs" , t_end_1 + t_end_2 + t_end_3 + t_end_4)
-
+    pdf_report_merge_file( phase3_path=Path(cfg.OUTPUT_DIR) / "3_summary_report.pdf",
+                            phase4_path=Path(cfg.OUTPUT_DIR) / "4_summary_report.pdf",
+                            output_path=Path(cfg.OUTPUT_DIR) / "final_summary_report.pdf"
+                            )
+    
+    if flag_phase_to_run == cfg.RUN_PHASE:
+        logger.info("Fase 1 completata in %.0fs",t_end_1 )
+        logger.info("Fase 2 completata in %.0fs",t_end_2 )
+        logger.info("Fase 3 completata in %.0fs",t_end_3 )
+        logger.info("Fase 4 completata in %.0fs",t_end_4 ) 
+        logger.info("BancaVirtuosa Xai Terminato con successo in %.0fs" , t_end_1 + t_end_2 + t_end_3 + t_end_4)
+  
 if __name__ == "__main__":
     main()

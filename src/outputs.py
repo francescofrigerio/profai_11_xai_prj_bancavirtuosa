@@ -24,6 +24,17 @@ import numpy as np
 import ast
 import re
 
+def format_duration(seconds):
+    """
+         Format seconds to value more readble 
+    """
+    seconds = int(seconds)
+
+    hours, remainder = divmod(seconds, 3600)
+    minutes, seconds = divmod(remainder, 60)
+
+    return f"{hours:02d}h {minutes:02d}m {seconds:02d}s"
+
 def to_python(obj):
     """
         This function convert recursively into numpy types Python, 
@@ -266,94 +277,6 @@ def text_to_pdf_page(pdf, title, text, show_plot=False):
     finally:
         plt.close(fig)
 
-def section_display_title_old( title,
-                            description="",
-                            pdf=None,
-                            show_plot=True,
-                            show_text_in_pdf=False
-                        ):
-    """
-        This function show the title and description.
-        It doesn't create a new page into pdf but adds
-        the same title and description to the current page.
-
-        With this code Title and description don't occupy a 
-        separate page but don't leave too much empty space
-        from itself and the next figure.
-    """
-
-    html = f"""
-    <div style="
-        margin-top: 35px;
-        margin-bottom: 20px;
-        padding: 18px 24px;
-        background-color: #f1f3f4;
-        border-left: 5px solid #1a73e8;
-        border-radius: 5px;
-        color: #202124;
-        font-family: sans-serif;
-    ">
-        <h2 style="
-            margin: 0 0 14px 0;
-            text-align: center;
-            font-size: 24px;
-            font-weight: bold;
-        ">
-            {title}
-        </h2>
-
-        <p style="
-            margin: 0;
-            font-size: 17px;
-            line-height: 1.6;
-            text-align: left;
-        ">
-            {description}
-        </p>
-    </div>
-    """
-
-    if show_plot:
-        display(HTML(html))
-
-    if show_text_in_pdf and pdf is not None:
-        # text on a single logic row without original newline
-        clean_description = plain_text(description)
-
-        # paging with 100 characters
-        wrapped_description = textwrap.fill( clean_description,
-                                            width=100,
-                                            break_long_words=False,
-                                            break_on_hyphens=False
-                                        )
-
-        # Page A4 title and description into the up side
-        fig = plt.figure(figsize=(8.27, 11.69))
-
-        fig.text( 0.5, 0.96,
-                    title,
-                    ha="center",
-                    va="top",
-                    fontsize=18,
-                    fontweight="bold",
-                    family="DejaVu Sans"
-                )
-
-        fig.text( 0.11, 0.91,
-                    wrapped_description,
-                    ha="left",
-                    va="top",
-                    fontsize=12,
-                    linespacing=1.4,
-                    family="DejaVu Sans"
-                )
-
-        try:
-            pdf.savefig(fig)
-        finally:
-            plt.close(fig)
-
-
 def section_display_title( title,
                             description="",
                             pdf=None,
@@ -542,11 +465,10 @@ def section_display_content( title,
 
         text = plain_text(content_txt)
 
-        text_to_pdf_page(
-            pdf=pdf,
-            title=title,
-            text=text
-        )
+        text_to_pdf_page( pdf=pdf,
+                          title=title,
+                          text=text
+                        )
 
 def save_fig(fig, 
              cfg, 

@@ -468,13 +468,9 @@ def plot_deletion_curves_all( cfg,
                      dpi=150, 
                      bbox_inches="tight")
                      
-        # if show_plot:
-        #    plt.show()
-
         if show_text_in_pdf and pdf is not None:
             text_to_pdf_page( pdf,title="CURVA DI DELETION",text="COMMENTO DEL GRAFICO",show_plot=False)
             
-        return fig
     finally:
         plt.close(fig)
         
@@ -709,8 +705,6 @@ def plot_mask_sensitivity( json_path,
             #plt.show()
             print(summary_df.to_string(index=False))
 
-
-    # return summary_df, masks, fig  
     finally:
         if fig is not None:
             plt.close(fig) 
@@ -833,13 +827,10 @@ def plot_mask_sensitivity_frac_mask_json( json_paths_by_group,
                      dpi=150, 
                      bbox_inches="tight")
 
-    # if show_plot:
-    #    plt.show()
-
     if show_text_in_pdf and pdf is not None:
             text_to_pdf_page( pdf,title=title,text="COMMENTO DEL GRAFICO",show_plot=False)
             
-    return summary_df, fig
+    return summary_df
       
 def plot_mask_sensitivity_all_json( json_paths_by_group,
                                     X_data,
@@ -2247,7 +2238,8 @@ def plot_stability_group(cfg,
             ax = fig.subplots()
             ax.text(0.5, 0.5, f"no stability data for '{target}'", ha="center")
             ax.axis("off")
-            return fig
+            plt.close(fig)  
+            return
 
         ax1, ax2, ax3 = fig.subplots(1, 3)
         thr = stab[techs[0]].get("threshold_rel")

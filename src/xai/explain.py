@@ -711,12 +711,12 @@ def explain_shap_vs_ig( org_idx,model,background, input_img, target_class, score
     raw_values = shap.GradientExplainer(shap_explainer.model, shap_explainer.background).shap_values(input_img, 
                                                                                                     nsamples=shap_explainer.cfg.SHAP_NUM_SAMPLES)
 
-    logger.info(f"target_class:{target_class} org_idx {org_idx}" )
-    logger.info(f"type(raw_values): {type(raw_values)}")
+    logger.debug(f"target_class:{target_class} org_idx {org_idx}" )
+    logger.debug(f"type(raw_values): {type(raw_values)}")
     if isinstance(raw_values, list):
-        logger.info(f"len(raw_values):{len(raw_values)} | shapes: {[np.asarray(v).shape for v in raw_values]}")
+        logger.debug(f"len(raw_values):{len(raw_values)} | shapes: {[np.asarray(v).shape for v in raw_values]}")
     else:
-        logger.info(f"np.asarray(raw_values).shape:{np.asarray(raw_values).shape}")
+        logger.debug(f"np.asarray(raw_values).shape:{np.asarray(raw_values).shape}")
 
     # Compare 2D maps build by SHAP and IG
     m_shap = shap_explainer.attribute(input_img, target_class)
@@ -726,11 +726,11 @@ def explain_shap_vs_ig( org_idx,model,background, input_img, target_class, score
         m = np.asarray(m)
         pos_frac = float((m > 0).mean())
         neg_frac = float((m < 0).mean())
-        logger.info(f"[{name}] shape={m.shape} min={m.min():.6f} max={m.max():.6f} "
+        logger.debug(f"[{name}] shape={m.shape} min={m.min():.6f} max={m.max():.6f} "
                    f"mean={m.mean():.6f} pos%={pos_frac*100:.1f}% neg%={neg_frac*100:.1f}%"
                     )
 
     # 3. Check initial score and importance value used into deletion
-    logger.info(f"score_fn(input_img) iniziale: {float(score_fn(input_img))}")
+    logger.debug(f"score_fn(input_img) iniziale: {float(score_fn(input_img))}")
 
 

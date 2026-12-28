@@ -1,5 +1,21 @@
 
-from outputs import section_display_title , section_display_content 
+# try and install pypdf
+try:
+    from pypdf import PdfWriter
+except ImportError:
+    import subprocess
+    import sys
+
+    subprocess.check_call([ sys.executable, "-m", "pip", "install", "pypdf"])
+
+    from pypdf import PdfWriter
+
+from pathlib import Path
+from pypdf import PdfWriter
+
+import matplotlib.pyplot as plt 
+
+from outputs import section_display_title , section_display_content , format_duration
 from utility import  read_text_for_html          
 
 # put space at the end of every row
@@ -15,7 +31,7 @@ rpt_phase2_sections_generate = {
        )
     },
     "run_generate": {
-            "title": "FASE 3 - SEZIONE 2 - INIZIO GENERAZIONE MAPPE XAI ",
+            "title": "FASE 2 - SEZIONE 2 - INIZIO GENERAZIONE MAPPE XAI ",
             "description": (
                 "Loop di generazione su tutte le tecniche XAI (GradCam , Lime , Shap , Occlusion , Integrated Gradience). \n\n"
                 "Le spiegazione sono eseguite sempre sulla classe da spiegare. \n\n"
@@ -28,7 +44,7 @@ rpt_phase2_sections_generate = {
             )
         },
     "end_generate": {
-        "title": "FASE 3 - SEZIONE 3 - FINE GENERAZIONE MAPPE XAI ",
+        "title": "FASE 2 - SEZIONE 3 - FINE GENERAZIONE MAPPE XAI ",
         "description": (
             "DOMANDA: Le immagini sono visualizzate correttamente rispetto all'immagine reale ? \n\n"
             "LR e Integrated Gradience sono simili tra loro ed emergono come le tecniche che visulaizzano le immagini in modo molto simili a quella reale. \n\n"
@@ -161,8 +177,6 @@ def check_report_section(rpt_phase_dict):
 
     for section_name, section in rpt_phase_dict.items():
         description = section.get("description")
-        print(section_name, type(description))
-
         assert isinstance(description, str), ( f"ERRORE: description di {section_name} "
                                                 f"non è una stringa ma {type(description)}"
                                             )
@@ -254,3 +268,101 @@ def pdf_report_phase3_footer(cfg,logger,inp_path,pdf_report):
                                         show_plot=True, 
                                         show_text_in_pdf=True
                                         )
+
+
+def pdf_report_summary_table_page( pdf,
+                                   accuracy_cnn,
+                                   time_cnn,
+                                   accuracy_lr,
+                                   time_lr
+                                ):
+            data = [["1-2-3",
+                    f"{accuracy_cnn:.2%}",
+                    format_duration(time_cnn),
+                    "CNN + XAI"
+                ],
+                [ "4",
+                  f"{accuracy_lr:.2%}",
+                  format_duration(time_lr),
+                  "LR Explainable by Design"
+                ]
+            ]
+
+            columns = [ "Fasi",
+                        "Accuracy",
+                        "Tempo di esecuzione",
+                        "Modello"
+                    ]
+
+            fig, ax = plt.subplots(figsize=(11.69, 8.27))
+
+            try:
+                ax.axis("off")
+
+                ax.set_title(
+                    "RIEPILOGO FINALE DELLE PRESTAZIONI",
+                    fontsize=20,
+                    fontweight="bold",
+                    pad=35
+                )
+
+                table = ax.table(
+                    cellText=data,
+                    colLabels=columns,
+                    cellLoc="center",
+                    colLoc="center",
+                    loc="center",
+                    colWidths=[0.12, 0.16, 0.25, 0.35]
+                )
+
+                table.auto_set_font_size(False)
+                table.set_fontsize(12)
+                table.scale(1, 2)
+
+                for (row, col), cell in table.get_celld().items():
+                    if row == 0:
+                        cell.set_text_props(weight="bold")
+                        cell.set_height(0.10)
+                    else:
+                        cell.set_height(0.12)
+
+                fig.tight_layout()
+                pdf.savefig(fig, bbox_inches="tight")
+
+            finally:
+                plt.close(fig)
+
+
+
+
+
+def pdf_report_merge_file( phase3_path: Path,
+                        phase4_path: Path,
+                        output_path: Path
+                    ):
+    phase3_path = Path(phase3_path)
+    phase4_path = Path(phase4_path)
+    output_path = Path(output_path)
+
+    for path in [phase3_path, phase4_path]:
+        if not path.exists():
+            raise FileNotFoundError(
+                f"Report non trovato: {path}"
+            )
+
+    writer = PdfWriter()
+
+    try:
+        writer.append(str(phase3_path))
+        writer.append(str(phase4_path))
+
+        output_path.parent.mkdir(
+            parents=True,
+            exist_ok=True
+        )
+
+        with open(output_path, "wb") as output_file:
+            writer.write(output_file)
+
+    finally:
+        writer.close()
