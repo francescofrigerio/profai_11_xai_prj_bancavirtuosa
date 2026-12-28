@@ -41,7 +41,7 @@ class ConfigConstantsDefault:
     IN_NOTEBOOK = "ipykernel" in sys.modules
     FLAG_PHASE1_TRAINING_ACTION: bool = False # True in prod
     
-    FLAG_PHASE2_GENERATE_ACTION: bool = True # True in prod
+    FLAG_PHASE2_GENERATE_ACTION: bool = False # True in prod
     FLAG_PHASE2_INSPECT_ACTION: bool = False # False in prod 
     
     FLAG_PHASE3_ANALYSIS_ACTION: bool = True # True in prod
@@ -133,9 +133,9 @@ class ConfigConstantsDefault:
     # (default)  
     
     # options both_ko lr_ok_cnn_ko lr_ko_cnn_ok
-    # SAMPLE_GROUP_SELECTION = "all"    
+    SAMPLE_GROUP_SELECTION = "all"    
     # SAMPLE_GROUP_SELECTION = "both_ok" 
-    SAMPLE_GROUP_SELECTION = "both_ko"    
+    # SAMPLE_GROUP_SELECTION = "both_ko"    
     
     # ANALYSIS_GROUP_SELECTION = "both_ko"     
     ANALYSIS_GROUP_SELECTION = "all"  
