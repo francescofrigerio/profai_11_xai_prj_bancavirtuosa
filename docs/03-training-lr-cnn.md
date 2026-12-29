@@ -31,4 +31,4 @@ Analisi e confronti vanno fatti sul test, non sulla validation. La validation ha
 
 REPORT RIEPILOGATIVO
 
-![Report Finale Fase 3](./outputs/1_train_cnn_lr.pdf).
+![Report Finale Fase 3](../outputs/1_train_cnn_lr.pdf).

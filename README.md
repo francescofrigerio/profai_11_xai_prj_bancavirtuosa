@@ -47,37 +47,3 @@ Per comodità mettiamo qui solo il report da consegnare al comitato rischi.
 
 Modalità di consegna:
 Link su colab
-
-
-
-                 PHASE 1
-                     │
-          ┌──────────┴──────────┐
-          │                     │
-      DataLoader LR        DataLoader CNN
-          │                     │
-          └──────────┬──────────┘
-                     │
-            X_test, y_test,
-             y_pred, idx_test
-                     │
-                     ▼
-           run_create_list_images
-                     │
-                     ▼
-              JSON leggero
-       id_dataset, y_true, y_pred,
-           class, status
-                     │
-                     ▼
-                  PHASE 2
-                     │
-                     ▼
-           dataset_test[idx]
-                     │
-                     ▼
-           to_densenet_input
-                     │
-                     ▼
-             Explainer.explain
-

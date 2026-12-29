@@ -108,4 +108,4 @@ la sovrapposizione tra regione spiegata e la maschera della cifra.
 quale tecnica sia migliore: misurano il grado di accordo tra spiegazioni.
 
 REPORT RIEPILOGATIVO DA FORNIRE AL COMITATO RISCHI
-![Report Finale Fase 3](./outputs/3_summary_report.pdf).
+![Report Finale Fase 3](../outputs/3_summary_report.pdf).
