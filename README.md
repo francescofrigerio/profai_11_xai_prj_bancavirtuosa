@@ -43,7 +43,7 @@ Per comprendere a fondo il progetto, si consiglia di leggere la documentazione n
 
 Nel Readme di ciascuna fase si trova il relativo report pdf.
 Per comodità mettiamo qui solo il report da consegnare al comitato rischi.
-![Report Finale Fase 3](./outputs/3_summary_report.pdf).
+![Report Finale Fase 3](../outputs/3_summary_report.pdf).
 
 Modalità di consegna:
 Link su colab
