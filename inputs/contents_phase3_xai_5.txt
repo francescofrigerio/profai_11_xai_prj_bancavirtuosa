@@ -2,7 +2,6 @@
 
 
 FASE 3 / SEZIONE 5 Analisi della localizzazione delle spiegazioni.
-Fase 3 sezione 3 : Metodologia di analisi XAI	
 
 1. Analisi della localizzazione delle spiegazioni 
 Parametrizzazione della maschera.

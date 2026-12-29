@@ -1,3 +1,15 @@
 FASEE 3 / SEZIONE 8. sintesi e limiti dell'analisi.
 
 Controllo Visivo una nota solo nel commento finale
+CONCLUSIONE GENERALE in un altro file
+Dall'analisi dei grafici sono emerse due proprietà differenti.
+
+Un appunto che si aggangia alla Localizzazione rispetto alla cifra
+La localizzazione Risponde alla domanda: 
+le spiegazioni concentrano l'importanza dentro la cifra? 
+(Metriche: mask_share, focus_ratio.)
+La maggior parte dei punti si concentra su valori di Spearman bassi e IoU contenuti.
+è interessante perché nei grafici spaziali Grad-CAM e LIME 
+hanno valori simili di mask_share e focus_ratio.
+Da questo si vede che avere una concentrazione simile dell'importanza dentro la cifra 
+non significa necessariamente individuare gli stessi pixel.

@@ -1064,9 +1064,9 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
     out_path = Path(out_path)
     out_path.mkdir(parents=True, exist_ok=True)
     
-    t_start = time.time()
+    # t_start = time.time()
+    t_start = time.perf_counter()
     
-
     with PdfPages(out_path / "4_explain_by_design.pdf") as pdf_report:
     
         # data (LR only: the CNN is never loaded)
@@ -1157,7 +1157,7 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
             lr.plot_lr_vs_cnn(cfg, y_test, p_lr, p_cnn, df_def, mc, acc_lr, acc_cnn,
                            out_path / "phase4_lr_vs_cnn.png", pdf_report)
 
-        # 4. where the LR is wrong
+        # where the LR is wrong
         section_display_title("FASE 4 : DOVE LA LR SBAGLIA E PERCHÉ",
                               description="Coppie di classi confuse e spiegazione contrastiva esatta.",
                               pdf=pdf_report, show_plot=True, show_text_in_pdf=True)
@@ -1196,7 +1196,8 @@ def phase_3_xai( cfg,
       
     with PdfPages(Path(cfg.OUTPUT_DIR) / "3_summary_report.pdf") as pdf_report:
 
-        t_start = time.time()
+        # t_start = time.time()
+        t_start = time.perf_counter()
         
         pdf_report_phase3_header(cfg,logger,inp_path,pdf_report)   
         x_data , y_data , idx_val , dataloader_lr = None , None , None , None
@@ -1243,7 +1244,8 @@ def phase_2_xai( cfg,
         
     with PdfPages(Path(cfg.OUTPUT_DIR) / "2_generate_xai.pdf") as pdf_report:
 
-        t_start = time.time()
+        # t_start = time.time()
+        t_start = time.perf_counter()
     
         x_data , y_data , idx_val , dataloader_lr = None , None , None , None
                     
@@ -1285,7 +1287,8 @@ def phase_1_train(cfg,
                             show_plot=True, 
                             show_text_in_pdf=True)
                
-        t_start = time.time()
+        # t_start = time.time()
+        t_start = time.perf_counter()
     
         logger.debug(f"Output dir: {cfg.OUTPUT_DIR}")
     
@@ -1483,22 +1486,20 @@ def main(cfg=CONFIG, logger=LOGGER):
     parser = argparse.ArgumentParser(description="Xai per Classificazione di Cifre in ambito Finance")
 
     # Define argument (--mode)
-    parser.add_argument(
-        '--mode',
-        type=str,
-        choices=['train', 'load'],
-        default='train',
-        help="Modalità di esecuzione (train o load)"
-    )
+    parser.add_argument('--mode',
+                        type=str,
+                        choices=['train', 'load'],
+                        default='train',
+                        help="Modalità di esecuzione (train o load)"
+                    )
 
     # Define argument (--phase) 9 = default 
-    parser.add_argument(
-        '--phase',
-        type=int,
-        choices=[1, 2, 3,4, 9],
-        default=9,
-        help="Fase di esecuzione (9 per tutte le fasi - default, oppure 1, 2, 3,4)"
-    )
+    parser.add_argument('--phase',
+                        type=int,
+                        choices=[1, 2, 3,4, 9],
+                        default=9,
+                        help="Fase di esecuzione (9 per tutte le fasi - default, oppure 1, 2, 3,4)"
+                    )
     
     # parse args
     args = parser.parse_args()
@@ -1549,10 +1550,10 @@ def main(cfg=CONFIG, logger=LOGGER):
         t_end_4 = phase_4_explain_by_design(cfg, logger, inp , out , flag_pretrained) 
         logger.info("BancaVirtuosa Xai Fase 4 completata in %.0fs",format_duration(t_end_4) ) 
 
-    pdf_report_merge_file( phase3_path=Path(cfg.OUTPUT_DIR) / "3_summary_report.pdf",
-                            phase4_path=Path(cfg.OUTPUT_DIR) / "4_summary_report.pdf",
-                            output_path=Path(cfg.OUTPUT_DIR) / "final_summary_report.pdf"
-                            )
+    # pdf_report_merge_file( phase3_path=Path(cfg.OUTPUT_DIR) / "3_summary_report.pdf",
+    #                        phase4_path=Path(cfg.OUTPUT_DIR) / "4_summary_report.pdf",
+    #                        output_path=Path(cfg.OUTPUT_DIR) / "final_summary_report.pdf"
+    #                        )
     
     if flag_phase_to_run == cfg.RUN_PHASE:
         logger.info("Fase 1 completata in %.0fs",format_duration(t_end_1) )
