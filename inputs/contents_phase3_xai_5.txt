@@ -3,9 +3,32 @@
 
 FASE 3 / SEZIONE 5 Analisi della localizzazione delle spiegazioni.
 
-1. Analisi della localizzazione delle spiegazioni 
-Parametrizzazione della maschera.
-La sensibilità della copertura indica che la soglia tra 0.1 e 0.2 ha un effetto limitato, 
+1. Parametrizzazione.
+I test sono iniziati utilizzando  i parametri MASK_THRESHOLD = 0.1 e MASK_DILATION = 0 
+come configurazione di base provvisoria.
+In seguito ai test si è deciso di passare ad una MASK_DILATION = 1 .
+
+2. Grafici di dettaglio immagini sottile e spesse
+Nelle griglie di immagini "sottili" e "spesse", le maschere generate utilizzando 
+soglie comprese tra 0,05 e 0,20 appaiono molto simili: 
+i tratti principali vengono preservati e,
+con una soglia pari a 0.1, non si nota alcuna perdita significativa delle cifre più sottili.
+Inoltre, i percentili indicano che molti pixel hanno valore zero, mentre quelli che costituiscono
+i tratti presentano spesso intensità ben superiori a 0.1. 
+Ciò suggerisce che, in questi esempi,
+la soglia influisca principalmente solo su alcuni pixel ai bordi.
+
+Questa scelta rappresenta quindi un punto di partenza ragionevole,
+che deve essere confermata dall'analisi di sensibilità e confrontato i valori di `mask.mean()`
+Successivamente, in un test separato, potremo confrontare `dilation=0` con `dilation=1`,
+mantenendo costante la soglia.
+
+Dato che le immagini "sottili" e "spesse" sono state selezionate
+utilizzando la maschera generata con la soglia attuale,
+esse risultano utili per un'ispezione visiva, ma non costituiscono una
+verifica indipendente della soglia stessa.
+
+3. La sensibilità della copertura indica che la soglia tra 0.1 e 0.2 ha un effetto limitato, 
 mentre una dilation pari a 1 amplia sensibilmente le regioni selezionate. 
 Il controllo visivo delle mask image mostra
 che la soglia cambia poco la copertura, mentre è la dilation a determinare 
@@ -15,6 +38,7 @@ E' stata adottata threshold=0.1 e dilation=1 come configurazione operativa
 perchè si desidera includere un margine attorno al tratto
 la scelta non è interpretata come ottimale in assoluto 
 e le conclusioni sono limitate ai gruppi e alle immagini analizzate.
+
 
 
 
