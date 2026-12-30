@@ -1180,7 +1180,7 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
                                 out_path / "lr_cnn_metrics.png",
                                 results_1["densenet"]["test_acc"],
                                 results_1["densenet"]["test_macro_f1"],
-                                results_1["densenet"]["total_seconds"],
+                                results_1["total_seconds"],
                                 results["lr"]["test_accuracy"],
                                 results["lr"]["test_macro_f1"],
                                 results["total_seconds"],
@@ -1456,21 +1456,22 @@ def phase_1_train(cfg,
         q = quadrants(y_test_lr, y_pred_cnn, y_pred_test_lr)
         
     
-        metrics = {  "densenet": {
-                         "val_acc": val_acc_cnn, 
-                         "test_acc": test_accuracy_cnn, 
-                         "test_macro_f1": macro_f1(y_test_lr, y_pred_cnn, cfg.NUM_CLASSES),
-                         "train_sec_cnn": train_sec_cnn,
-                         "val_sec_cnn": val_sec_cnn},
-                         "lr": {"val_acc": val_accuracy_lr, 
-                         "test_acc": test_accuracy_lr, 
-                         "test_macro_f1": macro_f1(y_test_lr, y_pred_test_lr, cfg.NUM_CLASSES),
-                         "fit_seconds": train_sec_lr, 
-                         "n_iter": lr.diagnostics["n_iter"]},
-                         "quadrants": q, "gap_test_points": gap * 100,
-                         "model": {k: info_cnn[k] for k in ("action", "reason", "path", "device")},
-                         "history": info_cnn["history"], 
-                         "total_seconds": time.perf_counter() - t_start 
+        metrics = { "densenet": { "val_acc": val_acc_cnn, 
+                                    "test_acc": test_accuracy_cnn, 
+                                    "test_macro_f1": macro_f1(y_test_lr, y_pred_cnn, cfg.NUM_CLASSES),
+                                    "train_sec_cnn": train_sec_cnn,
+                                    "val_sec_cnn": val_sec_cnn},
+                                    "lr": {"val_acc": val_accuracy_lr, 
+                                    "test_acc": test_accuracy_lr, 
+                                    "test_macro_f1": macro_f1(y_test_lr, y_pred_test_lr, cfg.NUM_CLASSES),
+                                    "fit_seconds": train_sec_lr, 
+                                    "n_iter": lr.diagnostics["n_iter"]
+                                },
+                    "quadrants": q, "gap_test_points": gap * 100,
+                    "model": {k: info_cnn[k] for k in ("action", "reason", "path", "device")
+                            },
+                    "history": info_cnn["history"], 
+                    "total_seconds": time.perf_counter() - t_start 
                     }
         
         # default=str convert Path object into str type
