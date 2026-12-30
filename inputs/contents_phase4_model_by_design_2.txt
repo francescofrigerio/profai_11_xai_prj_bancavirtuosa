@@ -1,0 +1,81 @@
+
+5. Conclusione : Il compromesso (trade-off) emerso dai risultati.
+Il confronto evidenzia il classico compromesso tra interpretabilita' intrinseca 
+e capacita' espressiva: la Regressione Logistica offre 
+una logica decisionale direttamente trasparente ma con limiti 
+di accuratezza sui casi piu' complessi, 
+mentre la DenseNet raggiunge prestazioni superiori ma richiede 
+tecniche XAI e metriche dedicate (localizzazione spaziale come mask_share e focus_ratio, 
+fedelta' tramite curve di deletion del_auc e del_gain, 
+e concordanza tra tecniche come Spearman e Top-K IoU) 
+per valutarne concretamente il comportamento.
+
+
+
+
+In plot_lr_vs_cnn viene sostituita la colonna con un parametro metric="accuracy" 
+o "macro_f1".
+
+Va detto però che sul il valore di F1_SCORE sul MNIST aggiunge poco. 
+perchè Le classi sono abbastanza bilanciate, 
+infatti macro-F1 e accuratezza nella tabellina finale
+differiscono di pochi decimi
+
+
+Più informativo, e' un secondo punto di vista, 
+tramite il recall per classe del sistema combinato. 
+Mostra se la delega alla CNN serve alle classi più difficili 
+per la LR (5, 8, 3, che nel tuo set erano le più confuse) 
+e se la soglia sulla confidenza della LR le individua davvero.
+
+Il recall per classe fa vedere dove il guadagno 
+della combinazione si concentra. 
+L'accuratezza globale lo nasconde: se la combinazione passa da 92% a 96,5%, 
+non si capisce se il miglioramento è distribuito su tutte le cifre 
+o dovuto a poche classi difficili.
+
+
+Cosa risponde
+
+Le domande a cui serve sono due:
+Le classi difficili per la LR sono quelle che migliorano di più? 
+Se il richiamo della classe 5 passa da 0,86 (LR) a 0,95 (combinato) 
+e quello della 1 resta a 0,98, la delega funziona dove serve.
+La confidenza della LR individua davvero i suoi errori? 
+Se una classe resta bassa anche nel sistema combinato, 
+significa che la LR sbaglia con alta confidenza su quella classe: 
+la soglia non la manda alla CNN e l'errore passa inosservato. 
+È il limite principale dello schema.
+
+Si aggiunge solo nella lr il calcolo della recall
+in modo da chiarire classe x classe quando basta la lr da soglia
+quando è necessaria e sufficiente la cnn 
+e quando conviene il sistema combinato lr + cnn
+
+La colonna frac_to_cnn completa la lettura: 
+indica quale quota di ogni classe viene delegata. 
+Una classe con alto frac_to_cnn e richiamo che sale è il caso atteso la cnn migliora
+Una con basso frac_to_cnn e richiamo basso è il caso problematico descritto sopra.
+dove la cnn non serve.
+
+Sul grafico, tre barre per classe (LR, combinato, CNN) con soglia τ=0.98.
+
+Non c'è un valore giusto: dipende 
+dalla quota che si accetta di delegare alla cnn .
+Un approccio dichiarabile è fissarlo prima di guardare 
+i risultati sul test, usando la validation. 
+Ad esempio, scegliere il τ che delega il 15-20% delle immagini e riportalo 
+nel report con la quota effettiva. 
+Se lo scegli sul test per massimizzare il risultato, il numero è ottimistico.
+
+Il recall del sistema combinato dipende dalla calibrazione 
+della LR. La regressione logistica con regolarizzazione 
+L2 tende a essere ragionevolmente calibrata, ma non è garantito, 
+e un max(proba) alto non equivale sempre a una predizione corretta. 
+Per verificare basterebbe una tabella di calibrazione: 
+dividendo le immagini per fasce di confidenza 
+e confrontando confidenza media e accuratezza reale in ogni fascia. 
+Se coincidono, la soglia è affidabile. Per il momento si è preferito 
+scegliere una soglia ottimista pari a 0.98.
+
+
