@@ -9,6 +9,7 @@ from sklearn.metrics import accuracy_score
 import numpy as np
 import matplotlib.pyplot as plt
 from outputs import save_fig , text_to_pdf_page , to_python
+from metrics import macro_f1
 
 def lr_kwargs(cfg) -> dict:
     """
@@ -418,7 +419,10 @@ class LRExplainer:
 
     def plot_confused_pairs(self,cfg, cm, save_path, pdf, top=4):
         """
-            This confusion plot confused about the class pair
+            This confusion plot confused 
+            about the class pair.
+            This function plot image lr maps
+            with red color the pixel that favour the error
         """
         off = cm.copy()
         np.fill_diagonal(off, 0)
@@ -449,9 +453,9 @@ class LRExplainer:
             plt.close(fig)
         return [(int(a), int(b), int(off[a, b])) for a, b in pairs]
 
-    def plot_lr_vs_cnn(self,cfg, y, p_lr, p_cnn, df_def, mc, acc_lr, acc_cnn, save_path, pdf):
+    def plot_lr_vs_cnn_acc(self,cfg, y, p_lr, p_cnn, df_def, mc, acc_lr, acc_cnn, save_path, pdf):
         """
-            this function plots deferral between LR and CNN 
+            this function plots deferral between LR and CNN and compare accuracy
         """
         K = cfg.NUM_CLASSES
         cls = np.arange(K)
@@ -491,6 +495,7 @@ class LRExplainer:
                          bbox_inches="tight")
         finally:
             plt.close(fig)
+
 # End of Class    
 
 def fit_explainer(X_t, y_t, X_v, y_v, cfg, logger) -> "LRBaseline":

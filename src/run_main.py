@@ -1115,26 +1115,27 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
                           pdf=pdf_report, show_plot=True)
 
         # 2. costs
-        section_display_title("FASE 4 : COSTO DELLA SPIEGAZIONE",
-                              description="Tempo di training e di spiegazione: LR contro CNN e tecniche XAI.",
-                              pdf=pdf_report, show_plot=True, show_text_in_pdf=True)
+        # section_display_title("FASE 4 : COSTO DELLA SPIEGAZIONE",
+        #                      description="Tempo di training e di spiegazione: LR contro CNN e tecniche XAI.",
+        #                      pdf=pdf_report, show_plot=True, show_text_in_pdf=True)
         costs = lr.collect_costs(logger, out_path, X_test, pred_lr)
         results["costs"] = costs
-        lines = [f"{k}: {v:.4g}" if isinstance(v, float) else f"{k}: {v}" for k, v in costs.items()]
-        lines.append("Hardware: LR su CPU in questa fase. ")
-        lines.append("Hardware: CNN su GPU (device di fase1). ")
-        lines.append("Cnn Xai Secondi per immagine Estremità superiore.")
-        lines.append("include metriche e controlli del gruppo.")
+        lines = ["Tempo di training e di spiegazione: LR contro CNN e tecniche XAI."]
+        # lines = [f"{k}: {v:.4g}" if isinstance(v, float) else f"{k}: {v}" for k, v in costs.items()]
+        lines.append("Hardware: LR su CPU in fase 4. ")
+        lines.append("Hardware: CNN su GPU in fase 1. ")
+        lines.append("Cnn Xai Secondi per immagine (incluso metriche e controlli del gruppo) .")
+        lines.append(f"{k}: {v:.4g}" if isinstance(v, float) else f"{k}: {v}" for k, v in costs.items())
 
-        text_to_pdf_page(pdf_report, title="Costi", text="\n".join(lines), show_plot=True)
+        text_to_pdf_page(pdf_report, title="FASE 4 : COSTO DELLA SPIEGAZIONE", text="\n".join(lines), show_plot=True)
 
         # 3. LR vs CNN on the test set
         pred_file = out_path / "predictions_test.npz"
-        p_cnn = None
+        pred_cnn = None
         if pred_file.exists():
             d = np.load(pred_file)
             if np.array_equal(d["idx"], idx_test) and np.array_equal(d["y_true"], y_test):
-                p_cnn = d["y_pred_cnn"]
+                pred_cnn = d["y_pred_cnn"]
             else:
                 logger.warning("predictions_test.npz non coerente con il test set: ignorato")
         else:
@@ -1144,10 +1145,10 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
                               description="Confronto pareggiato sul test: McNemar e curva di deferral.",
                               pdf=pdf_report, show_plot=True, show_text_in_pdf=True)
 
-        if p_cnn is not None:
-            acc_cnn = float((p_cnn == y_test).mean())
-            mc = mcnemar_exact(y_test, pred_lr, p_cnn)
-            df_def = deferral_curve(y_test, proba_lr, pred_lr, p_cnn)
+        if pred_cnn is not None:
+            acc_cnn = float((pred_cnn == y_test).mean())
+            mc = mcnemar_exact(y_test, pred_lr, pred_cnn)
+            df_def = deferral_curve(y_test, proba_lr, pred_lr, pred_cnn)
             df_def.to_csv(out_path / "phase4_deferral_curve.csv", index=False)
             need = frac_needed(df_def, acc_cnn - 0.005)
             results["lr_vs_cnn"] = {"acc_cnn": acc_cnn, "mcnemar": mc,
@@ -1160,8 +1161,8 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
                                    f"Quota delegata alla CNN per stare entro 0.5 punti dalla CNN: "
                                    f"{'n/d' if need is None else f'{need:.1%}'}"),
                              show_plot=True)
-            lr.plot_lr_vs_cnn(cfg, y_test, pred_lr, p_cnn, df_def, mc, test_acc_lr, acc_cnn,
-                           out_path / "phase4_lr_vs_cnn.png", pdf_report)
+            lr.plot_lr_vs_cnn_acc(cfg, y_test, pred_lr, pred_cnn, df_def, mc, test_acc_lr, acc_cnn,
+                                        out_path / "phase4_lr_vs_cnn_accuracy.png", pdf_report)
 
         # where the LR is wrong
         section_display_title("FASE 4 : DOVE LA LR SBAGLIA E PERCHÉ",
@@ -1169,7 +1170,7 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
                               pdf=pdf_report, show_plot=True, show_text_in_pdf=True)
         cm = lr.confusion_counts(y_test, pred_lr, cfg.NUM_CLASSES)
         results["top_confusions_true_pred_n"] = lr.plot_confused_pairs( cfg, cm, out_path / "phase4_confused_pairs.png", pdf_report)
-        results["contrastive_decomposition_errors"] = lr.plot_contrastive(cfg, X_test, y_test, pred_lr, p_cnn,
+        results["contrastive_decomposition_errors"] = lr.plot_contrastive(cfg, X_test, y_test, pred_lr, pred_cnn,
                                                                             out_path / "phase4_contrastive_errors.png", pdf_report)
 
         results["total_seconds"] = time.perf_counter() - t_start
