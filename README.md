@@ -47,4 +47,4 @@ Per comodità qui è disponibile il report da consegnare al comitato rischi:
 
 
 Modalità di consegna:
-Link su colab
+[Link To Colab (Notebook)](https://colab.research.google.com/drive/1ZkqmR5HDqlIcTZ2MCKVRFMIIUEuKRAMX?usp=sharing)

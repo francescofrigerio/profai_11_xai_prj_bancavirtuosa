@@ -73,6 +73,7 @@ from lr_utility import  mcnemar_exact , deferral_curve,frac_needed
 from lr_utility import recall_table, calibration_table , check_threshold
 
 from pdf_report import pdf_report_phase3_header , pdf_report_phase3_footer
+from pdf_report import pdf_report_phase4_header , pdf_report_phase4_footer
 from pdf_report import rpt_phase3_sections_analysis , check_report_section
 from pdf_report import rpt_phase3_sections_compare , rpt_phase2_sections_generate
 
@@ -1067,7 +1068,9 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
     t_start = time.perf_counter()
     
     with PdfPages(out_path / "4_explain_by_design.pdf") as pdf_report:
-    
+
+        pdf_report_phase4_header(cfg,logger,inp_path,pdf_report)  
+
         # data (LR only: the CNN is never loaded)
         _, loaders_dict, _ = load_datasets()
         side = cfg.IMAGE_SIZE
@@ -1076,9 +1079,9 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
         X_test, y_test, idx_test = data_to_input_lr(loaders_dict["lr"]["test"], 1, side, side)
 
         # 1. model and exactness
-        section_display_title("FASE 4 : LR COME MODELLO SPIEGABILE PER COSTRUZIONE",
-                              description="Esattezza della spiegazione, coefficienti e riproducibilità del modello.",
-                              pdf=pdf_report, show_plot=True, show_text_in_pdf=True)
+        # section_display_title("FASE 4 / SEZIONE 2 Esattezza della spiegazione, coefficienti e riproducibilità del modello.",
+        #                      description="Da scrivere note sui risultati",
+        #                      pdf=pdf_report, show_plot=True, show_text_in_pdf=True)
 
         lr = fit_explainer(X_train, y_train, X_val, y_val, cfg, logger)
 
@@ -1099,12 +1102,20 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
                          "test_macro_f1": test_macro_f1,
                          "reproducibility": repro, "exactness": exact}
 
-        text_to_pdf_page(pdf_report, title="Esattezza e riproducibilità della LR",
-                         text=(f"Accuracy test: {test_acc_lr:.4f}\n"
+        # text_to_pdf_page(pdf_report, title="Esattezza e riproducibilità della LR",
+        #                 text=(f"Accuracy test: {test_acc_lr:.4f}\n"
+        #                       f"Errore massimo decision_function vs w*x+b: {exact['decision_exact_max_err']:.2e}\n"
+        #                       f"Classi allineate a 0..9: {exact['classes_ok']}\n"
+        #                       f"Riproducibilità: {repro}"),
+        #                 show_plot=True)
+        str_text_section_2 = (f"Accuracy test: {test_acc_lr:.4f}\n"
                                f"Errore massimo decision_function vs w*x+b: {exact['decision_exact_max_err']:.2e}\n"
                                f"Classi allineate a 0..9: {exact['classes_ok']}\n"
-                               f"Riproducibilità: {repro}"),
-                         show_plot=True)
+                               f"Riproducibilità: {repro}")
+        section_display_title("FASE 4 / SEZIONE 2 Esattezza della spiegazione, coefficienti e riproducibilità del modello.",
+                                description=str_text_section_2,
+                                pdf=pdf_report, show_plot=True, show_text_in_pdf=True)
+
 
         lr.plot_logistic_graph(cfg, save_path=out_path / "phase4_lr_global_maps.png",
                             pdf=pdf_report, show_plot=True)
@@ -1117,18 +1128,23 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
         costs = lr.collect_costs(logger, out_path, X_test, pred_lr)
         results["costs"] = costs
         
-        lines = [ "Tempo di training e di spiegazione: LR contro CNN e tecniche XAI. ",
+        lines_costs = [ "Tempo di training e di spiegazione: LR contro CNN e tecniche XAI. ",
                   "Hardware: LR su CPU in fase 4. ",
                   "Hardware: CNN su GPU in fase 1. ",
                   "Cnn Xai Secondi per immagine (incluso metriche e controlli del gruppo). ",
                 ]
         
-        lines.extend( f"{k}: {v:.4g}" if isinstance(v, float) else f"{k}: {v}"
+        lines_costs.extend( f"{k}: {v:.4g}" if isinstance(v, float) else f"{k}: {v}"
                     for k, v in costs.items()
                     )
 
-        text_to_pdf_page(pdf_report, title="FASE 4 : COSTO DELLA SPIEGAZIONE", 
-                         text="\n".join(lines), show_plot=True)
+        section_display_title( title="FASE 4 / SEZIONE 3 : COSTO DELLA SPIEGAZIONE",
+                                    description="\n".join(lines_costs),
+                                    pdf=pdf_report,
+                                    show_plot=True,
+                                    show_text_in_pdf=True
+                                 )
+        
 
         # 3. LR vs CNN on the test set
         pred_file = out_path / "predictions_test.npz"
@@ -1142,9 +1158,9 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
         else:
             logger.warning("predictions_test.npz mancante: rilancia la fase 1 (--mode load)")
 
-        section_display_title("FASE 4 : QUANDO LA LR BASTA E QUANDO SERVE LA CNN",
-                              description="Confronto pareggiato sul test: McNemar e curva di deferral.",
-                              pdf=pdf_report, show_plot=True, show_text_in_pdf=True)
+        # section_display_title("FASE 4 / SEZIONE 4 : QUANDO LA LR BASTA E QUANDO SERVE LA CNN",
+        #                      description="Confronto pareggiato sul test: McNemar e curva di deferral.",
+        #                      pdf=pdf_report, show_plot=True, show_text_in_pdf=True)
 
         if pred_cnn is not None:
             treshold_tau = 0.98 # arbitray on max recall for lr class report
@@ -1195,8 +1211,22 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
                                             "mcnemar_combined_vs_cnn": mc_comb_vs_cnn,
                                             "mcnemar_combined_vs_lr": mc_comb_vs_lr}
 
-            text_to_pdf_page(pdf_report, title="LR contro CNN (test)",
-                             text=(f"Accuracy LR {test_acc_lr:.4f} | CNN {acc_cnn:.4f}\n"
+            # text_to_pdf_page(pdf_report, title="LR contro CNN (test)",
+            #                  text=(f"Accuracy LR {test_acc_lr:.4f} | CNN {acc_cnn:.4f}\n"
+            #                        f"Entrambe corrette: {mc['both_ok']} | solo LR: {mc['lr_only']} \n"
+            #                        f"solo CNN: {mc['cnn_only']} | entrambe errate: {mc['both_ko']}\n"
+            #                        f"McNemar esatto, p-value: {mc['p_value']:.3g}\n"
+            #                        f"Quota delegata alla CNN per stare entro 0.5 punti dalla CNN: "
+            #                        f"{'n/d' if need is None else f'{need:.1%}'}\n"
+            #                        "-------------------------------------------\n"
+            #                        f"Sistema Combinato LR-CNN lr macro recall: {results["lr_cnn_combined"]["macro_recall"]["lr"]}\n"
+            #                        f"Sistema Combinato LR-CNN cnn recall: {results["lr_cnn_combined"]["macro_recall"]["cnn"]}\n"
+            #                        f"Sistema Combinato LR-CNN combined recall: {results["lr_cnn_combined"]["macro_recall"]["combined"]}\n"
+            #                        ),
+            #                  show_plot=True)
+            
+            str_text_section_4 = ("Confronto LR-CNN sul test: McNemar e curva di deferral."
+                                   f"Accuracy LR {test_acc_lr:.4f} | CNN {acc_cnn:.4f}\n"
                                    f"Entrambe corrette: {mc['both_ok']} | solo LR: {mc['lr_only']} \n"
                                    f"solo CNN: {mc['cnn_only']} | entrambe errate: {mc['both_ko']}\n"
                                    f"McNemar esatto, p-value: {mc['p_value']:.3g}\n"
@@ -1205,9 +1235,12 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
                                    "-------------------------------------------\n"
                                    f"Sistema Combinato LR-CNN lr macro recall: {results["lr_cnn_combined"]["macro_recall"]["lr"]}\n"
                                    f"Sistema Combinato LR-CNN cnn recall: {results["lr_cnn_combined"]["macro_recall"]["cnn"]}\n"
-                                   f"Sistema Combinato LR-CNN combined recall: {results["lr_cnn_combined"]["macro_recall"]["combined"]}\n"
-                                   ),
-                             show_plot=True)
+                                   f"Sistema Combinato LR-CNN combined recall: {results["lr_cnn_combined"]["macro_recall"]["combined"]}\n")
+            
+            section_display_title("FASE 4 / SEZIONE 4 : QUANDO LA LR BASTA E QUANDO SERVE LA CNN",
+                                    description=str_text_section_4,
+                                    pdf=pdf_report, show_plot=True, show_text_in_pdf=True)
+
             
             lr.plot_lr_vs_cnn_acc(cfg, y_test, pred_lr, pred_cnn, df_def, mc, test_acc_lr, acc_cnn,
                                         out_path / "phase4_lr_vs_cnn_accuracy.png", pdf_report)
@@ -1215,14 +1248,16 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
             lr.plot_lr_vs_cnn_recall(cfg, df_recall, treshold_tau, out_path / "phase4_lr_vs_cnn_recall.png", pdf_report)
 
         # where the LR is wrong
-        section_display_title("FASE 4 : DOVE LA LR SBAGLIA E PERCHÉ",
-                              description="Coppie di classi confuse e spiegazione contrastiva esatta.",
-                              pdf=pdf_report, show_plot=True, show_text_in_pdf=True)
+        
         cm = lr.confusion_counts(y_test, pred_lr, cfg.NUM_CLASSES)
         results["top_confusions_true_pred_n"] = lr.plot_confused_pairs( cfg, cm, out_path / "phase4_confused_pairs.png", pdf_report)
         results["contrastive_decomposition_errors"] = lr.plot_contrastive(cfg, X_test, y_test, pred_lr, pred_cnn,
                                                                             out_path / "phase4_contrastive_errors.png", pdf_report)
 
+        section_display_title("FASE 4 / SEZIONE 5 : DOVE LA LR SBAGLIA E PERCHÉ",
+                                      description="Da analizzare e riscrivere Coppie di classi confuse e spiegazione contrastiva esatta.",
+                                      pdf=pdf_report, show_plot=True, show_text_in_pdf=True)
+        
         results["total_seconds"] = time.perf_counter() - t_start
 
         results_1 = load_dict_from_json(logger,out_path / "lr_cnn_metrics.json")
@@ -1238,7 +1273,8 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
                                 pdf_report
                             )
                 
-        
+        pdf_report_phase4_footer(cfg,logger,inp_path,pdf_report) 
+
 
     (out_path / "phase4_results.json").write_text(json.dumps(to_python(results), indent=2), encoding="utf-8")
     # logger.info("Fase 4 completata in %.0fs", results["total_seconds"])

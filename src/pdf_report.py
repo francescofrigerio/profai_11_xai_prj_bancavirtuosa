@@ -179,7 +179,36 @@ def check_report_section(rpt_phase_dict):
         description = section.get("description")
         assert isinstance(description, str), ( f"ERRORE: description di {section_name} "
                                                 f"non è una stringa ma {type(description)}"
-                                            )
+      
+def pdf_report_phase4_header(cfg,logger,inp_path,pdf_report):
+    """
+         This function runs text header with one page for phase4 report
+    """         
+    c_html , c_txt = read_text_for_html(inp_path / 
+                                        cfg.FILE_TXT_CONTENTS_PHASE4_EXP_BY_DESIGN_1)
+    section_display_content("FASE 3 / SEZIONE 1 Introduzione e obiettivi.", 
+                                        content_html=c_html,
+                                        content_txt=c_txt,
+                                        pdf=pdf_report,
+                                        show_plot=True, 
+                                        show_text_in_pdf=True
+                                        )
+
+
+def pdf_report_phase4_footer(cfg,logger,inp_path,pdf_report):
+    """
+         This function runs text footer with one page for phase4 report
+    """         
+    c_html , c_txt = read_text_for_html(inp_path / 
+                                        cfg.FILE_TXT_CONTENTS_PHASE4_EXP_BY_DESIGN_2)
+    section_display_content("FASE 3 / SEZIONE 2 Conclusione e risultati.", 
+                                        content_html=c_html,
+                                        content_txt=c_txt,
+                                        pdf=pdf_report,
+                                        show_plot=True, 
+                                        show_text_in_pdf=True
+                                        )
+
 def pdf_report_phase3_header(cfg,logger,inp_path,pdf_report):
     """
          This function runs text header with 4 four page for phase3 report

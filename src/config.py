@@ -166,15 +166,23 @@ class ConfigConstantsDefault:
     # Execution and outputs ONLY on Notebook
     OUTPUT_DIR: str = ROOT_DIR / "outputs"
     INPUT_DIR: str = ROOT_DIR / "inputs"
-    
-    FILE_TXT_CONTENTS_PHASE3_XAI_1: str = "contents_phase3_xai_1.txt" # Introduction
-    FILE_TXT_CONTENTS_PHASE3_XAI_2: str = "contents_phase3_xai_2.txt" # Dataset
-    FILE_TXT_CONTENTS_PHASE3_XAI_3: str = "contents_phase3_xai_3.txt" # Preprocessing
-    FILE_TXT_CONTENTS_PHASE3_XAI_4: str = "contents_phase3_xai_4.txt" # Modell Lr and Cnn
-    FILE_TXT_CONTENTS_PHASE3_XAI_5: str = "contents_phase3_xai_5.txt" # spacing exp
-    FILE_TXT_CONTENTS_PHASE3_XAI_6: str = "contents_phase3_xai_6.txt" # failfulness exp
-    FILE_TXT_CONTENTS_PHASE3_XAI_7: str = "contents_phase3_xai_7.txt" # agreement and compare exp
-    FILE_TXT_CONTENTS_PHASE3_XAI_8: str = "contents_phase3_xai_8.txt" # Summary exp
+
+    # Introduction
+    FILE_TXT_CONTENTS_PHASE3_XAI_1: str = "contents_phase3_xai_1.txt" 
+    # Dataset
+    FILE_TXT_CONTENTS_PHASE3_XAI_2: str = "contents_phase3_xai_2.txt" 
+    # Preprocessing
+    FILE_TXT_CONTENTS_PHASE3_XAI_3: str = "contents_phase3_xai_3.txt" 
+    # Modell Lr and Cnn
+    FILE_TXT_CONTENTS_PHASE3_XAI_4: str = "contents_phase3_xai_4.txt" 
+    # spacing explanation
+    FILE_TXT_CONTENTS_PHASE3_XAI_5: str = "contents_phase3_xai_5.txt" 
+    # failfulness expplanation
+    FILE_TXT_CONTENTS_PHASE3_XAI_6: str = "contents_phase3_xai_6.txt" 
+    # agreement and compare explanation
+    FILE_TXT_CONTENTS_PHASE3_XAI_7: str = "contents_phase3_xai_7.txt" 
+    # Summary explanation
+    FILE_TXT_CONTENTS_PHASE3_XAI_8: str = "contents_phase3_xai_8.txt" 
     
     FILE_TXT_CONTENTS_SENS_FRAC_MASK: str = "comment_result_sensitivity_frac_mask.txt" 
     FILE_TXT_CONTENTS_ANALYSIS_XAI_1: str = "contents_analysis_xai_1.txt" 
@@ -182,6 +190,11 @@ class ConfigConstantsDefault:
     
     FILE_TXT_REPORT_XAI: str = "contents_report_xai.txt" 
 
+    # Introduction
+    FILE_TXT_CONTENTS_PHASE4_EXP_BY_DESIGN_1: str = "contents_phase4_model_by_design_1.txt" 
+    # Result and Comments
+    FILE_TXT_CONTENTS_PHASE4_EXP_BY_DESIGN_2: str = "contents_phase4_model_by_design_2.txt" 
+    
     # found and confirmed by visual control
     CHECK_CLASSES: tuple[int, ...] = (2, 3, 5, 8)
     FILE_IMG_LR_OK: str = "images_lr_ok.json" 
