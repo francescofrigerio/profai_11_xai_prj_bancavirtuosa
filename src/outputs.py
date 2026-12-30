@@ -724,15 +724,85 @@ def plot_quadrants_balance_info(cfg,
 
     try:
         fig.tight_layout()
-        # fig.savefig(path, dpi=150)
-        # try:
-        #     display(Image(str(path)))
-        # except Exception:
-        #     logger.exception("Impossibile mostrare %s", path)
+        
         if save_path is not None:
             save_fig(fig,cfg,save_path,pdf=pdf,show_plot=show_plot)
                 
     finally:
         # fig.clear()
         plt.close(fig)
+
+
+
+def plot_summary_table_page( save_path,
+                            accuracy_cnn,
+                            f1_score_cnn,
+                            time_cnn,
+                            accuracy_lr,
+                            f1_score_lr,
+                            time_lr,
+                            pdf=None, 
+                            show_plot=True
+                        ):
+            data = [["1-2-3",
+                    f"{accuracy_cnn:.2%}",
+                    f"{f1_score_cnn:.2%}",
+                    format_duration(time_cnn),
+                    "CNN + XAI + ANALYSIS"
+                ],
+                [ "4",
+                  f"{accuracy_lr:.2%}",
+                  f"{f1_score_lr:.2%}",
+                  format_duration(time_lr),
+                  "LR Explainable by Design"
+                ]
+            ]
+
+            columns = [ "Fasi",
+                        "Accuracy",
+                        "F1_Score",
+                        "Tempo di esecuzione",
+                        "Modello"
+                    ]
+
+            fig, ax = plt.subplots(figsize=(11.69, 8.27))
+
+            try:
+                ax.axis("off")
+
+                ax.set_title("RIEPILOGO FINALE DELLE PRESTAZIONI",
+                                fontsize=20,
+                                fontweight="bold",
+                                pad=35
+                            )
+
+                table = ax.table( cellText=data,
+                                    colLabels=columns,
+                                    cellLoc="center",
+                                    colLoc="center",
+                                    loc="center",
+                                    colWidths=[0.12, 0.16, 0.25, 0.35]
+                                )
+
+                table.auto_set_font_size(False)
+                table.set_fontsize(12)
+                table.scale(1, 2)
+
+                for (row, col), cell in table.get_celld().items():
+                    if row == 0:
+                        cell.set_text_props(weight="bold")
+                        cell.set_height(0.10)
+                    else:
+                        cell.set_height(0.12)
+
+                # if pdf:
+                #    pdf.savefig(fig, bbox_inches="tight")
+                fig.tight_layout()   
+                if save_path is not None:
+                    save_fig(fig,cfg,save_path,pdf=pdf,show_plot=show_plot)
+
+
+            finally:
+                plt.close(fig)
+
 

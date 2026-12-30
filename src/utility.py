@@ -121,7 +121,7 @@ def save_dict_to_json(file_images, data_dict):
         json.dump(data_dict, f, indent=4)
 
 
-def load_dict_from_json(logger,path: Path):
+def load_dict_from_json_old(logger,path: Path):
     """
        to load dict from json file
     """
@@ -131,6 +131,19 @@ def load_dict_from_json(logger,path: Path):
     logger.debug("Caricati %d elementi con successo!",len(list_load_dict))
     return list_load_dict
 
+
+def load_dict_from_json(logger, path: Path) -> dict:
+    """
+        to load dict from json file with root object in a dict
+    """
+    with Path(path).open("r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    if not isinstance(data, dict):
+        raise ValueError(f"Atteso oggetto JSON (dict) in {path}, trovato {type(data).__name__}")
+
+    logger.debug("Caricati %d campi principali da %s", len(data), path)
+    return data
 
 def load_one_image_by_class(logger,
                             json_path: str | Path) -> dict:

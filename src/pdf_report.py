@@ -269,73 +269,7 @@ def pdf_report_phase3_footer(cfg,logger,inp_path,pdf_report):
                                         show_text_in_pdf=True
                                         )
 
-
-def pdf_report_summary_table_page( pdf,
-                                   accuracy_cnn,
-                                   time_cnn,
-                                   accuracy_lr,
-                                   time_lr
-                                ):
-            data = [["1-2-3",
-                    f"{accuracy_cnn:.2%}",
-                    format_duration(time_cnn),
-                    "CNN + XAI"
-                ],
-                [ "4",
-                  f"{accuracy_lr:.2%}",
-                  format_duration(time_lr),
-                  "LR Explainable by Design"
-                ]
-            ]
-
-            columns = [ "Fasi",
-                        "Accuracy",
-                        "Tempo di esecuzione",
-                        "Modello"
-                    ]
-
-            fig, ax = plt.subplots(figsize=(11.69, 8.27))
-
-            try:
-                ax.axis("off")
-
-                ax.set_title(
-                    "RIEPILOGO FINALE DELLE PRESTAZIONI",
-                    fontsize=20,
-                    fontweight="bold",
-                    pad=35
-                )
-
-                table = ax.table(
-                    cellText=data,
-                    colLabels=columns,
-                    cellLoc="center",
-                    colLoc="center",
-                    loc="center",
-                    colWidths=[0.12, 0.16, 0.25, 0.35]
-                )
-
-                table.auto_set_font_size(False)
-                table.set_fontsize(12)
-                table.scale(1, 2)
-
-                for (row, col), cell in table.get_celld().items():
-                    if row == 0:
-                        cell.set_text_props(weight="bold")
-                        cell.set_height(0.10)
-                    else:
-                        cell.set_height(0.12)
-
-                fig.tight_layout()
-                pdf.savefig(fig, bbox_inches="tight")
-
-            finally:
-                plt.close(fig)
-
-
-
-
-
+    
 def pdf_report_merge_file( phase3_path: Path,
                         phase4_path: Path,
                         output_path: Path

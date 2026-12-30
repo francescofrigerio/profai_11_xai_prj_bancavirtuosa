@@ -33,14 +33,14 @@ from constants import GROUPS_RESULT_OK_KO , GROUPS_RESULT_BOTH_OK , GROUPS_RESUL
 from constants import GROUPS_RESULT_LR_OK_CNN_KO , GROUPS_RESULT_LR_KO_CNN_OK 
 
 from data import data_to_input_lr, load_datasets
-from utility import  load_images_by_class , read_text_for_html
+from utility import  load_images_by_class , load_dict_from_json
 
 
 from logger import LOGGER
 from metrics import accuracy, confusion, macro_f1, quadrants  
 from outputs import plot_predict_info , plot_quadrants_balance_info 
 from outputs import section_display_title  , to_python , format_duration
-from outputs import normalize_json_records , text_to_pdf_page
+from outputs import normalize_json_records , text_to_pdf_page , plot_summary_table_page
 from training import get_device, get_trained_model , evaluate_model , resolve_mode
 from model import build_densenet
 
@@ -74,7 +74,7 @@ from lr_utility import  mcnemar_exact , deferral_curve,frac_needed
 from pdf_report import pdf_report_phase3_header , pdf_report_phase3_footer
 from pdf_report import rpt_phase3_sections_analysis , check_report_section
 from pdf_report import rpt_phase3_sections_compare , rpt_phase2_sections_generate
-from pdf_report import pdf_report_merge_file , pdf_report_summary_table_page
+from pdf_report import pdf_report_merge_file 
 
 
 # Configuration Warnings 
@@ -1090,15 +1090,18 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
         exact = lr.check_exactness(cfg, X_test[:1000])
         lr.score_exp_by_design(y_test, X_test, cfg, logger)
 
-        p_lr = lr.predict(X_test)
+        pred_lr = lr.predict(X_test)
         proba_lr = lr.predict_proba(X_test)
-        acc_lr = float((p_lr == y_test).mean())
-        results["lr"] = {"test_accuracy": acc_lr,
+        test_acc_lr = float((p_lr == y_test).mean())
+        test_macro_f1 = macro_f1(y_test, pred_lr, cfg.NUM_CLASSES)
+
+        results["lr"] = {"test_accuracy": test_acc_lr,
                          "val_accuracy": float(lr.diagnostics["val_accuracy"]),
+                         "test_macro_f1": test_macro_f1,
                          "reproducibility": repro, "exactness": exact}
 
         text_to_pdf_page(pdf_report, title="Esattezza e riproducibilità della LR",
-                         text=(f"Accuracy test: {acc_lr:.4f}\n"
+                         text=(f"Accuracy test: {test_acc_lr:.4f}\n"
                                f"Errore massimo decision_function vs w*x+b: {exact['decision_exact_max_err']:.2e}\n"
                                f"Classi allineate a 0..9: {exact['classes_ok']}\n"
                                f"Riproducibilità: {repro}"),
@@ -1107,7 +1110,7 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
         lr.plot_logistic_graph(cfg, save_path=out_path / "phase4_lr_global_maps.png",
                             pdf=pdf_report, show_plot=True)
         lr.plot_coefficients(out_path / "explain_coefficients_lr.png", pdf=pdf_report, show_plot=True)
-        plot_predict_info(y_test, p_lr, "CLASSIFIER LR ON MNIST DATASET ", "TEST", cfg, "lr",
+        plot_predict_info(y_test, pred_lr, "CLASSIFIER LR ON MNIST DATASET ", "TEST", cfg, "lr",
                           save_path=out_path / "confusion_matrix_lr_fase4.png",
                           pdf=pdf_report, show_plot=True)
 
@@ -1115,11 +1118,14 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
         section_display_title("FASE 4 : COSTO DELLA SPIEGAZIONE",
                               description="Tempo di training e di spiegazione: LR contro CNN e tecniche XAI.",
                               pdf=pdf_report, show_plot=True, show_text_in_pdf=True)
-        costs = lr.collect_costs(logger, out_path, X_test, p_lr)
+        costs = lr.collect_costs(logger, out_path, X_test, pred_lr)
         results["costs"] = costs
         lines = [f"{k}: {v:.4g}" if isinstance(v, float) else f"{k}: {v}" for k, v in costs.items()]
-        lines.append("Hardware: LR su CPU in questa fase; CNN come da 'cnn_device_phase1'.")
-        lines.append("cnn_xai_seconds_per_image_upper_bound include metriche e controlli del gruppo.")
+        lines.append("Hardware: LR su CPU in questa fase. ")
+        lines.append("Hardware: CNN su GPU (device di fase1). ")
+        lines.append("Cnn Xai Secondi per immagine Estremità superiore.")
+        lines.append("include metriche e controlli del gruppo.")
+
         text_to_pdf_page(pdf_report, title="Costi", text="\n".join(lines), show_plot=True)
 
         # 3. LR vs CNN on the test set
@@ -1140,33 +1146,47 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
 
         if p_cnn is not None:
             acc_cnn = float((p_cnn == y_test).mean())
-            mc = mcnemar_exact(y_test, p_lr, p_cnn)
-            df_def = deferral_curve(y_test, proba_lr, p_lr, p_cnn)
+            mc = mcnemar_exact(y_test, pred_lr, p_cnn)
+            df_def = deferral_curve(y_test, proba_lr, pred_lr, p_cnn)
             df_def.to_csv(out_path / "phase4_deferral_curve.csv", index=False)
             need = frac_needed(df_def, acc_cnn - 0.005)
             results["lr_vs_cnn"] = {"acc_cnn": acc_cnn, "mcnemar": mc,
                                     "frac_cnn_for_acc_minus_0.5pt": need}
             text_to_pdf_page(pdf_report, title="LR contro CNN (test)",
-                             text=(f"Accuracy LR {acc_lr:.4f} | CNN {acc_cnn:.4f}\n"
+                             text=(f"Accuracy LR {test_acc_lr:.4f} | CNN {acc_cnn:.4f}\n"
                                    f"Entrambe corrette: {mc['both_ok']} | solo LR: {mc['lr_only']} | "
                                    f"solo CNN: {mc['cnn_only']} | entrambe errate: {mc['both_ko']}\n"
                                    f"McNemar esatto, p-value: {mc['p_value']:.3g}\n"
                                    f"Quota delegata alla CNN per stare entro 0.5 punti dalla CNN: "
                                    f"{'n/d' if need is None else f'{need:.1%}'}"),
                              show_plot=True)
-            lr.plot_lr_vs_cnn(cfg, y_test, p_lr, p_cnn, df_def, mc, acc_lr, acc_cnn,
+            lr.plot_lr_vs_cnn(cfg, y_test, pred_lr, p_cnn, df_def, mc, acc_lr, acc_cnn,
                            out_path / "phase4_lr_vs_cnn.png", pdf_report)
 
         # where the LR is wrong
         section_display_title("FASE 4 : DOVE LA LR SBAGLIA E PERCHÉ",
                               description="Coppie di classi confuse e spiegazione contrastiva esatta.",
                               pdf=pdf_report, show_plot=True, show_text_in_pdf=True)
-        cm = lr.confusion_counts(y_test, p_lr, cfg.NUM_CLASSES)
+        cm = lr.confusion_counts(y_test, pred_lr, cfg.NUM_CLASSES)
         results["top_confusions_true_pred_n"] = lr.plot_confused_pairs( cfg, cm, out_path / "phase4_confused_pairs.png", pdf_report)
-        results["contrastive_decomposition_errors"] = lr.plot_contrastive(cfg, X_test, y_test, p_lr, p_cnn,
+        results["contrastive_decomposition_errors"] = lr.plot_contrastive(cfg, X_test, y_test, pred_lr, p_cnn,
                                                                             out_path / "phase4_contrastive_errors.png", pdf_report)
 
-        results["total_seconds"] = time.time() - t_start
+        results["total_seconds"] = time.perf_counter() - t_start
+
+        results_1 = load_dict_from_json(logger,out_path / "lr_cnn_metrics.json")
+
+        plot_summary_table_page( ,out_path / "lr_cnn_metrics.png"
+                                results_1["densenet"]["test_accuracy"],
+                                results_1["densenet"]["test_macro_f1"],
+                                results_1["densenet"]["total_seconds"],
+                                results["lr"]["test_accuracy"],
+                                results["lr"]["test_macro_f1"],
+                                results["total_seconds"],
+                                pdf_report
+                            )
+                
+        
 
     (out_path / "phase4_results.json").write_text(json.dumps(to_python(results), indent=2), encoding="utf-8")
     # logger.info("Fase 4 completata in %.0fs", results["total_seconds"])
@@ -1439,7 +1459,7 @@ def phase_1_train(cfg,
     
         metrics = {  "densenet": {
                          "val_acc": val_acc_cnn, 
-                         "test_acc": test_accuracy_cnn, 
+                         "test_accuracy": test_accuracy_cnn, 
                          "test_macro_f1": macro_f1(y_test_lr, y_pred_cnn, cfg.NUM_CLASSES),
                          "train_sec_cnn": train_sec_cnn,
                          "val_sec_cnn": val_sec_cnn},
@@ -1450,10 +1470,11 @@ def phase_1_train(cfg,
                          "n_iter": lr.diagnostics["n_iter"]},
                          "quadrants": q, "gap_test_points": gap * 100,
                          "model": {k: info_cnn[k] for k in ("action", "reason", "path", "device")},
-                         "history": info_cnn["history"], "total_seconds": time.time() - t_start 
+                         "history": info_cnn["history"], 
+                         "total_seconds": time.perf_counter() - t_start 
                     }
         
-        # default=str converte gli oggetti Path in str
+        # default=str convert Path object into str type
         (out_path / "lr_cnn_metrics.json").write_text(json.dumps(metrics, indent=2, default=str))
             
         np.savetxt(out_path / "confusion_densenet.csv", confusion(y_test_lr, y_pred_cnn, cfg.NUM_CLASSES), fmt="%d", delimiter=",")
@@ -1472,10 +1493,11 @@ def phase_1_train(cfg,
                   f"F1 {metrics['lr']['test_macro_f1']:.4f} | {train_sec_lr * 1000:.3f} ms time total training")
             
         logger.debug(f"gap on test: {gap * 100:.2f} points | quadrants: {q}")
-        t_end = time.perf_counter() - t_start
-        logger.info("Fase 1 completata in %.0fs",t_end )
+        # t_end = time.perf_counter() - t_start
+        t_end = metrics["densenet"]["total_seconds"]
+        logger.info("Fase 1 completata in %s",t_end )
 
-        return t_end
+        return metrics
 
 def main(cfg=CONFIG, logger=LOGGER):
     """
@@ -1534,33 +1556,43 @@ def main(cfg=CONFIG, logger=LOGGER):
 
     # here we test which phase to execute 
     t_end_1 , t_end_2 , t_end_3 , t_end_4 = 0 , 0 , 0 , 0
+    test_accuracy_1 , test_accuracy_1 = 0.0 , 0.0 
+    results_1 , results_4 = None , None 
     if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_1 ):                          
-        t_end_1 = phase_1_train(cfg, logger, out, flag_pretrained)
-        logger.info("BancaVirtuosa Xai Fase 1 completata in %.0fs",format_duration(t_end_1) )
+        results_1 = phase_1_train(cfg, logger, out, flag_pretrained)
+        test_accuracy_1 = results_1["densenet"]["test_accuracy"] 
+        test_macro_f1_1 = results_1["lr"]["test_macro_f1"]
+        t_end_1 = results_1["densenet"]["total_seconds"]
+        logger.info(f"BancaVirtuosa Xai Fase 1 accuracy {test_accuracy_1:.4f} macro_f1:{test_macro_f1_1:.4f}" ) 
+        if flag_phase_to_run != cfg.RUN_PHASE:
+            logger.info("BancaVirtuosa Xai Fase 1 completata in %s",format_duration(t_end_1) )
       
     if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_2 ):
         t_end_2 = phase_2_xai(cfg, logger, inp, out , flag_pretrained)
-        logger.info("BancaVirtuosa Xai Fase 2 completata in %.0fs",format_duration(t_end_2) )
+        if flag_phase_to_run != cfg.RUN_PHASE:
+            logger.info("BancaVirtuosa Xai Fase 2 completata in %s",format_duration(t_end_2) )
 
     if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_3 ): 
         t_end_3 = phase_3_xai(cfg, logger, inp , out , flag_pretrained)
-        logger.info("BancaVirtuosa Xai Fase 3 completata in %.0fs",format_duration(t_end_3) )
-        
-    if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_4 ):
-        t_end_4 = phase_4_explain_by_design(cfg, logger, inp , out , flag_pretrained) 
-        logger.info("BancaVirtuosa Xai Fase 4 completata in %.0fs",format_duration(t_end_4) ) 
+        if flag_phase_to_run != cfg.RUN_PHASE:
+            logger.info("BancaVirtuosa Xai Fase 3 completata in %s",format_duration(t_end_3) )
 
-    # pdf_report_merge_file( phase3_path=Path(cfg.OUTPUT_DIR) / "3_summary_report.pdf",
-    #                        phase4_path=Path(cfg.OUTPUT_DIR) / "4_summary_report.pdf",
-    #                        output_path=Path(cfg.OUTPUT_DIR) / "final_summary_report.pdf"
-    #                        )
-    
+    if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_4 ):
+        results_4 = phase_4_explain_by_design(cfg, logger, inp , out , flag_pretrained) 
+        test_accuracy_4 = results_4["lr"]["test_accuracy"] 
+        test_macro_f1_4 = results_4["lr"]["test_macro_f1"]
+        t_end_4 = results_4["total_seconds"]
+        
+        logger.info(f"BancaVirtuosa Xai Fase 4 accuracy {test_accuracy_4:.4f} macro_f1:{test_macro_f1_4:.4f}" ) 
+        if flag_phase_to_run != cfg.RUN_PHASE:
+            logger.info("BancaVirtuosa Xai Fase 4 completata in %s",format_duration(t_end_4) ) 
+ 
     if flag_phase_to_run == cfg.RUN_PHASE:
-        logger.info("Fase 1 completata in %.0fs",format_duration(t_end_1) )
-        logger.info("Fase 2 completata in %.0fs",format_duration(t_end_2) )
-        logger.info("Fase 3 completata in %.0fs",format_duration(t_end_3) )
-        logger.info("Fase 4 completata in %.0fs",format_duration(t_end_4) ) 
-        logger.info("BancaVirtuosa Xai Terminato con successo " )
+        logger.info("Fase 1 completata in %s",format_duration(t_end_1) )
+        logger.info("Fase 2 completata in %s",format_duration(t_end_2) )
+        logger.info("Fase 3 completata in %s",format_duration(t_end_3) )
+        logger.info("Fase 4 completata in %s",format_duration(t_end_4) ) 
+    logger.info("BancaVirtuosa Xai Terminato con successo " )
   
 if __name__ == "__main__":
     main()
