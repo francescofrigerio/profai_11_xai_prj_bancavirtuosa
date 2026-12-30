@@ -734,7 +734,8 @@ def plot_quadrants_balance_info(cfg,
 
 
 
-def plot_summary_table_page( save_path,
+def plot_summary_table_page( cfg,
+                            save_path,
                             accuracy_cnn,
                             f1_score_cnn,
                             time_cnn,

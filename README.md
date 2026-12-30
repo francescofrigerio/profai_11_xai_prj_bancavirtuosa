@@ -1,7 +1,7 @@
 
 **Progetto Banca Virtuosa**
 
-**Interpretazione di una rete neurale per compliance normativa in ambito bancario
+**Interpretazione di una rete neurale per compliance normativa in ambito bancario**
 
 Banca Virtuosa, istituto di riferimento nel settore finanziario, ha identificato l'esigenza di migliorare la trasparenza i
 e la comprensibilità dei modelli di intelligenza artificiale utilizzati nei propri sistemi. i
@@ -41,9 +41,13 @@ Per comprendere a fondo il progetto, si consiglia di leggere la documentazione n
 5. [05 - Fase 3 Analisi e Comparazione Xai](docs/05-analysis-compare-xai.md): Training modelli LR e CNN.
 6. [06 - Fase 4 Modello Interpretabile per costruzione](docs/06-model-x-by-design.md): Training modelli LR e CNN.
 
-Nel Readme di ciascuna fase si trova il relativo report pdf.
-Per comodità mettiamo qui solo il report da consegnare al comitato rischi.
-![Report Finale Fase 3](../outputs/3_summary_report.pdf).
+Nel README di ciascuna fase si trova il relativo report PDF.
+Per comodità qui è disponibile il report da consegnare al comitato rischi:
+- [Scarica Report Finale Fase 3 (PDF)](./outputs/3_summary_report.pdf)
+
+![Anteprima Report Finale Fase 3](./outputs/3_summary_report_p1.png)
+
+
 
 Modalità di consegna:
 Link su colab

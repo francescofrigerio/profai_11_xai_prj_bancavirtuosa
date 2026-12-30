@@ -1092,7 +1092,7 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
 
         pred_lr = lr.predict(X_test)
         proba_lr = lr.predict_proba(X_test)
-        test_acc_lr = float((p_lr == y_test).mean())
+        test_acc_lr = float((pred_lr == y_test).mean())
         test_macro_f1 = macro_f1(y_test, pred_lr, cfg.NUM_CLASSES)
 
         results["lr"] = {"test_accuracy": test_acc_lr,
@@ -1160,7 +1160,7 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
                                    f"Quota delegata alla CNN per stare entro 0.5 punti dalla CNN: "
                                    f"{'n/d' if need is None else f'{need:.1%}'}"),
                              show_plot=True)
-            lr.plot_lr_vs_cnn(cfg, y_test, pred_lr, p_cnn, df_def, mc, acc_lr, acc_cnn,
+            lr.plot_lr_vs_cnn(cfg, y_test, pred_lr, p_cnn, df_def, mc, test_acc_lr, acc_cnn,
                            out_path / "phase4_lr_vs_cnn.png", pdf_report)
 
         # where the LR is wrong
@@ -1176,7 +1176,8 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
 
         results_1 = load_dict_from_json(logger,out_path / "lr_cnn_metrics.json")
 
-        plot_summary_table_page( ,out_path / "lr_cnn_metrics.png"
+        plot_summary_table_page( cfg,
+                                out_path / "lr_cnn_metrics.png",
                                 results_1["densenet"]["test_accuracy"],
                                 results_1["densenet"]["test_macro_f1"],
                                 results_1["densenet"]["total_seconds"],
