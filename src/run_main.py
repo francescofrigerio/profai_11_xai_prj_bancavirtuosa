@@ -1183,10 +1183,14 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
             mc_comb_vs_cnn = mcnemar_exact(y_test, pred_comb, pred_cnn)
             mc_comb_vs_lr = mcnemar_exact(y_test, pred_comb, pred_lr)
 
-            results["lr_cnn_combined"] = { "treshold_tau": treshold_tau, "ece_val": ece_val, "check_val": chk_val, "check_test": chk,
+            results["lr_cnn_combined"] = { "treshold_tau": treshold_tau, 
+                                          "ece_val": ece_val, 
+                                          "check_val": chk_val, 
+                                           "check_test": chk,
                                            "macro_recall": {"lr": float(df_recall["recall_lr"].mean()),
-                                            "cnn": float(df_recall["recall_cnn"].mean()),
-                                            "combined": float(df_recall["recall_combined"].mean())},
+                                                            "cnn": float(df_recall["recall_cnn"].mean()),
+                                                            "combined": float(df_recall["recall_combined"].mean())
+                                                            },
                                             "frac_delegated": frac_delegated,
                                             "mcnemar_combined_vs_cnn": mc_comb_vs_cnn,
                                             "mcnemar_combined_vs_lr": mc_comb_vs_lr}
@@ -1199,9 +1203,9 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
                                    f"Quota delegata alla CNN per stare entro 0.5 punti dalla CNN: "
                                    f"{'n/d' if need is None else f'{need:.1%}'}\n"
                                    "-------------------------------------------\n"
-                                   f"Sistema Combinato LR-CNN lr macro recall: {results["lr_cnn_combined"]["macro_recall"]}\n"
-                                   f"Sistema Combinato LR-CNN cnn recall: {results["lr_cnn_combined"]["cnn"]}\n"
-                                   f"Sistema Combinato LR-CNN combined recall: {results["lr_cnn_combined"]["combined"]}\n"
+                                   f"Sistema Combinato LR-CNN lr macro recall: {results["lr_cnn_combined"]["macro_recall"]["lr"]}\n"
+                                   f"Sistema Combinato LR-CNN cnn recall: {results["lr_cnn_combined"]["macro_recall"]["cnn"]}\n"
+                                   f"Sistema Combinato LR-CNN combined recall: {results["lr_cnn_combined"]["macro_recall"]["combined"]}\n"
                                    ),
                              show_plot=True)
             
