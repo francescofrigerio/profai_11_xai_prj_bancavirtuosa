@@ -1157,18 +1157,25 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
             results["lr_vs_cnn"] = {"acc_cnn": acc_cnn, "mcnemar": mc,
                                     "frac_cnn_for_acc_minus_0.5pt": need}
 
-            # is the threshold reliable? calibration on VALIDATION
+            # is the threshold reliable? threshold calibration on VALIDATION
             proba_val, p_val = lr.predict_proba(X_val), lr.predict(X_val)
             cal_val, ece_val = calibration_table(y_val, proba_val, p_val)
             cal_val.to_csv(out_path / "phase4_calibration_val.csv", index=False)
-            chk_val = check_threshold(y_val, proba_val, p_val, p_val, TAU)   # p_cnn not needed on val
-
+            # p_cnn not needed on val
+            chk_val = check_threshold(y_val, proba_val, p_val, p_val, treshold_tau)   
+            
             # effect of the threshold on TEST
-            chk = check_threshold(y_test, proba_lr, pred_lr, pred_cnn, TAU)
+            chk = check_threshold(y_test, proba_lr, pred_lr, pred_cnn, treshold_tau)
             pred_comb = chk.pop("p_combined")
             chk_val.pop("p_combined")
 
-            df_recall, frac_delegated = recall_table(y_test, proba_lr, pred_lr, pred_cnn,                                     cfg.NUM_CLASSES, TAU)
+            df_recall, frac_delegated = recall_table(y_test, 
+                                                     proba_lr, 
+                                                     pred_lr, 
+                                                     pred_cnn,
+                                                     cfg.NUM_CLASSES, 
+                                                     treshold_tau)
+            
             df_recall.to_csv(out_path / "phase4_recall_table.csv", index=False)
 
             # does the combined system differ from the CNN / the LR? (paired, per image)
