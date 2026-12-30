@@ -69,13 +69,12 @@ from xai import build_techniques , build_technique
 from xai.shap_explainer import make_background
 
 from utility import check_csv_vs_json_mask_sens
-from lr_utility import  mcnemar_exact , deferral_curve,frac_needed
+from lr_utility import  mcnemar_exact , deferral_curve,frac_needed 
+from lr_utility import recall_table, calibration_table , check_threshold
 
 from pdf_report import pdf_report_phase3_header , pdf_report_phase3_footer
 from pdf_report import rpt_phase3_sections_analysis , check_report_section
 from pdf_report import rpt_phase3_sections_compare , rpt_phase2_sections_generate
-from pdf_report import pdf_report_merge_file 
-
 
 # Configuration Warnings 
 warnings.filterwarnings('ignore', category=UserWarning, message=".*pretrained.*")
@@ -1115,17 +1114,9 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
                           pdf=pdf_report, show_plot=True)
 
         # 2. costs
-        # section_display_title("FASE 4 : COSTO DELLA SPIEGAZIONE",
-        #                      description="Tempo di training e di spiegazione: LR contro CNN e tecniche XAI.",
-        #                      pdf=pdf_report, show_plot=True, show_text_in_pdf=True)
         costs = lr.collect_costs(logger, out_path, X_test, pred_lr)
         results["costs"] = costs
         
-        # lines = [f"{k}: {v:.4g}" if isinstance(v, float) else f"{k}: {v}" for k, v in costs.items()]
-        # lines.append("Hardware: LR su CPU in fase 4. ")
-        # lines.append("Hardware: CNN su GPU in fase 1. ")
-        # lines.append("Cnn Xai Secondi per immagine (incluso metriche e controlli del gruppo) .")
-        # lines.append(f"{k}: {v:.4g}" if isinstance(v, float) else f"{k}: {v}" for k, v in costs.items())
         lines = [ "Tempo di training e di spiegazione: LR contro CNN e tecniche XAI. ",
                   "Hardware: LR su CPU in fase 4. ",
                   "Hardware: CNN su GPU in fase 1. ",
@@ -1156,23 +1147,61 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
                               pdf=pdf_report, show_plot=True, show_text_in_pdf=True)
 
         if pred_cnn is not None:
+            treshold_tau = 0.98 # arbitray on max recall for lr class report
             acc_cnn = float((pred_cnn == y_test).mean())
+            # accuracy: LR vs CNN, deferral curve
             mc = mcnemar_exact(y_test, pred_lr, pred_cnn)
             df_def = deferral_curve(y_test, proba_lr, pred_lr, pred_cnn)
             df_def.to_csv(out_path / "phase4_deferral_curve.csv", index=False)
             need = frac_needed(df_def, acc_cnn - 0.005)
             results["lr_vs_cnn"] = {"acc_cnn": acc_cnn, "mcnemar": mc,
                                     "frac_cnn_for_acc_minus_0.5pt": need}
+
+            # is the threshold reliable? calibration on VALIDATION
+            proba_val, p_val = lr.predict_proba(X_val), lr.predict(X_val)
+            cal_val, ece_val = calibration_table(y_val, proba_val, p_val)
+            cal_val.to_csv(out_path / "phase4_calibration_val.csv", index=False)
+            chk_val = check_threshold(y_val, proba_val, p_val, p_val, TAU)   # p_cnn not needed on val
+
+            # effect of the threshold on TEST
+            chk = check_threshold(y_test, proba_lr, pred_lr, pred_cnn, TAU)
+            pred_comb = chk.pop("p_combined")
+            chk_val.pop("p_combined")
+
+            df_recall, frac_delegated = recall_table(y_test, proba_lr, pred_lr, pred_cnn,                                     cfg.NUM_CLASSES, TAU)
+            df_recall.to_csv(out_path / "phase4_recall_table.csv", index=False)
+
+            # does the combined system differ from the CNN / the LR? (paired, per image)
+            # keys of mcnemar_exact: "lr_only" = only the FIRST predictor is right, "cnn_only" = only the second
+            mc_comb_vs_cnn = mcnemar_exact(y_test, pred_comb, pred_cnn)
+            mc_comb_vs_lr = mcnemar_exact(y_test, pred_comb, pred_lr)
+
+            results["lr_cnn_combined"] = { "treshold_tau": treshold_tau, "ece_val": ece_val, "check_val": chk_val, "check_test": chk,
+                                           "macro_recall": {"lr": float(df_recall["recall_lr"].mean()),
+                                            "cnn": float(df_recall["recall_cnn"].mean()),
+                                            "combined": float(df_recall["recall_combined"].mean())},
+                                            "frac_delegated": frac_delegated,
+                                            "mcnemar_combined_vs_cnn": mc_comb_vs_cnn,
+                                            "mcnemar_combined_vs_lr": mc_comb_vs_lr}
+
             text_to_pdf_page(pdf_report, title="LR contro CNN (test)",
                              text=(f"Accuracy LR {test_acc_lr:.4f} | CNN {acc_cnn:.4f}\n"
-                                   f"Entrambe corrette: {mc['both_ok']} | solo LR: {mc['lr_only']} | "
+                                   f"Entrambe corrette: {mc['both_ok']} | solo LR: {mc['lr_only']} \n"
                                    f"solo CNN: {mc['cnn_only']} | entrambe errate: {mc['both_ko']}\n"
                                    f"McNemar esatto, p-value: {mc['p_value']:.3g}\n"
                                    f"Quota delegata alla CNN per stare entro 0.5 punti dalla CNN: "
-                                   f"{'n/d' if need is None else f'{need:.1%}'}"),
+                                   f"{'n/d' if need is None else f'{need:.1%}'}\n"
+                                   "-------------------------------------------\n"
+                                   f"Sistema Combinato LR-CNN lr macro recall: {results["lr_cnn_combined"]["macro_recall"]}\n"
+                                   f"Sistema Combinato LR-CNN cnn recall: {results["lr_cnn_combined"]["cnn"]}\n"
+                                   f"Sistema Combinato LR-CNN combined recall: {results["lr_cnn_combined"]["combined"]}\n"
+                                   ),
                              show_plot=True)
+            
             lr.plot_lr_vs_cnn_acc(cfg, y_test, pred_lr, pred_cnn, df_def, mc, test_acc_lr, acc_cnn,
                                         out_path / "phase4_lr_vs_cnn_accuracy.png", pdf_report)
+
+            lr.plot_lr_vs_cnn_recall(cfg, df_recall, treshold_tau, out_path / "phase4_lr_vs_cnn_recall.png", pdf_report)
 
         # where the LR is wrong
         section_display_title("FASE 4 : DOVE LA LR SBAGLIA E PERCHÉ",

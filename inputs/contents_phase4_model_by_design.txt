@@ -1,14 +1,14 @@
 
 Modello interpretabile per costruzione :
-permette di Confrontare trasparenza strutturale vs capacità rappresentativa su un compito ad alto impatto 
+permette di Confrontare trasparenza strutturale vs capacitï¿½ rappresentativa su un compito ad alto impatto 
 come il contesto bancario di Banca Virtuosa.
 
 La regressione logistica come Sistema spiegabile per Costruzione:
    Un sistema interpretabile per costruzione come la regressione logistica 
-   può svolgere la stessa classificazione
+   puo' svolgere la stessa classificazione
    con vantaggi e limiti rispetto alla rete neurale.
-   La regressione logistica è interpretabile per costruzione (interpretable by design),
-   visto che la struttura matematica del modello è intrinsicamente leggibile e ispezionabile,
+   La regressione logistica e' interpretabile per costruzione (interpretable by design),
+   visto che la struttura matematica del modello e' intrinsicamente leggibile e ispezionabile,
    senza bisogno di algoritmi esterni di XAI (come Grad-CAM, LIME o SHAP) per capire come arriva alla decisione.
 
 Quando la regressione logistica viene usata come baseline, serve come termine di paragone semplice 
@@ -17,34 +17,34 @@ la DenseNet rispetto a un modello lineare classico.
 In fase 3 abbiamo confrontatoo le mappe della LR con quelle della CNN per capire dove "guardano" i due modelli.
 
 Quando la regressione lineare viene usata come modello interpretabile per costruzione , 
-serve a mettere in evidenza che la struttura matematica del modello è di per sé leggibile e ispezionabile, 
+serve a mettere in evidenza che la struttura matematica del modello ï¿½ di per sï¿½ leggibile e ispezionabile, 
 senza bisogno di algoritmi esterni di XAI (come Grad-CAM, LIME o SHAP) per capire 
 come arriva alla decisione.
 
-La distinzione fondamentale tra una spiegazione XAI e una spiegazione data intrinsicamente dal modello è questa:
-- CNN + XAI: il modello è complesso e le spiegazioni vengono generate successivamente con tecniche 
+La distinzione fondamentale tra una spiegazione XAI e una spiegazione data intrinsicamente dal modello ï¿½ questa:
+- CNN + XAI: il modello ï¿½ complesso e le spiegazioni vengono generate successivamente con tecniche 
 come Grad-CAM, Integrated Gradients, SHAP, LIME e Occlusion.
 
-- Logistic Regression: la spiegabilità deriva direttamente dalla struttura matematica del modello. 
+- Logistic Regression: la spiegabilitï¿½ deriva direttamente dalla struttura matematica del modello. 
 Si ispezionano direttamente i pesi w e l'intercetta b 
-(e il contributo lineare diretto di ciascun pixel o feature alla log-odds / probabilità).
+(e il contributo lineare diretto di ciascun pixel o feature alla log-odds / probabilitï¿½).
 
 I coefficienti permettono di 
 capire come ciascuna feature contribuisce alla decisione.
 Quindi, oltre a Spearman e IoU visti in fase come confronto tra CNN e LR 
-è possibile aggiungere un'analisi dei coefficienti, delle feature più influenti, della stabilità dei coefficienti e delle predizioni.
-Questi elementi permettono di descrivere e documentare concretamente perché LR è interpretabile per costruzione.
+ï¿½ possibile aggiungere un'analisi dei coefficienti, delle feature piï¿½ influenti, della stabilitï¿½ dei coefficienti e delle predizioni.
+Questi elementi permettono di descrivere e documentare concretamente perchï¿½ LR ï¿½ interpretabile per costruzione.
 1. cosa rende la LR interpretabile ?
 le immagini MNIST vengono trasformate in vettori di 784 pixel. 
 La Logistic Regression calcola, per ogni classe c, uno score
 dato da z(c) = Bj + Sommatoria(j=1 -> j=784) W{cj} * Xj
 
 Dove:
-- Xj è il valore del pixel;
-- w{c,j} è il coefficiente associato al pixel per la classe c;
-- Bj è l'intercetta della classe.
-Questo significa che si può ricostruire esattamente il contributo di ogni pixel allo score di una classe. 
-Non c'è bisogno di un algoritmo XAI esterno per ottenere questa spiegazione.
+- Xj e' il valore del pixel;
+- w{c,j} e' il coefficiente associato al pixel per la classe c;
+- Bj e' l'intercetta della classe.
+Questo significa che si puo' ricostruire esattamente il contributo di ogni pixel allo score di una classe. 
+Non c'e' bisogno di un algoritmo XAI esterno per ottenere questa spiegazione.
 
 Attenzione a una distinzione: i coefficienti W{c,j} descrivono 
 l'importanza globale e appresa di ciascun pixel per una classe
@@ -55,20 +55,20 @@ E' importante analizzare entrambi.
 Bisogna Aggiungere le spiegazioni locali direttamente dalla LR
 Per confrontare la LR con le mappe XAI della CNN si costruisce 
 una mappa locale basata sulla differenza tra lo score della classe spiegata c e quello di una classe concorrente r.
-ad esempio scegliamo come riferimento r la seconda classe più probabile
+ad esempio scegliamo come riferimento r la seconda classe piï¿½ probabile
 C_j(x) = Xj( W{c,j} - W{r,j})
 
 Questa mappa mostra quali pixel favoriscono la classe c rispetto alla classe concorrente r.
 - Valori positivi: sono i pixel che favoriscono (c).
 - Valori negativi: sono pixel che favoriscono (r).
 - Valori vicini a zero sono i pixel che danno un contributo ridotto alla differenza tra i due score.
-È una spiegazione particolarmente interessante perché la somma dei contributi, 
+E' una spiegazione particolarmente interessante perche' la somma dei contributi, 
 aggiungendo la differenza tra le intercette, ricostruisce esattamente la differenza tra i due score della LR.
 
 La funzione presuppone che il modello sia una Logistic Regression multiclass con coefficienti organizzati per classe, 
-come nel caso MNIST. La ricostruzione è particolarmente diretta con la configurazione multinomiale di scikit-learn.
+come nel caso MNIST. La ricostruzione ï¿½ particolarmente diretta con la configurazione multinomiale di scikit-learn.
 
-Perché è utile: e' possibile visualizzare la mappa firmata, quella positiva e quella negativa e verificare 
+Perche' e' utile: e' possibile visualizzare la mappa firmata, quella positiva e quella negativa e verificare 
 che la spiegazione ricostruisca lo score della LR.
 La decomposition_error dovrebbe essere prossima a zero, 
 salvo piccoli errori numerici.                              
@@ -77,23 +77,23 @@ salvo piccoli errori numerici.
 Da qui commento rivedere e togliere e integrare con quello sopra.
 Struttura del modello interpretabile per costruzione:
 1) Per ogni classe delle cifre c da 0 a 9  , la regressione logistica calcola uno score lineare 
-y = w*x + b (e poi una probabilità tramite softmax).
-Il peso w{c,j} associato al pixel/feature Xj indica direttamente il segno e l'intensità con cui quel pixel 
+y = w*x + b (e poi una probabilitï¿½ tramite softmax).
+Il peso w{c,j} associato al pixel/feature Xj indica direttamente il segno e l'intensitï¿½ con cui quel pixel 
 spinge verso o contro la classe c: pesi positivi aumentano lo score della cifra c, pesi negativi 
 lo riducono (ad esempio penalizzando tratti tipici di altre cifre).
 
 Possiamo visualizzare (funzione plot_logistic_graph) direttamente la matrice dei pesi w rimodellata a 28 x 28 
 (o calcolare il contributo pixel-per-pixel w{c,j} * x{j} su una specifica immagine): 
-è una mappa esatta della decisione, non un'approssimazione.
+E' una mappa esatta della decisione, non un'approssimazione.
 
 2) Contesto finanziario / bancario
 In ambito bancario e finanziario, l'auditability, 
-la verificabilità e la tracciabilità delle decisioni (o dei sistemi di supporto/automazione documentale) 
+la verificabilita' e la tracciabilita'Ã¬ delle decisioni (o dei sistemi di supporto/automazione documentale) 
 sono requisiti sensibili: un modello trasparente consente di verificare subito se la decisione 
 dipende da feature leggibili e attese oppure da correlazioni spurie.
 
 Con il dataset MNIST, la LR mostra come un modello lineare riconosca le cifre tramite pattern globali/medi dei tratti, 
-ma possa andare in difficoltà quando la stessa cifra ha spessori diversi (thin vs thick), inclinazioni o tratti ambigui 
+ma possa andare in difficolta' quando la stessa cifra ha spessori diversi (thin vs thick), inclinazioni o tratti ambigui 
 (come nei quadranti lr_ko_cnn_ok e both_ko).
 
 3) Vantaggi rispetto alla rete neurale (DenseNet)
@@ -102,28 +102,28 @@ Trasparenza diretta e deterministica:
 i parametri e i contributi lineari sono espliciti e immediatamente ispezionabili, 
 senza strati convoluzionali profondi o feature map astratte.
 
-Semplicità, velocità e basso costo computazionale: addestramento rapido, 
-poche risorse necessarie e comportamento più prevedibile e facile da sottoporre a audit.
+Semplicita', velocita' e basso costo computazionale: addestramento rapido, 
+poche risorse necessarie e comportamento piu' prevedibile e facile da sottoporre a audit.
 
 4) Limiti e Svantaggi rispetto alla rete neurale (DenseNet)
 
-Linearità della frontiera decisionale: non cattura facilmente relazioni spaziali non lineari, 
+Linearita' della frontiera decisionale: non cattura facilmente relazioni spaziali non lineari, 
 traslazioni, rotazioni o variazioni di spessore del tratto 
 (motivo per cui la DenseNet ottiene un'accuratezza superiore).
 
-Sensibilità alle variazioni locali e al rumore: 
+Sensibilita' alle variazioni locali e al rumore: 
 su pixel isolati o tratti sottili/spessi atipici, 
-una somma pesata lineare può essere meno robusta rispetto a rappresentazioni 
+una somma pesata lineare puo' essere meno robusta rispetto a rappresentazioni 
 gerarchiche convoluzionali.
 
-Interpretabilità non sempre intuitiva su input grezzi ad alta dimensionalità: 
+Interpretabilita' non sempre intuitiva su input grezzi ad alta dimensionalita': 
 anche se i pesi sono matematicamente trasparenti, leggere centinaia di pixel (28x28 = 784 feature) 
 richiede comunque visualizzazioni o aggregazioni per essere comodo da interpretare nella pratica.
 
 5) Conclusione : Il compromesso (trade-off) emerso dai risultati.
-la regressione logistica offre interpretabilità intrinseca ma con minore capacità espressiva (e più errori nei casi complessi), 
-mentre la DenseNet offre maggiore accuratezza ma richiede tecniche XAI e metriche di fedeltà/concordanza/localizzazione 
-(come mask_share, focus_ratio, del_auc, del_gain, Spearman e Top-K IoU) per valutarne l'affidabilità.
+la regressione logistica offre interpretabilitï¿½ intrinseca ma con minore capacita' espressiva (e piï¿½ errori nei casi complessi), 
+mentre la DenseNet offre maggiore accuratezza ma richiede tecniche XAI e metriche di fedeltï¿½/concordanza/localizzazione 
+(come mask_share, focus_ratio, del_auc, del_gain, Spearman e Top-K IoU) per valutarne l'affidabilitï¿½.
  
 Bozza di relazione sulla regressione logistica come interpretable by design model.
 
@@ -133,10 +133,10 @@ Nel progetto la Regressione Logistica svolge due funzioni complementari ma conce
 
 Come baseline: serve come termine di paragone quantitativo per misurare il guadagno prestazionale della rete neurale DenseNet sul compito di classificazione delle cifre (ad esempio confrontando l'accuratezza complessiva e la distribuzione degli errori nei quattro quadranti both_ok, lr_ko_cnn_ok, lr_ok_cnn_ko, both_ko).
 
-Come modello interpretabile per costruzione (intrinsically interpretable): è un modello la cui struttura matematica è direttamente leggibile e ispezionabile senza ricorrere a metodi esterni di Explainable AI (XAI) post-hoc. Per ciascuna classe 
+Come modello interpretabile per costruzione (intrinsically interpretable): ï¿½ un modello la cui struttura matematica ï¿½ direttamente leggibile e ispezionabile senza ricorrere a metodi esterni di Explainable AI (XAI) post-hoc. Per ciascuna classe 
 c, il modello calcola una combinazione lineare delle feature di input (i pixel dell'immagine 
-28 × 28
-28×28):
+28 x 28
+28x 28):
 
 + z c =w c
  x+b 
@@ -149,34 +149,121 @@ w c,j
 j verso la classe 
 c (positivo se favorisce la classe, negativo se la penalizza) e il prodotto 
 ,
-·
+
 w c,j
- ·x j
+ x j
   mostra l'apporto puntuale di quel pixel su una specifica immagine.
 
 2. Rilevanza in ambito bancario
 In un contesto bancario ad esempio nell'automazione e verifica di documenti, moduli, bollettini, assegni o codici numerici acquisiti 
-tramite OCR/scansione — la decisione di un modello non incide solo sulla metrica statistica, ma anche su requisiti di controllo, auditabilità e affidabilità operativa:
+tramite OCR/scansione ï¿½ la decisione di un modello non incide solo sulla metrica statistica, ma anche su requisiti di controllo, auditabilitï¿½ e affidabilitï¿½ operativa:
 
 Un modello interpretabile per costruzione consente di verificare direttamente su quali regioni o tratti del documento si basa la decisione, riducendo il rischio di affidarsi a correlazioni spurie non desiderate.
 
-Allo stesso tempo, il confronto con i casi di errore (lr_ko_cnn_ok e both_ko) e con le variazioni morfologiche delle cifre (come tratti più sottili thin o più spessi thick) mostra quando un modello puramente lineare non basta e dove una rete convoluzionale profonda diventa necessaria per contenere gli errori di riconoscimento.
+Allo stesso tempo, il confronto con i casi di errore (lr_ko_cnn_ok e both_ko) e con le variazioni morfologiche delle cifre (come tratti piï¿½ sottili thin o piï¿½ spessi thick) mostra quando un modello puramente lineare non basta e dove una rete convoluzionale profonda diventa necessaria per contenere gli errori di riconoscimento.
 
 3. Vantaggi rispetto alla rete neurale (DenseNet)
 Trasparenza strutturale diretta: i pesi del modello e i contributi lineari sono espliciti e verificabili per costruzione, senza dover interpretare rappresentazioni interne stratificate o mappe approssimate.
 
-Semplicità e tracciabilità: il legame tra input, pesi e punteggio lineare è deterministico e immediato da ispezionare in fase di audit o validazione.
+Semplicita' e tracciabilita': il legame tra input, pesi e punteggio lineare e' deterministico e immediato da ispezionare in fase di audit o validazione.
 
 Efficienza computazionale: richiede tempi di addestramento e risorse di calcolo molto ridotti rispetto a una rete neurale convoluzionale profonda come DenseNet.
 
 4. Limiti rispetto alla rete neurale (DenseNet)
 Frontiera decisionale lineare: non modella facilmente relazioni spaziali non lineari complesse, deformazioni, inclinazioni o variazioni marcate di spessore del tratto, risultando meno accurata della DenseNet.
 
-Minore robustezza alle variazioni locali: una somma pesata globale sui pixel può risentire maggiormente di tratti atipici, interruzioni o rumore rispetto alle feature gerarchiche estratte dagli strati convoluzionali.
+Minore robustezza alle variazioni locali: una somma pesata globale sui pixel puo' risentire maggiormente di tratti atipici, interruzioni o rumore rispetto alle feature gerarchiche estratte dagli strati convoluzionali.
 
-Leggibilità pratica su input ad alta dimensionalità: anche se il modello è matematicamente trasparente, ispezionare direttamente centinaia di pesi su una griglia 
-28 ×
-28 28×28 richiede comunque visualizzazioni (come la mappa dei pesi o dei contributi) per essere agevole all'analisi umana.
+Leggibilita' pratica su input ad alta dimensionalita': anche se il modello e' matematicamente trasparente, ispezionare direttamente centinaia di pesi su una griglia 
+28 
+28 28x28 richiede comunque visualizzazioni (come la mappa dei pesi o dei contributi) per essere agevole all'analisi umana.
 
 5. Sintesi del compromesso (trade-off) nel progetto
-Il confronto evidenzia il classico compromesso tra interpretabilità intrinseca e capacità espressiva: la Regressione Logistica offre una logica decisionale direttamente trasparente ma con limiti di accuratezza sui casi più complessi, mentre la DenseNet raggiunge prestazioni superiori ma richiede tecniche XAI e metriche dedicate (localizzazione spaziale come mask_share e focus_ratio, fedeltà tramite curve di deletion del_auc e del_gain, e concordanza tra tecniche come Spearman e Top-K IoU) per valutarne concretamente il comportamento.
+Il confronto evidenzia il classico compromesso tra interpretabilita' intrinseca 
+e capacita' espressiva: la Regressione Logistica offre una logica decisionale direttamente trasparente ma con limiti di accuratezza sui casi piï¿½ complessi, mentre la DenseNet raggiunge prestazioni superiori ma richiede tecniche XAI e metriche dedicate (localizzazione spaziale come mask_share e focus_ratio, fedeltï¿½ tramite curve di deletion del_auc e del_gain, e concordanza tra tecniche come Spearman e Top-K IoU) per valutarne concretamente il comportamento.
+
+
+coef[b] - coef[a] vale solo per la LR
+
+Nella LR il logit Ã¨ lineare nei pixel, 
+quindi la derivata di logit_b - logit_a rispetto all'immagine Ã¨ la stessa 
+per tutte le immagini: Ã¨ proprio coef[b] - coef[a]. 
+Una sola mappa globale descrive la confusione aâ†’b.
+
+Nella CNN non esiste una matrice di coefficienti. 
+Il logit Ã¨ una funzione non lineare, e la sua derivata cambia da immagine 
+a immagine. L'analogo Ã¨ un'attribuzione locale della differenza di logit, 
+mediata sulle immagini realmente confuse aâ†’b.
+
+Non sono quindi la stessa quantitÃ , 
+e non devi presentarle come confrontabili 
+in modo diretto. 
+La mappa LR Ã¨ esatta e globale, 
+quella CNN Ã¨ approssimata e dipende dalle immagini scelte.
+
+
+
+In plot_lr_vs_cnn sostituisci la colonna con un parametro metric="accuracy" 
+o "macro_f1".
+
+Va detto perÃ² che sul il valore di F1_SCORE sul MNIST aggiunge poco. 
+perchÃ¨ Le classi sono abbastanza bilanciate, 
+infatti macro-F1 e accuratezza nella tabellina finale
+differiscono di pochi decimi
+
+
+PiÃ¹ informativo, se vuoi un secondo punto di vista, 
+Ã¨ il richiamo per classe del sistema combinato. 
+Mostra se la delega alla CNN serve alle classi piÃ¹ difficili 
+per la LR (5, 8, 3, che nel tuo set erano le piÃ¹ confuse) 
+e se la soglia sulla confidenza della LR le individua davvero.
+
+Il recall per classe fa vedere dove il guadagno 
+della combinazione si concentra. 
+L'accuratezza globale lo nasconde: se la combinazione passa da 92% a 96,5%, 
+non si capisce se il miglioramento Ã¨ distribuito su tutte le cifre 
+o dovuto a poche classi difficili.
+
+
+Cosa risponde
+
+Le domande a cui serve sono due:
+Le classi difficili per la LR sono quelle che migliorano di piÃ¹? 
+Se il richiamo della classe 5 passa da 0,86 (LR) a 0,95 (combinato) 
+e quello della 1 resta a 0,98, la delega funziona dove serve.
+La confidenza della LR individua davvero i suoi errori? 
+Se una classe resta bassa anche nel sistema combinato, 
+significa che la LR sbaglia con alta confidenza su quella classe: 
+la soglia non la manda alla CNN e l'errore passa inosservato. 
+Ãˆ il limite principale dello schema.
+
+Si aggiunge solo nella lr il calcolo della recall
+in modo da chiarire classe x classe quando basta la lr da soglia
+quando Ã¨ necessaria e sufficiente la cnn 
+e quando conviene il sistema combinato lr + cnn
+
+La colonna frac_to_cnn completa la lettura: 
+indica quale quota di ogni classe viene delegata. 
+Una classe con alto frac_to_cnn e richiamo che sale Ã¨ il caso atteso la cnn migliora
+Una con basso frac_to_cnn e richiamo basso Ã¨ il caso problematico descritto sopra.
+dove la cnn non serve.
+
+Sul grafico, tre barre per classe (LR, combinato, CNN) con Ï„ indicato nel titolo.
+
+Non c'Ã¨ un valore giusto: dipende 
+dalla quota che si accetta di delegare alla cnn .
+Un approccio dichiarabile Ã¨ fissarlo prima di guardare 
+i risultati sul test, usando la validation. 
+Ad esempio, scegliere il Ï„ che delega il 15-20% delle immagini e riportalo 
+nel report con la quota effettiva. 
+Se lo scegli sul test per massimizzare il risultato, il numero Ã¨ ottimistico.
+
+Il richiamo del sistema combinato dipende dalla calibrazione 
+della LR. La regressione logistica con regolarizzazione 
+L2 tende a essere ragionevolmente calibrata, ma non Ã¨ garantito, 
+e un max(proba) alto non equivale sempre a una predizione corretta. 
+Per verificarlo basta una tabella di calibrazione: 
+dividi le immagini per fasce di confidenza 
+e confronta confidenza media e accuratezza reale in ogni fascia. 
+Se coincidono, la soglia Ã¨ affidabile.
+

@@ -496,6 +496,65 @@ class LRExplainer:
         finally:
             plt.close(fig)
 
+        
+        def plot_lr_vs_cnn_recall(cfg, df_recall, tau, save_path=None, pdf=None):
+            """
+                Left : recall per class of LR, combined system (LR if confidence >= tau, else CNN), CNN.
+                Right: share of each class delegated to the CNN.
+                df_recall: output of recall_table (columns class, n, recall_lr, recall_cnn,
+                   recall_combined, frac_to_cnn).
+
+                How to read the output graph:
+                Green bar next to the orange one in the difficult classes (5, 8, 2, 3, 9):
+                    The combination recovers almost all of the CNN's advantage.
+        
+                    Green bar next to the blue one in a class with a low delegated share (right panel):
+                    LR fails with high confidence, and τ does not intercept it. This is the limitation worth noting.
+        
+                    In the easy classes (0, 1),
+                    the three bars coincide, and the delegated share is low:
+                    these are the images that LR decides well on its own.
+
+            """
+            d = df_recall.sort_values("class")
+            cls = d["class"].to_numpy()
+            cols = [("recall_lr", "LR", "tab:blue"),
+                    ("recall_combined", f"LR + CNN (tau={tau:g})", "tab:green"),
+                    ("recall_cnn", "CNN", "tab:orange")]
+            w = 0.27
+
+            fig, (a1, a2) = plt.subplots(1, 2, figsize=(15, 5), gridspec_kw={"width_ratios": [2, 1]})
+            try:
+                for j, (col, label, color) in enumerate(cols):
+                    vals = d[col].to_numpy(dtype=float)
+                    a1.bar(cls + (j - 1) * w, vals, w, color=color,
+                            label=f"{label} (macro {np.nanmean(vals):.3f})")
+
+                low = float(np.nanmin(d[[c for c, _, _ in cols]].to_numpy(dtype=float)))
+                a1.set_ylim(max(0.0, low - 0.03), 1.0)
+                a1.set_xticks(cls)
+                a1.set_xlabel("classe")
+                a1.set_ylabel("recall (test)")
+                a1.set_title("Recall per classe")
+                a1.grid(axis="y", alpha=0.3)
+                a1.legend(fontsize=8, loc="lower right")
+
+                frac = d["frac_to_cnn"].to_numpy(dtype=float) * 100
+                bars = a2.bar(cls, frac, color="0.55")
+                for b, v in zip(bars, frac):
+                    a2.text(b.get_x() + b.get_width() / 2, v, f"{v:.0f}", ha="center", va="bottom", fontsize=7)
+                a2.set_xticks(cls)
+                a2.set_xlabel("classe")
+                a2.set_ylabel("% immagini delegate alla CNN")
+                a2.set_title("Quota delegata per classe")
+                a2.grid(axis="y", alpha=0.3)
+
+                fig.suptitle("LR contro CNN: dove la delega serve")
+                fig.tight_layout()
+                if save_path is not None:
+                    save_fig(fig, cfg, save_path, pdf=pdf, show_plot=True, dpi=150, bbox_inches="tight")
+            finally:
+                plt.close(fig)
 # End of Class    
 
 def fit_explainer(X_t, y_t, X_v, y_v, cfg, logger) -> "LRBaseline":

@@ -27,3 +27,5 @@ GROUPS_RESULT_LR_KO_CNN_OK = { "lr_ko_cnn_ok": "LR errata / CNN ok" }
 MASK_THRESHOLD_LIST = [0.05, 0.10, 0.15, 0.20]
 
 TECH_COLORS = {"lime": "tab:orange", "shap": "tab:purple"}
+
+CAL_EDGES = np.array([0.0, 0.5, 0.7, 0.8, 0.9, 0.95, 0.98, 0.99, 1.0001])
