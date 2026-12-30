@@ -1458,7 +1458,7 @@ def phase_1_train(cfg,
     
         metrics = {  "densenet": {
                          "val_acc": val_acc_cnn, 
-                         "test_accuracy": test_accuracy_cnn, 
+                         "test_acc": test_accuracy_cnn, 
                          "test_macro_f1": macro_f1(y_test_lr, y_pred_cnn, cfg.NUM_CLASSES),
                          "train_sec_cnn": train_sec_cnn,
                          "val_sec_cnn": val_sec_cnn},
