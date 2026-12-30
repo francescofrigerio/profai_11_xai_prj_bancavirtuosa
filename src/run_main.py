@@ -1120,14 +1120,24 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
         #                      pdf=pdf_report, show_plot=True, show_text_in_pdf=True)
         costs = lr.collect_costs(logger, out_path, X_test, pred_lr)
         results["costs"] = costs
-        lines = ["Tempo di training e di spiegazione: LR contro CNN e tecniche XAI."]
+        
         # lines = [f"{k}: {v:.4g}" if isinstance(v, float) else f"{k}: {v}" for k, v in costs.items()]
-        lines.append("Hardware: LR su CPU in fase 4. ")
-        lines.append("Hardware: CNN su GPU in fase 1. ")
-        lines.append("Cnn Xai Secondi per immagine (incluso metriche e controlli del gruppo) .")
-        lines.append(f"{k}: {v:.4g}" if isinstance(v, float) else f"{k}: {v}" for k, v in costs.items())
+        # lines.append("Hardware: LR su CPU in fase 4. ")
+        # lines.append("Hardware: CNN su GPU in fase 1. ")
+        # lines.append("Cnn Xai Secondi per immagine (incluso metriche e controlli del gruppo) .")
+        # lines.append(f"{k}: {v:.4g}" if isinstance(v, float) else f"{k}: {v}" for k, v in costs.items())
+        lines = [ "Tempo di training e di spiegazione: LR contro CNN e tecniche XAI. ",
+                  "Hardware: LR su CPU in fase 4. ",
+                  "Hardware: CNN su GPU in fase 1. ",
+                  "Cnn Xai Secondi per immagine (incluso metriche e controlli del gruppo). ",
+                ]
+        
+        lines.extend( f"{k}: {v:.4g}" if isinstance(v, float) else f"{k}: {v}"
+                    for k, v in costs.items()
+                    )
 
-        text_to_pdf_page(pdf_report, title="FASE 4 : COSTO DELLA SPIEGAZIONE", text="\n".join(lines), show_plot=True)
+        text_to_pdf_page(pdf_report, title="FASE 4 : COSTO DELLA SPIEGAZIONE", 
+                         text="\n".join(lines), show_plot=True)
 
         # 3. LR vs CNN on the test set
         pred_file = out_path / "predictions_test.npz"
