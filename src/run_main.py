@@ -1178,7 +1178,7 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
 
         plot_summary_table_page( cfg,
                                 out_path / "lr_cnn_metrics.png",
-                                results_1["densenet"]["test_accuracy"],
+                                results_1["densenet"]["test_acc"],
                                 results_1["densenet"]["test_macro_f1"],
                                 results_1["densenet"]["total_seconds"],
                                 results["lr"]["test_accuracy"],
@@ -1205,8 +1205,6 @@ def phase_3_xai( cfg,
          2 - compare images with Xai (valid for decision)
     """
 
-    logger.debug(f"start phase_3_xai 1 ")
-    
     # exit only if none action is active
     if not cfg.FLAG_PHASE3_ANALYSIS_ACTION and not cfg.FLAG_PHASE3_COMPARE_ACTION:
         if not cfg.FLAG_PHASE3_ANALYSIS_ACTION:
@@ -1561,8 +1559,8 @@ def main(cfg=CONFIG, logger=LOGGER):
     results_1 , results_4 = None , None 
     if flag_phase_to_run in ( cfg.RUN_PHASE , cfg.RUN_PHASE_1 ):                          
         results_1 = phase_1_train(cfg, logger, out, flag_pretrained)
-        test_accuracy_1 = results_1["densenet"]["test_accuracy"] 
-        test_macro_f1_1 = results_1["lr"]["test_macro_f1"]
+        test_accuracy_1 = results_1["densenet"]["test_acc"] 
+        test_macro_f1_1 = results_1["densenet"]["test_macro_f1"]
         t_end_1 = results_1["densenet"]["total_seconds"]
         logger.info(f"BancaVirtuosa Xai Fase 1 accuracy {test_accuracy_1:.4f} macro_f1:{test_macro_f1_1:.4f}" ) 
         if flag_phase_to_run != cfg.RUN_PHASE:
