@@ -782,7 +782,7 @@ def plot_summary_table_page( cfg,
                                     cellLoc="center",
                                     colLoc="center",
                                     loc="center",
-                                    colWidths=[0.12, 0.16, 0.25, 0.35]
+                                    colWidths=[0.12,0.12, 0.16, 0.25, 0.35]
                                 )
 
                 table.auto_set_font_size(False)
