@@ -29,6 +29,5 @@ della metrica F1_SCORE.
 CONCLUSIONI E CONFRONTI
 Analisi e confronti vanno fatti sul test, non sulla validation. La validation ha già guidato la scelta delle immagini e dei parametri.
 
-REPORT RIEPILOGATIVO
-
-![Report Finale Fase 3](../outputs/1_train_cnn_lr.pdf).
+REPORT RIEPILOGATIVO DI FASE 1
+- [Scarica Report Training Fase 1 (PDF)](../outputs/1_train_cnn_lr.pdf)

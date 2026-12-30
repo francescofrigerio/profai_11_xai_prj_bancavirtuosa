@@ -107,5 +107,5 @@ la sovrapposizione tra regione spiegata e la maschera della cifra.
 È importante sottolineare che queste metriche non stabiliscono 
 quale tecnica sia migliore: misurano il grado di accordo tra spiegazioni.
 
-REPORT RIEPILOGATIVO DA FORNIRE AL COMITATO RISCHI
-![Report Finale Fase 3](../outputs/3_summary_report.pdf).
+REPORT RIEPILOGATIVO DI FASE 3 DA FORNIRE AL COMITATO RISCHI
+- [Scarica Report Finale Fase 3 (PDF)](../outputs/3_summary_report.pdf)

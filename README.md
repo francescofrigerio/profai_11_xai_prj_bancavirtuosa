@@ -45,9 +45,6 @@ Nel README di ciascuna fase si trova il relativo report PDF.
 Per comodità qui è disponibile il report da consegnare al comitato rischi:
 - [Scarica Report Finale Fase 3 (PDF)](./outputs/3_summary_report.pdf)
 
-![Anteprima Report Finale Fase 3](./outputs/3_summary_report_p1.png)
-
-
 
 Modalità di consegna:
 Link su colab

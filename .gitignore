@@ -12,4 +12,3 @@ tests/run_test_2.log
 tests/run_test_3.log
 tests/run_test_4.log
 src/data
-outputs/*.png

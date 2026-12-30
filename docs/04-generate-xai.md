@@ -277,6 +277,6 @@ GRAFICO STABILITA SU DOPPIA PREDIZIONI SULLE STESSE IMMAGINI
 E VALUTAZIONE CON CORRELAZIONE DI SPEARMAN RISPETTO  LA SOGLIA=0.8 PER SHAP IN CASO DI NUM_SAMPLE=1000
 ![Grafico Stabilita NUM_SHAP_SAMPLES=1000](./docs/stability_lime_shap1000_pred_cnn_both_ok.png)
 
-REPORT RIEPILOGATIVO 
 
-![Report Finale Fase 3](./outputs/2_generate_xai.pdf).
+REPORT RIEPILOGATIVO DI FASE 2
+- [Scarica Report Generazione Mappe Xai Fase 2 (PDF)](../outputs/2_generate_xai.pdf)
