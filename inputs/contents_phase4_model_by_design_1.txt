@@ -14,13 +14,14 @@ La regressione logistica e' interpretabile per costruzione (interpretable by des
 visto che la struttura matematica del modello e' intrinsicamente leggibile e ispezionabile,
 senza bisogno di algoritmi esterni di XAI (come Grad-CAM, LIME o SHAP) per capire come arriva alla decisione.
 
-Quando la regressione logistica viene usata come baseline, serve come termine di paragone semplice 
+Quando la regressione logistica viene usata come baseline(FASE 1), serve come termine di paragone semplice 
 per vedere il guadagna in accuratezza e il costo computazionale tra
 la DenseNet rispetto a un modello lineare classico. 
-In fase 3 abbiamo confrontatoo le mappe della LR con quelle della CNN per capire dove "guardano" i due modelli.
+In fase 3 le mappe della LR sono state confrontate con quelle della CNN 
+per capire dove "guardano" i due modelli.
 
-Quando la regressione lineare viene usata come modello interpretabile per costruzione , 
-serve a mettere in evidenza che la struttura matematica del modello e' di per se' leggibile e ispezionabile, 
+In fase 4 la regressione lineare viene usata come modello interpretabile per costruzione , 
+per mettere in evidenza che la struttura matematica del modello e' di per se' leggibile e ispezionabile, 
 senza bisogno di algoritmi esterni di XAI post-hoc (come Grad-CAM, LIME o SHAP) per capire 
 come arriva alla decisione.
 
@@ -55,8 +56,7 @@ Attenzione a una distinzione: i coefficienti W{c,j} descrivono
 l'importanza globale e appresa di ciascun pixel per una classe
 mentre il prodotto Xj * W{c,j} descrive invece il contributo locale del pixel in una specifica immagine.
 
-2. Come si fa ad analizzare importanza globale e contributo locale di ogni pixel ?
-E' importante analizzare entrambi.
+E' importante analizzare sia l'importanza globale sia il contributo locale di ogni pixel  .
 Bisogna Aggiungere le spiegazioni locali direttamente dalla LR
 Per confrontare la LR con le mappe XAI della CNN si costruisce 
 una mappa locale basata sulla differenza tra lo score della classe spiegata 
@@ -71,9 +71,9 @@ Questa mappa mostra quali pixel favoriscono la classe c rispetto alla classe con
 E' una spiegazione particolarmente interessante perche' la somma dei contributi, 
 aggiungendo la differenza tra le intercette, ricostruisce esattamente la differenza tra i due score della LR.
 
-La funzione presuppone che il modello sia una Logistic Regression multiclass 
-con coefficienti organizzati per classe, 
-come nel caso MNIST. La ricostruzione e' diretta grazie 
+Fase 4 è basata su di un modello di Logistic Regression multiclass 
+Se i coefficienti sono organizzati per classe, 
+come nel caso MNIST , la ricostruzione e' diretta grazie 
 alla configurazione multinomiale della regressione logistica.
 
 E' importante sottolineare che : 
@@ -95,31 +95,21 @@ in modo diretto.
 La mappa LR è esatta e globale, 
 quella CNN è approssimata e dipende dalle immagini scelte.
 
-Perche' e' utile: e' possibile visualizzare la mappa firmata, quella positiva e quella negativa e verificare 
+Con la regressione logistica e' quindi possibile visualizzare la mappa firmata, 
+quella positiva e quella negativa e verificare 
 che la spiegazione ricostruisca lo score della LR.
-La decomposition_error dovrebbe essere prossima a zero, 
-salvo piccoli errori numerici.                              
-
-2. Struttura del modello interpretabile per costruzione:
-1. Per ogni classe delle cifre c da 0 a 9  , la regressione logistica calcola 
-uno score lineare 
-y = w*x + b (e poi una probabilita' tramite softmax).
-Il peso w{c,j} associato al pixel/feature Xj indica direttamente il segno e l'intensita'
- con cui quel pixel 
-spinge verso o contro la classe c: pesi positivi aumentano lo score della cifra c, 
-pesi negativi 
-lo riducono (ad esempio penalizzando tratti tipici di altre cifre).
-
-Possiamo visualizzare (funzione plot_logistic_graph) direttamente la matrice dei pesi w rimodellata a 28 x 28 
+                          
+Con la regressione logistica  e' quindi possibil visualizzare direttamente la matrice dei pesi w rimodellata a 28 x 28 
 (o calcolare il contributo pixel-per-pixel w{c,j} * x{j} su una specifica immagine): 
 E' una mappa esatta della decisione, non un'approssimazione come per la CNN.
 
-3. Contesto finanziario / bancario il controllo , verificabilita' , affidabilità e la tracciabilita' delle decisioni 
+2. Contesto finanziario / bancario il controllo , verificabilita' , affidabilità e la tracciabilita' delle decisioni 
 sono requisiti sensibili: un modello trasparente consente di verificare 
 subito se la decisione 
 dipende da feature leggibili e attese oppure da correlazioni spurie.
 
-Con il dataset MNIST, la LR mostra come un modello lineare riconosca le cifre tramite pattern globali/medi dei tratti, 
+Con il dataset MNIST, la LR mostra come un modello lineare riconosca le cifre 
+tramite pattern globali/medi dei tratti, 
 ma possa andare in difficolta' quando la stessa cifra ha spessori diversi (thin vs thick), inclinazioni o tratti ambigui 
 (come nei quadranti lr_ko_cnn_ok e both_ko).
 
