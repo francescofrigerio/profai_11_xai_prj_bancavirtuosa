@@ -277,16 +277,13 @@ def text_to_pdf_page(pdf, title, text, show_plot=False):
     finally:
         plt.close(fig)
 
-def section_display_title( title,
+def section_display_title_old( title,
                             description="",
                             pdf=None,
                             show_plot=True,
                             show_text_in_pdf=False
                         ):
     """
-        Visualizza titolo e descrizione nel notebook e genera
-        una pagina autonoma A4 landscape nel PDF.
-
         This function show the title and description and generate
         an A4 landscape page into PDF.
 
@@ -381,6 +378,173 @@ def section_display_title( title,
         finally:
             plt.close(fig)
 
+
+
+
+
+def section_display_title( title,
+                        description="",
+                        pdf=None,
+                        show_plot=True,
+                        show_text_in_pdf=False,
+                        show_df: pd.DataFrame | None = None
+                            ):
+            """
+    
+            This function show the title and description and optionally
+            a Dataframe. It generates an A4 landscape page into PDF.
+    
+            It doesn't create a new page into pdf but adds
+            the same title and description to the current page.
+    
+            With this code Title and description don't occupy a 
+            separate page but don't leave too much empty space
+            from itself and the next figure.
+        
+            """
+            df_html = ""
+            if show_df is not None and not show_df.empty:
+                df_html = f"""<div style="margin-top: 16px; overflow-x: auto;">
+                            {show_df.to_html(index=False, border=0, classes="xai-df")}
+                            </div>
+                            <style>
+                            .xai-df {{
+                                width: 100%;
+                                border-collapse: collapse;
+                                font-size: 13px;
+                                background-color: #ffffff;
+                            }}
+                            .xai-df th, .xai-df td {{
+                                border: 1px solid #dadce0;
+                                padding: 6px 10px;
+                                text-align: left;
+                                vertical-align: top;
+                            }}
+                            .xai-df th {{
+                                background-color: #e8f0fe;
+                                color: #174ea6;
+                                font-weight: 600;
+                            }}
+                            .xai-df tr:nth-child(even) td {{
+                                background-color: #f8f9fa;
+                            }}
+                        </style>
+                        """
+
+            html = f"""<div style="
+                    margin-top: 35px;
+                    margin-bottom: 20px;
+                    padding: 18px 24px;
+                    background-color: #f1f3f4;
+                    border-left: 5px solid #1a73e8;
+                    border-radius: 5px;
+                    color: #202124;
+                    font-family: sans-serif;
+                ">
+                    <h2 style="
+                        margin: 0 0 14px 0;
+                        text-align: center;
+                        font-size: 24px;
+                        font-weight: bold;
+                    ">
+                        {title}
+                    </h2>
+
+                    <p style="
+                        margin: 0;
+                        font-size: 17px;
+                        line-height: 1.6;
+                        text-align: left;
+                    ">
+                        {description}
+                    </p>
+                    {df_html}
+                </div>
+                """
+
+            if show_plot:
+                display(HTML(html))
+
+            if show_text_in_pdf and pdf is not None:
+                clean_description = plain_text(description)
+                clean_title = plain_text(title)
+
+                wrapped_title = textwrap.fill(clean_title,
+                                                width=75,
+                                                break_long_words=False,
+                                                break_on_hyphens=False,
+                                            )
+
+                wrapped_description = "\n".join(textwrap.fill(
+                                                        line,
+                                                        width=105,
+                                                        break_long_words=False,
+                                                        break_on_hyphens=False,
+                                                    )
+                                                    for line in clean_description.splitlines()
+                                                )
+
+                # A4 landscape
+                fig = plt.figure(figsize=(11.69, 8.27))
+
+                # Titolo centrato
+                fig.text(0.5,
+                        0.94,
+                        wrapped_title,
+                        ha="center",
+                        va="top",
+                        fontsize=17,
+                        fontweight="bold",
+                        family="DejaVu Sans",
+                        linespacing=1.25,
+                    )
+
+                # Descrizione allineata a sinistra
+                desc_lines = wrapped_description.count("\n") + (1 if wrapped_description else 0)
+                desc_top = 0.85
+                fig.text(0.06,
+                        desc_top,
+                        wrapped_description,
+                        ha="left",
+                        va="top",
+                        fontsize=11.5,
+                        linespacing=1.35,
+                        family="DejaVu Sans",
+                    )
+
+                # optional table into the bottom of the same page
+                if df is not None and not df.empty:
+                    desc_height = min(0.22, 0.04 + desc_lines * 0.028)
+                    table_top = max(0.54, desc_top - desc_height - 0.04)
+                    ax = fig.add_axes([0.06, 0.06, 0.88, table_top - 0.06])
+                    ax.axis("off")
+
+                    df_str = df.astype(str)
+                    table = ax.table(
+                        cellText=df_str.values,
+                        colLabels=df_str.columns,
+                        cellLoc="left",
+                        colLoc="left",
+                        bbox=[0.0, 0.0, 1.0, 1.0],
+                    )
+                    table.auto_set_font_size(False)
+                    table.set_fontsize(8.5)
+
+                    for (row, col), cell in table.get_celld().items():
+                        cell.set_edgecolor("#dadce0")
+                        cell.set_linewidth(0.6)
+                        if row == 0:
+                            cell.set_facecolor("#e8f0fe")
+                            cell.set_text_props(weight="bold", color="#174ea6")
+                        elif row % 2 == 0:
+                            cell.set_facecolor("#f8f9fa")
+                        else:
+                            cell.set_facecolor("#ffffff")
+
+                try:
+                    pdf.savefig(fig, bbox_inches="tight", pad_inches=0.25)
+                finally:
+                    plt.close(fig)
 
 def section_display_content( title,
                             content_html="",
@@ -592,18 +756,18 @@ def plot_predict_info(y_true_,
         # Classification report
         class_labels = list(range(cfg.NUM_CLASSES))
 
-        report = classification_report( y_true_,
-                                    y_pred_,
-                                    labels=class_labels,
-                                    target_names=[str(i) for i in class_labels],
-                                    output_dict=True,
-                                    zero_division=0
-                                )
-
-        df_report = pd.DataFrame(report).T
-        report_str = df_report.round(4).to_string()
-        if show_plot:
-            print(report_str)
+        # report = classification_report( y_true_,
+        #                             y_pred_,
+        #                             labels=class_labels,
+        #                             target_names=[str(i) for i in class_labels],
+        #                             output_dict=True,
+        #                             zero_division=0
+        #                         )
+        # 
+        # df_report = pd.DataFrame(report).T
+        # report_str = df_report.round(4).to_string()
+        # if show_plot:
+        #     print(report_str)
             # print(df_report.round(4))
 
         text_to_pdf_page( pdf,title=f"Report {title} {str_train_test}",text=report_str,show_plot=False)

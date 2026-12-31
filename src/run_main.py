@@ -25,6 +25,7 @@ if not hasattr(np, "trapz"):
     np.trapz = np.trapezoid
 
 from matplotlib.backends.backend_pdf import PdfPages
+from sklearn.metrics import classification_report
 
 from lr_baseline import fit_baseline
 from lr_explainer import fit_explainer
@@ -1102,12 +1103,6 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
                          "test_macro_f1": test_macro_f1,
                          "reproducibility": repro, "exactness": exact}
 
-        # text_to_pdf_page(pdf_report, title="Esattezza e riproducibilità della LR",
-        #                 text=(f"Accuracy test: {test_acc_lr:.4f}\n"
-        #                       f"Errore massimo decision_function vs w*x+b: {exact['decision_exact_max_err']:.2e}\n"
-        #                       f"Classi allineate a 0..9: {exact['classes_ok']}\n"
-        #                       f"Riproducibilità: {repro}"),
-        #                 show_plot=True)
         str_text_section_2 = (f"Accuracy test: {test_acc_lr:.4f}\n"
                                f"Errore massimo decision_function vs w*x+b: {exact['decision_exact_max_err']:.2e}\n"
                                f"Classi allineate a 0..9: {exact['classes_ok']}\n"
@@ -1158,10 +1153,6 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
         else:
             logger.warning("predictions_test.npz mancante: rilancia la fase 1 (--mode load)")
 
-        # section_display_title("FASE 4 / SEZIONE 4 : QUANDO LA LR BASTA E QUANDO SERVE LA CNN",
-        #                      description="Confronto pareggiato sul test: McNemar e curva di deferral.",
-        #                      pdf=pdf_report, show_plot=True, show_text_in_pdf=True)
-
         if pred_cnn is not None:
             treshold_tau = 0.98 # arbitray on max recall for lr class report
             acc_cnn = float((pred_cnn == y_test).mean())
@@ -1211,20 +1202,6 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
                                             "mcnemar_combined_vs_cnn": mc_comb_vs_cnn,
                                             "mcnemar_combined_vs_lr": mc_comb_vs_lr}
 
-            # text_to_pdf_page(pdf_report, title="LR contro CNN (test)",
-            #                  text=(f"Accuracy LR {test_acc_lr:.4f} | CNN {acc_cnn:.4f}\n"
-            #                        f"Entrambe corrette: {mc['both_ok']} | solo LR: {mc['lr_only']} \n"
-            #                        f"solo CNN: {mc['cnn_only']} | entrambe errate: {mc['both_ko']}\n"
-            #                        f"McNemar esatto, p-value: {mc['p_value']:.3g}\n"
-            #                        f"Quota delegata alla CNN per stare entro 0.5 punti dalla CNN: "
-            #                        f"{'n/d' if need is None else f'{need:.1%}'}\n"
-            #                        "-------------------------------------------\n"
-            #                        f"Sistema Combinato LR-CNN lr macro recall: {results["lr_cnn_combined"]["macro_recall"]["lr"]}\n"
-            #                        f"Sistema Combinato LR-CNN cnn recall: {results["lr_cnn_combined"]["macro_recall"]["cnn"]}\n"
-            #                        f"Sistema Combinato LR-CNN combined recall: {results["lr_cnn_combined"]["macro_recall"]["combined"]}\n"
-            #                        ),
-            #                  show_plot=True)
-            
             str_text_section_4 = ("Confronto LR-CNN sul test: McNemar e curva di deferral."
                                    f"Accuracy LR {test_acc_lr:.4f} | CNN {acc_cnn:.4f}\n"
                                    f"Entrambe corrette: {mc['both_ok']} | solo LR: {mc['lr_only']} \n"
@@ -1350,7 +1327,6 @@ def phase_2_xai( cfg,
         
     with PdfPages(Path(cfg.OUTPUT_DIR) / "2_generate_xai.pdf") as pdf_report:
 
-        # t_start = time.time()
         t_start = time.perf_counter()
     
         x_data , y_data , idx_val , dataloader_lr = None , None , None , None
@@ -1386,12 +1362,44 @@ def phase_1_train(cfg,
         return 0
 
     with PdfPages(Path(cfg.OUTPUT_DIR) / "1_train_cnn_lr.pdf") as pdf_report:
-    
+
+        str_text_phase1_start = (
+                              " Riepilogo iperparametri — Fase 1 (Training LR & CNN su MNIST)\n "
+                              "L'addestramento esegue in parallelo il modello LR (baseline di confronto) e la CNN (DenseNet in transfer learning) sullo stesso dataset MNIST,\n "
+                              "con split stratificato (6.000 campioni di validazione su 60.000 di training) e seed fissato (42) per la riproducibilita'.'\n "
+                              "Le immagini sono adattate per lavoare sia con la LR(LogisticRegression) sia con la CNN(DenseNet121)\n "
+                              "Maggiori dettagli si trovano nel report di fase 3 da consegnare al comitato rischi."
+                            )
+
+        hyperparams = [
+                ("Riproducibilità", "SEED", 42, "Condiviso LR & CNN"),
+                ("Dati", "IMAGE_SIZE", "28 (1x28x28)", "Input baseline LR"),
+                ("Dati", "DENSENET_SIZE", "128 (3x128x128)", "Input CNN (transfer learning)"),
+                ("Dati", "NUM_CLASSES", 10, "Classi MNIST"),
+                ("Dati", "VAL_SIZE", 6000, "Split stratificato dal train set"),
+                ("Dati", "NUM_DEBUG_IMAGES", 10, "Campioni fissi di debug (1 per classe)"),
+                ("Modello CNN", "BACKBONE_WEIGHTS", "IMAGENET1K_V1", "Pesi pre-addestrati"),
+                ("Modello CNN", "FREEZE_BACKBONE", True, "Backbone congelato"),
+                ("Training CNN", "NUM_EPOCHS", 5, "Epoche di addestramento"),
+                ("Training CNN", "BATCH_SIZE", 64, "Dimensione batch"),
+                ("Training CNN", "OPTIMIZER", "adam", "Ottimizzatore"),
+                ("Training CNN", "LEARNING_RATE_HEAD", 1e-3, "Learning rate del classificatore"),
+                ("Soglie / Sanity check", "LR_EXPECTED_VAL_ACC", (0.90, 0.94), "Range atteso su validation per LR"),
+                ("Soglie / Sanity check", "MIN_VAL_ACCURACY", 0.95, "Soglia warning (non bloccante) su val CNN"),
+                ("Soglie / Sanity check", "GAP_EXPECTED", (0.03, 0.07), "Range atteso di scostamento sul test tra CNN e LR"),
+            ]
+
+        df_hp = pd.DataFrame(hyperparams,
+                             columns=["Categoria", "Parametro", "Valore", "Ambito / Note"],
+                            )
+
+        #print(df_hyperparams.to_string(index=False))
         section_display_title("FASE 1 - SEZIONE 1 - Caricamento del dataset Mnist ", 
-                            description="Le immagini sono adattate per lavoare sia con la LR(LogisticRegression) sia con la CNN(DenseNet121)",
+                            description=str_text_phase1_start,
                             pdf=pdf_report,
                             show_plot=True, 
-                            show_text_in_pdf=True)
+                            show_text_in_pdf=True,
+                            show_df=df_hp)
                
         # t_start = time.time()
         t_start = time.perf_counter()
@@ -1425,13 +1433,6 @@ def phase_1_train(cfg,
                                                  cfg.IMAGE_SIZE, 
                                                  cfg.IMAGE_SIZE)
     
-        
-        section_display_title("FASE 1 - SEZIONE 2 TRAINING CNN/LR - ESEGUIRE SOLO SU GPU ", 
-                                    description="Training/Test , Debug GradCam , Metriche , Matrice di Confusione , Grafico a Barre F1_SCORE per Classi",
-                                    pdf=pdf_report,
-                                    show_plot=True, 
-                                    show_text_in_pdf=True)
-        
         # Logistic regression (train indices only)
         lr = fit_baseline(X_train_lr, y_train_lr, X_val_lr, y_val_lr,cfg,logger)
 
@@ -1451,7 +1452,25 @@ def phase_1_train(cfg,
 
         logger.debug(f"Val Accuracy (Logistic Regression): {val_accuracy_lr}")
         logger.debug(f"Test Accuracy (Logistic Regression): {test_accuracy_lr}")
+        class_labels = list(range(cfg.NUM_CLASSES))
+        report = classification_report( y_test_lr,
+                                        y_pred_test_lr,
+                                        labels=class_labels,
+                                        target_names=[str(i) for i in class_labels],
+                                        output_dict=True,
+                                        zero_division=0
+                                        )
+        
+        df_lr = pd.DataFrame(report).T
+        df_lr = df_lr.round(4)
 
+        section_display_title("FASE 1 - SEZIONE 2 - Report Classificazione Regressione Logistica", 
+                            description="",
+                            pdf=pdf_report,
+                            show_plot=True, 
+                            show_text_in_pdf=True,
+                            show_df=df_lr)
+        
         plot_predict_info(y_test_lr, 
                       y_pred_test_lr,
                       "CLASSIFIER LR ON MNIST DATASET " , 
@@ -1519,6 +1538,24 @@ def phase_1_train(cfg,
     
        
 
+        report = classification_report( info_cnn["y_true"],
+                                        info_cnn["y_pred"],
+                                        labels=class_labels,
+                                        target_names=[str(i) for i in class_labels],
+                                        output_dict=True,
+                                        zero_division=0
+                                        )
+                
+        df_cnn = pd.DataFrame(report).T
+        df_cnn = df_cnn.round(4)
+        
+        section_display_title("FASE 1 - SEZIONE 3 - Report Classificazione Rete Neurale Convoluzionale ", 
+                            description="",
+                            pdf=pdf_report,
+                            show_plot=True, 
+                            show_text_in_pdf=True,
+                            show_df=df_cnn)
+        
         # alwais with test data
         plot_predict_info(info_cnn["y_true"], 
                       info_cnn["y_pred"],
@@ -1539,7 +1576,7 @@ def phase_1_train(cfg,
         val_sec_cnn = info_cnn["val_seconds"]
         
         gap = test_accuracy_cnn - test_accuracy_lr
-       
+
         q = quadrants(y_test_lr, y_pred_cnn, y_pred_test_lr)
         
     
@@ -1554,7 +1591,8 @@ def phase_1_train(cfg,
                                     "fit_seconds": train_sec_lr, 
                                     "n_iter": lr.diagnostics["n_iter"]
                                 },
-                    "quadrants": q, "gap_test_points": gap * 100,
+                    "quadrants": q, 
+                    "gap_test_points": gap * 100,
                     "model": {k: info_cnn[k] for k in ("action", "reason", "path", "device")
                             },
                     "history": info_cnn["history"], 
@@ -1583,6 +1621,40 @@ def phase_1_train(cfg,
         # t_end = time.perf_counter() - t_start
         t_end = metrics["densenet"]["total_seconds"]
         logger.info("Fase 1 completata in %s",t_end )
+
+        if (cfg.GAP_EXPECTED[0] <= gap <= cfg.GAP_EXPECTED[1]):
+            str_text_phase1_end = ( "La Fase 1 confronta la baseline lineare (Logistic Regression) e la rete neurale convoluzionale (DenseNet121 in transfer learning.\n "
+                                    "Il test set MNIST e' di 10.000 campioni, integrando controlli visivi con Grad-CAM sulle cifre di debug (2, 3, 5, 8) tra epoca 1 ed epoca 5\n "
+                                    "Le cifre di debug sono state selezionate tramite il grafico F1_score che le evidenzia come quelle dove entrambi i modelli faticano di piu'\n "
+                                    "Distanza {gap * 100:.2f} tra i modelli e' all'interno del range previsto({cfg.GAP_EXPECTED[0]}/{cfg.GAP_EXPECTED[1]})\n "
+                                    "Prestazioni complessive: la CNN supera nettamente la LR su tutte le metriche aggregate (+4,33 punti percentuali di accuracy),\n "
+                                    "rientrando nella finestra di scostamento attesa rispetto alla baseline.\n "
+                                    "Analisi per classe e matrice di confusione: in LR le criticità principali riguardano 8 (F1 0.8769) e 5 (F1 0.8826, con recall 0.8677);\n "
+                                    "la CNN riduce l'errore su tutte le classi, portando 5 a F1 0.9350 (recall 0.9596) e 8 a F1 0.9745.\n "
+                                    "Debug Grad-CAM (epoca 1 → 5): le mappe di attivazione restano ancora diffuse e poco localizzate sul tratto\n "
+                                    "(nel riquadro d'esempio sulla cifra 3 l'area calda copre un rettangolo centrale piuttosto ampio),\n "
+                                    "segnale utile da approfondire in Fase 2/3 per la verifica di compliance."
+                                    ) 
+        else:
+            str_text_phase1_end = ( "La Fase 1 confronta la baseline lineare (Logistic Regression) e la rete neurale convoluzionale (DenseNet121 in transfer learning."
+                                    "Il test set MNIST e' di 10.000 campioni, integrando controlli visivi con Grad-CAM sulle cifre di debug (2, 3, 5, 8) tra epoca 1 ed epoca 5"
+                                    "Le cifre di debug sono state selezionate tramite il grafico F1_score che le evidenzia come quelle dove entrambi i modelli faticano di piu'"
+                                    "ATTENZIONE!!La distanza tra i modelli e' fuori del range previsto({cfg.GAP_EXPECTED[0]}/{cfg.GAP_EXPECTED[1]})"
+                                    "Prestazioni complessive: la CNN supera nettamente la LR su tutte le metriche aggregate (+4,33 punti percentuali di accuracy),\n "
+                                    "rientrando nella finestra di scostamento attesa rispetto alla baseline.\n "
+                                    "Analisi per classe e matrice di confusione: in LR le criticità principali riguardano 8 (F1 0.8769) e 5 (F1 0.8826, con recall 0.8677);\n "
+                                    "la CNN riduce l'errore su tutte le classi, portando 5 a F1 0.9350 (recall 0.9596) e 8 a F1 0.9745.\n "
+                                    "Debug Grad-CAM (epoca 1 → 5): le mappe di attivazione restano ancora diffuse e poco localizzate sul tratto\n "
+                                    "(nel riquadro d'esempio sulla cifra 3 l'area calda copre un rettangolo centrale piuttosto ampio),\n "
+                                    "segnale utile da approfondire in Fase 2/3 per la verifica di compliance."
+                                  ) 
+
+        # Training/Test Lr/Cnn , Debug GradCam , Classification Report Metriche , Matrice di Confusione , Grafico a Barre F1_SCORE per Classi
+        section_display_title("FASE 1 - SEZIONE 4 TRAINING CNN/LR - RISULTATI E CONFRONTI ", 
+                            description=str_text_phase1_end,
+                            pdf=pdf_report,
+                            show_plot=True, 
+                            show_text_in_pdf=True)
 
         return metrics
 

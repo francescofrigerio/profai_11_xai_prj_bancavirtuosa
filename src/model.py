@@ -54,6 +54,7 @@ def check_model_params(cfg,logger,model):
 def build_densenet(cfg,logger):
     """
          Build Model , optimizer and define loss Function
+         Hide stdout to make more readable the notebook
     """
     # standard code
     buf = io.StringIO()
@@ -66,7 +67,7 @@ def build_densenet(cfg,logger):
     for param in model.parameters():
         param.requires_grad = False
 
-    # Modifica dell'ultimo layer per il numero corretto di classi
+    # Modify the last layer to get the correct number of class
     # num_classes = len(trainval_dataset_cnn.class_to_idx)
     model.classifier = nn.Linear(model.classifier.in_features, cfg.NUM_CLASSES)
     check_model_params(cfg,logger,model)
@@ -107,8 +108,8 @@ def set_batchnorm_eval(module: nn.Module) -> None:
 
 def enter_train_mode(model: nn.Module, cfg) -> None:
     """
-        Single entry point for training mode, called at the start of EVERY epoch (a validation
-        pass in between would otherwise put the BatchNorm back in train mode).
+        Single entry point for training mode, called at the start of EVERY epoch
+        (a validation pass in between would otherwise put the BatchNorm back in train mode).
     """
     model.train()
     if cfg.FREEZE_BACKBONE and cfg.FLAG_BATCHNORM_EVAL:
