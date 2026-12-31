@@ -330,8 +330,6 @@ def plot_deletion_curves( metrics,
               "curves": curves,
           }
 
-    # Il grafico individuale è facoltativo; per l'aggregato lascia show_plot=False
-    # e non passare path.
     if path is not None or show_plot:
         fig, ax = plt.subplots(figsize=(8, 5))
         try:

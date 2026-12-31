@@ -170,9 +170,6 @@ def generate_2_xai( cfg,
                     raise RuntimeError(f"Test di riproducibilità fallito: "
                                         f"{[k for k, v in repro_results.items() if k != 'max_coef_diff' and not v]}"
                                         )
-    # if not all(repro_results.values()):
-    #    failed_checks = [key for key, value in repro_results.items() if not value]
-    #    raise RuntimeError(f"Attenzione: test di riproducibilità fallito! {failed_checks}")
     
     y_pred_val_lr = lr.predict(X_val_lr)
 
@@ -181,8 +178,6 @@ def generate_2_xai( cfg,
     
     list_img = load_images_by_class(logger,out_path / cfg.FILE_IMG_CNN_KO,n_images_for_class = cfg.NUM_IMAGES_LOAD_FOR_CLASS)
 
-    logger.debug( f"after load_images_by_class len list images ={len(list_img)}")
-    
     if len(list_img) == 0 :
         raise ValueError("list_img non può essere vuota")
 
@@ -272,7 +267,6 @@ def generate_2_xai( cfg,
                         )
 
     active_groups = GROUP_SETS_BY_MODE[selected_mode]
-    logger.debug("Selezione gruppi XAI attiva: mode=%s -> %s", selected_mode, list(active_groups.keys()))
     
     section = rpt_phase2_sections_generate["run_generate"]
     section_display_title( title=section["title"],
@@ -290,8 +284,6 @@ def generate_2_xai( cfg,
             logger.warning("Gruppo %s vuoto: salto", group)
             continue
 
-        logger.debug("START run_generate_group_xai_1 ")
-
         results_1, records_1 , source_row_1 = run_generate_group_xai_1( cfg, 
                                                                         logger, 
                                                                         model, 
@@ -305,7 +297,6 @@ def generate_2_xai( cfg,
         all_results_1[group] = results_1
         all_records_1 += records_1
                       
-        logger.debug("START run_generate_group_xai_2 ")
         results_2, records_2 , records_del = run_generate_group_xai_2( cfg, 
                                                                       logger, 
                                                                       results_1,
@@ -319,8 +310,6 @@ def generate_2_xai( cfg,
         all_results_2[group] = results_2
         all_records_2 += records_2
          
-    logger.debug(f"active_groups {active_groups} ")
-
     section = rpt_phase2_sections_generate["end_generate"]
     section_display_title( title=section["title"],
                                             description=section["description"],
@@ -400,9 +389,6 @@ def explore_2_xai( cfg,
                 raise RuntimeError(f"Test di riproducibilità fallito: "
                                     f"{[k for k, v in repro_results.items() if k != 'max_coef_diff' and not v]}"
                                     )
-    # if not all(repro_results.values()):
-    #    failed_checks = [key for key, value in repro_results.items() if not value]
-    #    raise RuntimeError(f"Attenzione: test di riproducibilità fallito! {failed_checks}")
     
     y_pred_val_lr = lr.predict(X_val_lr)
     
@@ -1104,16 +1090,11 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
         lr = fit_explainer(X_train, y_train, X_val, y_val, cfg, logger)
 
         repro = lr.check_reproducibility(X_train, y_train, cfg)
-        # print("Start repro debug")
-        # print(repro)
-        # print("End repro debug")
         if not all(v for k, v in repro.items() if k != "max_coef_diff"):
             raise RuntimeError(f"Test di riproducibilità fallito: "
                                 f"{[k for k, v in repro.items() if k != 'max_coef_diff' and not v]}"
                                 )
-        # if not all(repro.values()):
-        #    raise RuntimeError(f"Test di riproducibilità fallito: {[k for k, v in repro.items() if k != "max_coef_diff" and not v]}")
-
+        
         exact = lr.check_exactness(cfg, X_test[:1000])
         df_repro_exact = lr.score_exp_by_design(y_test, X_test, cfg, logger,repro ,exact)
 
