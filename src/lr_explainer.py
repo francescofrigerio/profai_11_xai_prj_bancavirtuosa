@@ -37,7 +37,7 @@ class LRExplainer:
     accuracy: float = 0 
 
     
-    def check_reproducibility(self,X_t, y_t, cfg):
+    def check_reproducibility_old(self,X_t, y_t, cfg):
         """  
               Run this code to test this model
               run with reproduce alwai the same result(reprocibility)
@@ -58,6 +58,31 @@ class LRExplainer:
                  "max_coef_diff": max_coef_diff,
                  "coef_reproducible": max_coef_diff <= cfg.LR_COEF_DIFF_TOL
                }
+
+    def check_reproducibility(self,X_t, y_t, cfg):
+        """  
+            Run this code to test this model
+            run with reproduce alwai the same result(reprocibility)
+            on the same environment.
+        """
+    
+        model_1 = LogisticRegression(**lr_kwargs(cfg)).fit(X_t, y_t)
+        model_2 = LogisticRegression(**lr_kwargs(cfg)).fit(X_t, y_t)
+    
+        coef_equal = np.array_equal(model_1.coef_,model_2.coef_)
+        intercept_equal = np.array_equal(model_1.intercept_,model_2.intercept_)
+        predictions_equal = np.array_equal(model_1.predict(X_t),model_2.predict(X_t))
+        max_coef_diff = float(np.max(np.abs(model_1.coef_ - model_2.coef_)))
+    
+        print("Reproducibility | max_coef_diff=%.9e | tolerance=%.9e",
+                  max_coef_diff,cfg.LR_COEF_DIFF_TOL)
+            
+        return { "coef_exact_equal": bool(coef_equal),
+                     "intercept_exact_equal": bool(intercept_equal),
+                     "predictions_equal": bool(predictions_equal),
+                     "max_coef_diff": max_coef_diff,
+                    "coef_reproducible": bool(max_coef_diff <= cfg.LR_COEF_DIFF_TOL)
+                    }
 
     def get_model(self) -> any :
             """
