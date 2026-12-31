@@ -166,9 +166,13 @@ def generate_2_xai( cfg,
     
     # run reproducibility check
     repro_results = lr.check_reproducibility(X_train_lr, y_train_lr, cfg)
-    if not all(repro_results.values()):
-        failed_checks = [key for key, value in repro_results.items() if not value]
-        raise RuntimeError(f"Attenzione: test di riproducibilità fallito! {failed_checks}")
+    if not all(v for k, v in repro_results.items() if k != "max_coef_diff"):
+                    raise RuntimeError(f"Test di riproducibilità fallito: "
+                                        f"{[k for k, v in repro_results.items() if k != 'max_coef_diff' and not v]}"
+                                        )
+    # if not all(repro_results.values()):
+    #    failed_checks = [key for key, value in repro_results.items() if not value]
+    #    raise RuntimeError(f"Attenzione: test di riproducibilità fallito! {failed_checks}")
     
     y_pred_val_lr = lr.predict(X_val_lr)
 
@@ -392,9 +396,13 @@ def explore_2_xai( cfg,
 
     # run reproducibility check
     repro_results = lr.check_reproducibility(X_train_lr, y_train_lr, cfg)
-    if not all(repro_results.values()):
-        failed_checks = [key for key, value in repro_results.items() if not value]
-        raise RuntimeError(f"Attenzione: test di riproducibilità fallito! {failed_checks}")
+    if not all(v for k, v in repro_results.items() if k != "max_coef_diff"):
+                raise RuntimeError(f"Test di riproducibilità fallito: "
+                                    f"{[k for k, v in repro_results.items() if k != 'max_coef_diff' and not v]}"
+                                    )
+    # if not all(repro_results.values()):
+    #    failed_checks = [key for key, value in repro_results.items() if not value]
+    #    raise RuntimeError(f"Attenzione: test di riproducibilità fallito! {failed_checks}")
     
     y_pred_val_lr = lr.predict(X_val_lr)
     
@@ -1096,11 +1104,15 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
         lr = fit_explainer(X_train, y_train, X_val, y_val, cfg, logger)
 
         repro = lr.check_reproducibility(X_train, y_train, cfg)
-        print("Start repro debug")
-        print(repro)
-        print("End repro debug")
-        if not all(repro.values()):
-            raise RuntimeError(f"Test di riproducibilità fallito: {[k for k, v in repro.items() if not v]}")
+        # print("Start repro debug")
+        # print(repro)
+        # print("End repro debug")
+        if not all(v for k, v in repro.items() if k != "max_coef_diff"):
+            raise RuntimeError(f"Test di riproducibilità fallito: "
+                                f"{[k for k, v in repro.items() if k != 'max_coef_diff' and not v]}"
+                                )
+        # if not all(repro.values()):
+        #    raise RuntimeError(f"Test di riproducibilità fallito: {[k for k, v in repro.items() if k != "max_coef_diff" and not v]}")
 
         exact = lr.check_exactness(cfg, X_test[:1000])
         df_repro_exact = lr.score_exp_by_design(y_test, X_test, cfg, logger,repro ,exact)
