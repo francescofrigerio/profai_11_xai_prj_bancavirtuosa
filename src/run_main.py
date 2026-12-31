@@ -1096,6 +1096,9 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
         lr = fit_explainer(X_train, y_train, X_val, y_val, cfg, logger)
 
         repro = lr.check_reproducibility(X_train, y_train, cfg)
+        print("Start repro debug")
+        print(repro)
+        print("End repro debug")
         if not all(repro.values()):
             raise RuntimeError(f"Test di riproducibilità fallito: {[k for k, v in repro.items() if not v]}")
 
