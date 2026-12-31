@@ -180,7 +180,7 @@ def check_report_section(rpt_phase_dict):
     for section_name, section in rpt_phase_dict.items():
         description = section.get("description")
         assert isinstance(description, str), ( f"ERRORE: description di {section_name} "
-                                                f"non è una stringa ma {type(description)}"
+                                                f"non è una stringa ma {type(description)}" )
       
 def pdf_report_phase4_header(cfg,logger,inp_path,pdf_report):
     """

@@ -16,7 +16,7 @@ import textwrap
 import torch
 
 from sklearn.metrics import confusion_matrix
-#from sklearn.metrics import classification_report
+from sklearn.metrics import classification_report
 
 import json
 import numpy as np
@@ -513,13 +513,13 @@ def section_display_title( title,
                     )
 
                 # optional table into the bottom of the same page
-                if df is not None and not df.empty:
+                if show_df is not None and not show_df.empty:
                     desc_height = min(0.22, 0.04 + desc_lines * 0.028)
                     table_top = max(0.54, desc_top - desc_height - 0.04)
                     ax = fig.add_axes([0.06, 0.06, 0.88, table_top - 0.06])
                     ax.axis("off")
 
-                    df_str = df.astype(str)
+                    df_str = show_df.astype(str)
                     table = ax.table(
                         cellText=df_str.values,
                         colLabels=df_str.columns,
@@ -756,21 +756,20 @@ def plot_predict_info(y_true_,
         # Classification report
         class_labels = list(range(cfg.NUM_CLASSES))
 
-        # report = classification_report( y_true_,
-        #                             y_pred_,
-        #                             labels=class_labels,
-        #                             target_names=[str(i) for i in class_labels],
-        #                             output_dict=True,
-        #                             zero_division=0
-        #                         )
+        report = classification_report( y_true_,
+                                     y_pred_,
+                                     labels=class_labels,
+                                     target_names=[str(i) for i in class_labels],
+                                     output_dict=True,
+                                     zero_division=0
+                                 )
         # 
         # df_report = pd.DataFrame(report).T
         # report_str = df_report.round(4).to_string()
         # if show_plot:
         #     print(report_str)
             # print(df_report.round(4))
-
-        text_to_pdf_page( pdf,title=f"Report {title} {str_train_test}",text=report_str,show_plot=False)
+        # text_to_pdf_page( pdf,title=f"Report {title} {str_train_test}",text=report_str,show_plot=False)
   
         # Extraction f1 scores from report
         f1_scores = [ report[str(i)]["f1-score"]
