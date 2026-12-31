@@ -16,7 +16,7 @@ import textwrap
 import torch
 
 from sklearn.metrics import confusion_matrix
-from sklearn.metrics import classification_report
+#from sklearn.metrics import classification_report
 
 import json
 import numpy as np
