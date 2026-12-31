@@ -74,8 +74,11 @@ def make_gradcam_callback(cfg,
         # MODIFICATA
         # fig = Figure(figsize=(2 * n_images, 4.4))
         # axes = fig.subplots(2, n_images)
-        fig = Figure(figsize=(3 * n_images, 4.4))
-        axes = fig.subplots(3, n_images)
+        
+        # fig = Figure(figsize=(3 * n_images, 4.4))
+        # axes = fig.subplots(3, n_images)
+        fig = Figure(figsize=(2 * n_images, 6.4))
+        axes = fig.subplots(3, n_images, squeeze=False)
         # MODIFICATA
 
         try:
