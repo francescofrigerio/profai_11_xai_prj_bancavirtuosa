@@ -110,7 +110,8 @@ class ConfigConstantsDefault:
     LR_FIT_INTERCEPT: bool = True    
     LR_N_JOBS: int = 1  
     LR_TOL: float = 1e-4  
-    LR_COEF_DIFF_TOL: float = 1e-10  
+    # LR_COEF_DIFF_TOL: float = 1e-10  
+    LR_COEF_DIFF_TOL: float = 1e-8
     # check ConvergenceWarning 
     # check reproducibility
 

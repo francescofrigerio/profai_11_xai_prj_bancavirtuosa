@@ -46,6 +46,9 @@ class LRBaseline:
         predictions_equal = np.array_equal(model_1.predict(X_t),model_2.predict(X_t))
         max_coef_diff = float(np.max(np.abs(model_1.coef_ - model_2.coef_)))
 
+        print("Reproducibility | max_coef_diff=%.3e | tolerance=%.3e",
+              max_coef_diff,cfg.LR_COEF_DIFF_TOL)
+        
         return { "coef_exact_equal": bool(coef_equal),
                  "intercept_exact_equal": bool(intercept_equal),
                  "predictions_equal": bool(predictions_equal),

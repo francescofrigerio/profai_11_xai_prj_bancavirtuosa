@@ -24,12 +24,13 @@ rpt_phase2_sections_generate = {
         "title": "FASE 2 : SEZIONE 1  GENERAZIONE DATI LR E CNN PER SPIEGAZIONI XAI ",
         "description": (
             "L'obiettivo generale di fase 2 è generare le mappa xai e tutti i dati necessati per l'analisi successiva.\n "
-            "in aggiunta fase 1 ha l'obiettivo di verificare se la visualizzazione delle mappe genera qualcosa di simile all'immagine reale.\n "
+            "In aggiunta fase 1 ha l'obiettivo di verificare se la visualizzazione delle mappe genera qualcosa di simile all'immagine reale.\n "
             "Caricamento del Dataset Mnist e test su LR e CNN. \n"
             "Visualizzazione immagini con Grad-Cam per Debug. \n" 
             "Selezione delle immagini da spiegare in base alle classi dove i modelli sono piu' deboli (2,3,5,8). \n"
             "Le classi sono divise in gruppi/quadranti in base all'esito delle previsioni : lr e cnn entrambe corrette oppure entrambe errata oppure una sola errata. \n" 
             "Le classi sono visualizzate su un grafico a barre in ordine crescente dal peggiore al migliore per la metrica F1_SCORE. \n"
+            "Riepilogo dei parametri:"      
        )
     },
     "run_generate": {
