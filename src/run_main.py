@@ -104,11 +104,31 @@ def generate_2_xai( cfg,
     check_report_section(rpt_phase2_sections_generate)
     
     section = rpt_phase2_sections_generate["start_generate"]
+
+    hyperparams = [
+                ("Integrated Gradients", "IG_STEPS, IG_BATCH_SIZE, IG_BASELINE_BLUR", "200, 50, True", "Risoluzione integrale, batching e baseline sfocata (vs nera)"),
+                ("Occlusion", "OCCLUSION_WINDOW, OCCLUSION_STRIDE", "16, 8", "Finestra e passo di mascheramento spaziale"),
+                ("LIME", "LIME_NUM_SAMPLES, LIME_BATCH_SIZE, LIME_GRID_CELLS","1000, 64, 8", "Campioni perturbativi, batch e griglia 8x8"),
+                ("SHAP (Gradient)", "SHAP_NUM_BACKGROUND, SHAP_NUM_SAMPLES, SHAP_BATCH_SIZE", "50, 500, 50", "Background, campioni di gradiente e batch (pacchetto shap fisso)"),
+                ("GradCam", "GRADCAM_LAYER", "features.norm5", "Layer per generazione mappe xai"),
+                ("GradCam", "GRADCAM_ALT_LAYER", "features.denseblock3", "Layer per generazione mappe xai immagine di confronto"),
+                ("GradCam", "GRADCAM_ALT_LAYER", "features.denseblock3", "Layer per generazione mappe xai immagine di confronto"),
+                ("Campionamento & Soglie","XAI_IMAGES_FOR_CLASS, LIME_SHAP_MAX_REL_DIFF, IG_MAX_COMPLETENESS_ERROR","7, 0.10, 0.05","Immagini per classe e soglie di coerenza/completezza"),
+                ("Deletion & Maschere","DELETION_FRACTIONS, DELETION_STEPS, DELETION_SIGMA, DELETION_BASELINE_BLUR","(0.0..0.5), 10, 1, True","Curva di rimozione progressiva, smoothing e baseline"),
+                ("Polarità & Cifra","SIGN_MODE, MASK_MODE, MASK_THRESHOLD, MASK_DILATION, TOPK_FRACTION","absolute, digit, 0.1, 1, 0.1","Segno attribuzioni, perimetro cifra, soglia/dilatazione e top-k"),
+
+            ]
+
+    df_hp = pd.DataFrame(hyperparams,
+                    columns=["Categoria", "Parametro", "Valore", "Note"],
+                    )
+
     section_display_title( title=section["title"],
                                 description=section["description"],
                                 pdf=pdf_report,
                                 show_plot=True,
-                                show_text_in_pdf=True
+                                show_text_in_pdf=True,
+                                show_df=df_hp
                              )
     
     
@@ -1398,6 +1418,8 @@ def phase_1_train(cfg,
                               "con split stratificato (6.000 campioni di validazione su 60.000 di training) e seed fissato (42) per la riproducibilita'.'\n "
                               "Le immagini sono adattate per lavoare sia con la LR(LogisticRegression) sia con la CNN(DenseNet121)\n "
                               "Maggiori dettagli si trovano nel report di fase 3 da consegnare al comitato rischi."
+                              "i parametri della baseline LR (C=1, LEARNING_RATE=1e-3, regolarizzazione L2) non sono stati ottimizzati tramite fine-tuning;\n "
+                              "Una calibrazione sistematica resta un'attività raccomandata per sviluppi futuri, ma esula dal perimetro del presente progetto.\n "
                             )
 
         hyperparams = [
@@ -1428,7 +1450,6 @@ def phase_1_train(cfg,
                              columns=["Categoria", "Parametro", "Valore", "Note"],
                             )
 
-        #print(df_hyperparams.to_string(index=False))
         section_display_title("FASE 1 - SEZIONE 1 - Caricamento del dataset Mnist ", 
                             description=str_text_phase1_start,
                             pdf=pdf_report,

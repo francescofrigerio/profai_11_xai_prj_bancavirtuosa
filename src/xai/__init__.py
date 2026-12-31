@@ -65,6 +65,7 @@ def build_techniques(model, cfg, background=None, names=TECHNIQUE_NAMES) -> dict
         effective_names = [ n for n in effective_names if n != "saliency" ]
         
         builders = { "gradcam": lambda: GradCamCaptum(model, cfg),
+                     "gradcam_alt": lambda: GradCamCaptum(model, cfg,layer_name=cfg.GRADCAM_ALT_LAYER),
                     "integrated_gradients": lambda: IntegratedGradientsCaptum(model, cfg),
                     "occlusion": lambda: OcclusionCaptum(model, cfg),
                     "lime": lambda: LimeExplainer(model, cfg),
@@ -72,6 +73,7 @@ def build_techniques(model, cfg, background=None, names=TECHNIQUE_NAMES) -> dict
                     }
     else:
         builders = { "gradcam": lambda: GradCamCaptum(model, cfg),
+                    "gradcam_alt": lambda: GradCamCaptum(model, cfg,layer_name=cfg.GRADCAM_ALT_LAYER),
                     "integrated_gradients": lambda: IntegratedGradientsCaptum(model, cfg),
                     "occlusion": lambda: OcclusionCaptum(model, cfg),
                     "saliency": lambda: SaliencyCaptum(model, cfg),

@@ -66,11 +66,18 @@ def make_gradcam_callback(cfg,
         logger.debug("Start Callback Grad-CAM epoch:%d",epoch)
         model.eval()
         explainer = GradCamCaptum(model, cfg)
+        # AGGIUNTA
+        explainer_alt = GradCamCaptum(model, cfg,layer_name=cfg.GRADCAM_ALT_LAYER)
+        # AGGIUNTA
 
         n_images = len(list_images)
-        fig = Figure(figsize=(2 * n_images, 4.4))
-        axes = fig.subplots(2, n_images)
-        
+        # MODIFICATA
+        # fig = Figure(figsize=(2 * n_images, 4.4))
+        # axes = fig.subplots(2, n_images)
+        fig = Figure(figsize=(3 * n_images, 4.4))
+        axes = fig.subplots(3, n_images)
+        # MODIFICATA
+
         try:
         
             for i, id_class in enumerate(sorted(list_images.keys())):
@@ -113,6 +120,9 @@ def make_gradcam_callback(cfg,
                 # to the chosen class—not a precise segmentation of the digit, 
                 # nor causal evidence of the decision-making process.
                 result = explainer.explain(input_img, pred)
+                # AGGIUNTA
+                result_alt = explainer_alt.explain(input_img, pred)
+                # AGGIUNTA
                 
                 # Original Image
                 # axes[0, i].imshow(input_image.squeeze(0),cmap="gray")
@@ -135,33 +145,40 @@ def make_gradcam_callback(cfg,
                 # Grad-CAM
                 # pylint: disable=no-member
                 axes[1, i].imshow(result.map, cmap="viridis", interpolation="bilinear")
-                   
-                for row in (0, 1):
+                # AGGIUNTA
+                # pylint: disable=no-member
+                axes[2, i].imshow(result_alt.map, cmap="viridis", interpolation="bilinear")
+
+                if i == 0:
+                    axes[1, i].set_title(f"Grad-CAM {result.map.shape[0]}x{result.map.shape[1]}", fontsize=8)
+                    axes[2, i].set_title(f"{cfg.GRADCAM_ALT_LAYER} "
+                                         f"{result_alt.map.shape[0]}x{result_alt.map.shape[1]}", fontsize=8)
+                
+                # AGGIUNTA
+
+                # MODIFICATA
+                # for row in (0, 1):
+                for row in (0, 1 , 2):
+                # MODIFICATA
                     axes[row, i].axis("off")
 
-            if ( flag_test ):
-                fig.suptitle(f"Grad-CAM View Debug Test")
-            else:
-                fig.suptitle(f"Grad-CAM View Debug Validation, epoch {epoch+1}")
+            # if ( flag_test ):
+            #    fig.suptitle(f"Grad-CAM View Debug Test")
+            # else:
+            #     fig.suptitle(f"Grad-CAM View Debug Validation, epoch {epoch+1}")
             
-            out_path.mkdir(parents=True, exist_ok=True)
-            
-           
-            path_png = out_path / f"gradcam_debug_epoch{epoch}.png"
-        # try:
-        #     fig.savefig(path_png, dpi=100, bbox_inches="tight")
-        # 
-        #     try:
-        #         display(Image(str(path_png)))
-        #     except Exception:
-        #         logger.exception("Impossibile mostrare %s", path_png)
-        # 
+            # out_path.mkdir(parents=True, exist_ok=True)
+            # path_png = out_path / f"gradcam_debug_epoch{epoch}.png"
         
-            save_fig(fig,cfg,path_png,pdf=pdf, show_plot=True)
+            # save_fig(fig,cfg,path_png,pdf=pdf, show_plot=True)
+            tag = "test" if flag_test else f"val_epoch{epoch + 1}"
+            fig.suptitle("Grad-CAM View Debug Test" if flag_test
+                     else f"Grad-CAM View Debug Validation, epoch {epoch + 1}")
+            out_path.mkdir(parents=True, exist_ok=True)
+            path_png = out_path / f"gradcam_debug_{tag}.png"
+            save_fig(fig, cfg, path_png, pdf=pdf, show_plot=True)
+
         finally:
-            # Figure delete refernce without pyplot
-            # fig.clear()
-            # del fig, axes
             plt.close(fig)
 
         logger.debug("End Callback Grad-CAM saved: %s",path_png)

@@ -93,6 +93,13 @@ class ConfigConstantsDefault:
     # Grad-CAM
     GRADCAM_LAYER: str = "features.norm5"
     GRADCAM_ALT_LAYER: str = "features.denseblock3"   # for the comparison figure
+    # The resolution is doubled, and the features remain quite semantic. 
+    # With `denseblock2`, the feature map is finer but less class-specific; 
+    # consequently, Grad-CAM risks highlighting edges rather 
+    # than the elements that actually support the prediction.
+    # GRADCAM_LAYER: str = "features.denseblock3"
+    # GRADCAM_ALT_LAYER: str = "features.norm5"   # for the comparison figure
+    
     GRADCAM_DEBUG_EPOCHS: str = "first_last"
 
     # Logistic regression baseline
