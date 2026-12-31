@@ -3,7 +3,7 @@
 
     Modules receive the config as an argument; only the notebook / run_main scripts import CONFIG.
 
-    Changes with respect to the design document v1 (see docs/design_errata.md):
+    Changes with respect to the eda:
     - USE_SURROGATE removed (D03-bis): no surrogate model in this project.
     - MIN_VAL_ACCURACY = 0.95 (E01).
     - IMAGE_SIZE is now the MNIST side (28); the DenseNet input side is DENSENET_SIZE (E19).
@@ -103,7 +103,7 @@ class ConfigConstantsDefault:
     LR_FIT_INTERCEPT: bool = True    
     LR_N_JOBS: int = 1  
     LR_TOL: float = 1e-4  
-    LR_MAX_C: float = 1e-10  
+    LR_COEF_DIFF_TOL: float = 1e-10  
     # check ConvergenceWarning 
     # check reproducibility
 

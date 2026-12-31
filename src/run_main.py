@@ -251,12 +251,6 @@ def generate_2_xai( cfg,
     active_groups = GROUP_SETS_BY_MODE[selected_mode]
     logger.debug("Selezione gruppi XAI attiva: mode=%s -> %s", selected_mode, list(active_groups.keys()))
     
-    section_display_title("FASE 2 : SEZIONE 3 GENERAZIONE MAPPE XAI ", 
-                                        description="Generazione mappe e controlli su alcune tecniche",
-                                        pdf=pdf_report,
-                                        show_plot=True, 
-                                        show_text_in_pdf=True)
-
     section = rpt_phase2_sections_generate["run_generate"]
     section_display_title( title=section["title"],
                                         description=section["description"],
@@ -1080,10 +1074,6 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
         X_test, y_test, idx_test = data_to_input_lr(loaders_dict["lr"]["test"], 1, side, side)
 
         # 1. model and exactness
-        # section_display_title("FASE 4 / SEZIONE 2 Esattezza della spiegazione, coefficienti e riproducibilità del modello.",
-        #                      description="Da scrivere note sui risultati",
-        #                      pdf=pdf_report, show_plot=True, show_text_in_pdf=True)
-
         lr = fit_explainer(X_train, y_train, X_val, y_val, cfg, logger)
 
         repro = lr.check_reproducibility(X_train, y_train, cfg)
@@ -1091,7 +1081,21 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
             raise RuntimeError(f"Test di riproducibilità fallito: {[k for k, v in repro.items() if not v]}")
 
         exact = lr.check_exactness(cfg, X_test[:1000])
-        lr.score_exp_by_design(y_test, X_test, cfg, logger)
+        df_repro_exact = lr.score_exp_by_design(y_test, X_test, cfg, logger,repro ,exact)
+
+        section_display_title("FASE 4 - SEZIONE 4 - Prestazioni - Training - Exactness - Reproducibility", 
+                            description="",
+                            pdf=pdf_report,
+                            show_plot=True, 
+                            show_text_in_pdf=True,
+                            show_df=df_repro_exact)
+
+        # 1. Performance – accuracy.
+        # 2. Training – fit time, numero iterazioni, convergenza.
+        # 3. Exactness – correttezza della ricostruzione della decision function e allineamento delle classi.
+        # 4. Reproducibility – uguaglianza di coefficienti, intercetti e predizioni.
+        # documenta la riproducibilità del fit nelle condizioni sperimentali testate, 
+        # non garantisce che il modello produca coefficienti identici su ambienti diversi o con versioni differenti delle librerie.
 
         pred_lr = lr.predict(X_test)
         proba_lr = lr.predict_proba(X_test)
@@ -1115,7 +1119,32 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
         lr.plot_logistic_graph(cfg, save_path=out_path / "phase4_lr_global_maps.png",
                             pdf=pdf_report, show_plot=True)
         lr.plot_coefficients(out_path / "explain_coefficients_lr.png", pdf=pdf_report, show_plot=True)
-        plot_predict_info(y_test, pred_lr, "CLASSIFIER LR ON MNIST DATASET ", "TEST", cfg, "lr",
+
+        class_labels = list(range(cfg.NUM_CLASSES))
+        report = classification_report( y_test,
+                                        pred_lr,
+                                        labels=class_labels,
+                                        target_names=[str(i) for i in class_labels],
+                                        output_dict=True,
+                                        zero_division=0
+                                        )
+                
+        df_lr = pd.DataFrame(report).T
+        df_lr = df_lr.round(4)
+        
+        section_display_title("FASE 4 - SEZIONE 4 - Report Classificazione Modello Spiegabile x Costruzione", 
+                                description="",
+                                pdf=pdf_report,
+                                show_plot=True, 
+                                show_text_in_pdf=True,
+                                show_df=df_lr)
+        
+        plot_predict_info(y_test, 
+                          pred_lr, 
+                          "CLASSIFIER LR ON MNIST DATASET ", 
+                          "TEST", 
+                          cfg, 
+                          "lr",
                           save_path=out_path / "confusion_matrix_lr_fase4.png",
                           pdf=pdf_report, show_plot=True)
 
@@ -1124,16 +1153,16 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
         results["costs"] = costs
         
         lines_costs = [ "Tempo di training e di spiegazione: LR contro CNN e tecniche XAI. ",
-                  "Hardware: LR su CPU in fase 4. ",
-                  "Hardware: CNN su GPU in fase 1. ",
-                  "Cnn Xai Secondi per immagine (incluso metriche e controlli del gruppo). ",
-                ]
+                        "Hardware: LR su CPU in fase 4. ",
+                        "Hardware: CNN su GPU in fase 1. ",
+                        "Cnn Xai Secondi per immagine (incluso metriche e controlli del gruppo). ",
+                        ]
         
         lines_costs.extend( f"{k}: {v:.4g}" if isinstance(v, float) else f"{k}: {v}"
                     for k, v in costs.items()
                     )
 
-        section_display_title( title="FASE 4 / SEZIONE 3 : COSTO DELLA SPIEGAZIONE",
+        section_display_title( title="FASE 5 / SEZIONE 4 : COSTO DELLA SPIEGAZIONE",
                                     description="\n".join(lines_costs),
                                     pdf=pdf_report,
                                     show_plot=True,
@@ -1214,7 +1243,7 @@ def phase_4_explain_by_design(cfg, logger, inp_path, out_path , flag_pretrained 
                                    f"Sistema Combinato LR-CNN cnn recall: {results["lr_cnn_combined"]["macro_recall"]["cnn"]}\n"
                                    f"Sistema Combinato LR-CNN combined recall: {results["lr_cnn_combined"]["macro_recall"]["combined"]}\n")
             
-            section_display_title("FASE 4 / SEZIONE 4 : QUANDO LA LR BASTA E QUANDO SERVE LA CNN",
+            section_display_title("FASE 4 / SEZIONE 6 : QUANDO LA LR BASTA E QUANDO SERVE LA CNN",
                                     description=str_text_section_4,
                                     pdf=pdf_report, show_plot=True, show_text_in_pdf=True)
 
@@ -1378,6 +1407,12 @@ def phase_1_train(cfg,
                 ("Dati", "NUM_CLASSES", 10, "Classi MNIST"),
                 ("Dati", "VAL_SIZE", 6000, "Split stratificato dal train set"),
                 ("Dati", "NUM_DEBUG_IMAGES", 10, "Campioni fissi di debug (1 per classe)"),
+                ("Modello Lr", "LR_PENALTY", "l2", "Tipo di regolarizzazione. Penalizza coefficienti troppo elevati, contribuendo a limitare l'overfitting."),
+                ("Modello Lr", "LR_SOLVER", "lbfgs", "Algoritmo di ottimizzazione che stima i coefficienti del modello. Supporta la classificazione multinomiale."),
+                ("Modello Lr", "LR_C", 1.0, "Inverso della forza di regolarizzazione. Un valore più piccolo comporta una regolarizzazione più forte; uno più grande una regolarizzazione più debole."),
+                ("Modello Lr", "LR_MAX_ITER", 1000, "Numero massimo di iterazioni consentite all'ottimizzatore per convergere."),
+                ("Modello Lr", "LR_TOL", 	1e-4, "Tolleranza di convergenza: stabilisce quanto deve essere piccolo il cambiamento dell'ottimizzazione per considerarla convergente."),
+                ("Modello Lr", "LR_COEF_DIFF_TOL", 	1e-10, "soglia per valutare la differenza massima tra coefficienti."),
                 ("Modello CNN", "BACKBONE_WEIGHTS", "IMAGENET1K_V1", "Pesi pre-addestrati"),
                 ("Modello CNN", "FREEZE_BACKBONE", True, "Backbone congelato"),
                 ("Training CNN", "NUM_EPOCHS", 5, "Epoche di addestramento"),
@@ -1390,7 +1425,7 @@ def phase_1_train(cfg,
             ]
 
         df_hp = pd.DataFrame(hyperparams,
-                             columns=["Categoria", "Parametro", "Valore", "Ambito / Note"],
+                             columns=["Categoria", "Parametro", "Valore", "Note"],
                             )
 
         #print(df_hyperparams.to_string(index=False))
@@ -1439,8 +1474,8 @@ def phase_1_train(cfg,
         # run reproducibility check
         repro_results = lr.check_reproducibility(X_train_lr, y_train_lr, cfg)
         if not all(repro_results.values()):
-            failed_checks = [key for key, value in repro_results.items() if not value]
-            raise RuntimeError(f"Attenzione: test di riproducibilità fallito! {failed_checks}")
+             failed_checks = [key for key, value in repro_results.items() if not value]
+             raise RuntimeError(f"Attenzione: test di riproducibilità fallito! {failed_checks}")
         
         logger.debug("Test di riproducibilità superato con successo!")
     
@@ -1629,8 +1664,8 @@ def phase_1_train(cfg,
                                     "Distanza {gap * 100:.2f} tra i modelli e' all'interno del range previsto({cfg.GAP_EXPECTED[0]}/{cfg.GAP_EXPECTED[1]})\n "
                                     "Prestazioni complessive: la CNN supera nettamente la LR su tutte le metriche aggregate (+4,33 punti percentuali di accuracy),\n "
                                     "rientrando nella finestra di scostamento attesa rispetto alla baseline.\n "
-                                    "Analisi per classe e matrice di confusione: in LR le criticità principali riguardano 8 (F1 0.8769) e 5 (F1 0.8826, con recall 0.8677);\n "
-                                    "la CNN riduce l'errore su tutte le classi, portando 5 a F1 0.9350 (recall 0.9596) e 8 a F1 0.9745.\n "
+                                    "Analisi per classe e matrice di confusione: in LR le criticità principali riguardano 8 e 5 (notare i valori sotto di F1_SCORE e RECALL sotto la soglia 0.9);\n "
+                                    "la CNN riduce l'errore su tutte le classi, portando i valori di F1_SCORE e RECALL delle classi critiche 5 e 8 sopra la soglia 0.9\n "
                                     "Debug Grad-CAM (epoca 1 → 5): le mappe di attivazione restano ancora diffuse e poco localizzate sul tratto\n "
                                     "(nel riquadro d'esempio sulla cifra 3 l'area calda copre un rettangolo centrale piuttosto ampio),\n "
                                     "segnale utile da approfondire in Fase 2/3 per la verifica di compliance."
@@ -1642,8 +1677,10 @@ def phase_1_train(cfg,
                                     "ATTENZIONE!!La distanza tra i modelli e' fuori del range previsto({cfg.GAP_EXPECTED[0]}/{cfg.GAP_EXPECTED[1]})"
                                     "Prestazioni complessive: la CNN supera nettamente la LR su tutte le metriche aggregate (+4,33 punti percentuali di accuracy),\n "
                                     "rientrando nella finestra di scostamento attesa rispetto alla baseline.\n "
-                                    "Analisi per classe e matrice di confusione: in LR le criticità principali riguardano 8 (F1 0.8769) e 5 (F1 0.8826, con recall 0.8677);\n "
-                                    "la CNN riduce l'errore su tutte le classi, portando 5 a F1 0.9350 (recall 0.9596) e 8 a F1 0.9745.\n "
+                                    # "Analisi per classe e matrice di confusione: in LR le criticità principali riguardano 8 (F1 0.8769) e 5 (F1 0.8826, con recall 0.8677);\n "
+                                    # "la CNN riduce l'errore su tutte le classi, portando 5 a F1 0.9350 (recall 0.9596) e 8 a F1 0.9745.\n "
+                                    "Analisi per classe e matrice di confusione: in LR le criticità principali riguardano 8 e 5 (notare i valori sotto di F1_SCORE e RECALL sotto la soglia 0.9);\n "
+                                    "la CNN riduce l'errore su tutte le classi, portando i valori di F1_SCORE e RECALL delle classi critiche 5 e 8 sopra la soglia 0.9\n "
                                     "Debug Grad-CAM (epoca 1 → 5): le mappe di attivazione restano ancora diffuse e poco localizzate sul tratto\n "
                                     "(nel riquadro d'esempio sulla cifra 3 l'area calda copre un rettangolo centrale piuttosto ampio),\n "
                                     "segnale utile da approfondire in Fase 2/3 per la verifica di compliance."

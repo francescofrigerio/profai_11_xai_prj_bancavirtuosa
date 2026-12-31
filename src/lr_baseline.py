@@ -49,8 +49,8 @@ class LRBaseline:
         return { "coef_exact_equal": bool(coef_equal),
                  "intercept_exact_equal": bool(intercept_equal),
                  "predictions_equal": bool(predictions_equal),
-                 # "max_coef_diff": max_coef_diff,
-                 "coef_reproducible": max_coef_diff <= cfg.LR_MAX_C
+                 "max_coef_diff": max_coef_diff,
+                 "coef_reproducible": max_coef_diff <= cfg.LR_COEF_DIFF_TOL
                }
 
     def get_model(self) -> any :

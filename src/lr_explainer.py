@@ -7,6 +7,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.exceptions import ConvergenceWarning
 from sklearn.metrics import accuracy_score
 import numpy as np
+import pandas as pd
 import matplotlib.pyplot as plt
 from outputs import save_fig , text_to_pdf_page , to_python
 from metrics import macro_f1
@@ -54,8 +55,8 @@ class LRExplainer:
         return { "coef_exact_equal": bool(coef_equal),
                  "intercept_exact_equal": bool(intercept_equal),
                  "predictions_equal": bool(predictions_equal),
-                 # "max_coef_diff": max_coef_diff,
-                 "coef_reproducible": max_coef_diff <= cfg.LR_MAX_C
+                 "max_coef_diff": max_coef_diff,
+                 "coef_reproducible": max_coef_diff <= cfg.LR_COEF_DIFF_TOL
                }
 
     def get_model(self) -> any :
@@ -111,7 +112,7 @@ class LRExplainer:
             "classes_ok": bool(np.array_equal(self.model.classes_, np.arange(self.cfg.NUM_CLASSES))),
         }
 
-    def score_exp_by_design(self,y_t,X_t , cfg,logger):
+    def score_exp_by_design_old(self,y_t,X_t , cfg,logger):
         """
             print result and score about Logistic Regression.
         """
@@ -156,7 +157,152 @@ class LRExplainer:
         for warning in self.diagnostics["other_warnings"]:
             logger.debug(f"[INFO] {tag_diag}: warning raised -> {warning}")
             
-            
+
+    def score_exp_by_design(self, y_t, X_t, cfg, logger, repro: dict , exactness: dict):
+        """
+            Evaluate Logistic Regression and return a summary DataFrame.
+
+            Parameters
+            y_t : array True labels.
+            X_t : array Input samples.
+            cfg : object Project configuration.
+            logger : logging.Logger Project logger.
+            repro : dict Results returned by check_repro().
+            exactness : dict Results returned by check_exact().
+
+            Returns
+            pd.DataFrame Summary of Logistic Regression results.
+        """
+
+        # Accuracy on the supplied dataset
+        self.accuracy = accuracy_score(y_t, self.predict(X_t))
+
+        tag_diag = "LogisticRegression"
+        low, high = cfg.THRESHOLDS["lr_expected_acc_range"]
+
+        diagnostics = self.diagnostics
+
+        # Validation accuracy
+        val_acc = diagnostics["val_accuracy"]
+        val_ok = low <= val_acc <= high
+
+        # Convergence
+        convergence_ok = not diagnostics["convergence_warning"]
+
+        # Build summary rows
+        results = [ {
+                "Categoria": "Performance",
+                "Metrica": "Accuracy",
+                "Valore": float(self.accuracy),
+                "Esito": "INFO"
+                },
+                {
+                    "Categoria": "Performance",
+                    "Metrica": "Validation accuracy",
+                    "Valore": float(val_acc),
+                    "Esito": "OK" if val_ok else "WARN"
+                },
+                {
+                    "Categoria": "Training",
+                    "Metrica": "Fit time (seconds)",
+                    "Valore": float(diagnostics["fit_seconds"]),
+                    "Esito": "INFO"
+                },
+                {
+                    "Categoria": "Training",
+                    "Metrica": "Number of iterations",
+                    "Valore": int(diagnostics["n_iter"]),
+                    "Esito": "INFO"
+                },
+                {
+                    "Categoria": "Training",
+                    "Metrica": "Convergence warning",
+                    "Valore": bool(diagnostics["convergence_warning"]),
+                    "Esito": "WARN" if not convergence_ok else "OK"
+                },
+                {
+                    "Categoria": "Model",
+                    "Metrica": "Solver",
+                    "Valore": diagnostics["solver"],
+                    "Esito": "INFO"
+                },
+                {
+                    "Categoria": "Model",
+                    "Metrica": "Regularization C",
+                    "Valore": float(diagnostics["C"]),
+                    "Esito": "INFO"
+                },
+                {
+                    "Categoria": "Model",
+                    "Metrica": "Tolerance",
+                    "Valore": float(diagnostics["tol"]),
+                    "Esito": "INFO"
+                },
+                {
+                    "Categoria": "Model",
+                    "Metrica": "Max iterations",
+                    "Valore": int(diagnostics["max_iter"]),
+                    "Esito": "INFO"
+                }
+            ]
+
+        # Reproducibility checks
+        for metric, value in repro.items():
+
+            if isinstance(value, (bool, np.bool_)):
+                status = "OK" if value else "FAIL"
+            else:
+                status = "INFO"
+
+            results.append({
+                "Categoria": "Reproducibility",
+                "Metrica": metric,
+                "Valore": value,
+                "Esito": status
+            })
+
+        # Exactness checks
+        for metric, value in exactness.items():
+
+            if isinstance(value, (bool, np.bool_)):
+                status = "OK" if value else "FAIL"
+            else:
+                status = "INFO"
+
+            results.append({
+                "Categoria": "Exactness",
+                "Metrica": metric,
+                "Valore": value,
+                "Esito": status
+            })
+
+        # Create DataFrame
+        df = pd.DataFrame(results)
+
+        # Logger
+        logger.debug(f"{tag_diag}: accuracy={self.accuracy:.4f}, "
+                        f"validation accuracy={val_acc:.4f}"
+                    )
+
+        if not convergence_ok:
+            logger.warning(f"{tag_diag}: ConvergenceWarning=True -> "
+                            f"consider raising LR_MAX_ITER "
+                            f"(now {cfg.LR_MAX_ITER})"
+                        )
+
+        if not val_ok:
+            logger.warning(f"{tag_diag}: validation accuracy {val_acc:.4f} "
+                            f"outside expected range [{low}, {high}]"
+                        )
+
+        if not diagnostics["classes_ok"]:
+            logger.warning(f"{tag_diag}: classes_ are not aligned with 0..9")
+
+        for warning in diagnostics["other_warnings"]:
+            logger.debug(f"{tag_diag}: warning raised -> {warning}")
+
+        return df
+     
     def explanation(self, x, target_class, reference_class=None):
         """
         Intrinsic local explanation of logistic regression..

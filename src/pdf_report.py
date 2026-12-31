@@ -27,20 +27,20 @@ rpt_phase2_sections_generate = {
             "Visualizzazione immagini con Grad-Cam per Debug. \n\n" 
             "Selezione delle immagini da spiegarte in base alle classi dove i modelli sono piu' deboli (2,3,5,8). \n\n"
             "Le classi sono divise in gruppi/quadranti in base all'esito delle previsioni : lr e cnn entrambe corrette oppure entrambe errata oppure una sola errata. \n\n" 
-            "Le classi sono visualizzatr su un grafico a barre in ordine crescente dal peggiore al migliore per la metrica F1_SCORE. \n\n"
+            "Le classi sono visualizzate su un grafico a barre in ordine crescente dal peggiore al migliore per la metrica F1_SCORE. \n\n"
        )
     },
     "run_generate": {
             "title": "FASE 2 - SEZIONE 2 - INIZIO GENERAZIONE MAPPE XAI ",
             "description": (
                 "Loop di generazione su tutte le tecniche XAI (GradCam , Lime , Shap , Occlusion , Integrated Gradience). \n\n"
-                "Le spiegazione sono eseguite sempre sulla classe da spiegare. \n\n"
-                "Solo in caso di errori lr o cnn sulla casse vera in modo da avere una spiegazione in + in caso di errore da parte dei modelli. \n\n"
-                "Spiegare anche classe vera in caso di successo significa invece spiegare due volte la stessa classe. \n\n"
+                "Le spiegazione sono eseguite SEMPRE sulla classe da spiegare. \n\n"
+                "Le spiegazione sono eseguite SOLO in caso di errori lr o cnn sulla casse vera in modo da avere una spiegazione in + in caso di errore da parte dei modelli. \n\n"
+                "Spiegare la classe vera in caso di successo significherebbe spiegare due volte la stessa classe, \n\n"
+                "perche' classe predetta e reale coincidono e il risultato sarebbe solo un inutile duplicato della spiegazione. \n\n"
                 "Spiegando la classe predetta chiediamo alla tecnica di spiegare perché la CNN ha assegnato quella classe. \n\n"
                 "Spiegando la classe vera solo in caso di errore chiediamo alla tecnica di spiegare l'evidenza a favore della classe corretta. \n\n"
-                "Spiegare la classe vera quando la CNN o la LR classificano correttamente per cui le classi predetta e reale coincidono sarebbe solo un inutile duplicato della spiegazione. \n\n"
-
+                
             )
         },
     "end_generate": {
@@ -48,10 +48,10 @@ rpt_phase2_sections_generate = {
         "description": (
             "DOMANDA: Le immagini sono visualizzate correttamente rispetto all'immagine reale ? \n\n"
             "LR e Integrated Gradience sono simili tra loro ed emergono come le tecniche che visulaizzano le immagini in modo molto simili a quella reale. \n\n"
-            "Anche Shap visualizza un immagine molto simili a quelle reale solo è più sfuocata perchè si è scelto un background sfuocato invece del nero visto che lo sfondo del MNIST e' gia' nero. \n\n"
+            "Anche Shap visualizza un immagine molto simile a quelle reale solo è più sfuocata perchè si è scelto un background sfuocato invece del nero visto che lo sfondo del MNIST e' gia' nero. \n\n"
             "Potrebbe valere la pena fare altri test usando un background nero con SHAP per valutare le differenze. \n\n"
             "DATI DI OUTPUT: le mappe XAI sono salvate sul file stage2_maps_<gruppo>.json. \n\n"
-            "Una nota importante e' che nel file json salva l'indice originale (id_dataset), non la posizione nel loader. \n\n"
+            "Una nota importante e' che nel file json di output viene salvato l'indice originale (id_dataset), non la posizione nel loader. \n\n"
         )
     }
 }

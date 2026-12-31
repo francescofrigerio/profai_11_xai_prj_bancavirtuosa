@@ -338,7 +338,6 @@ def get_trained_model(cfg,
         save_checkpoint(path, model, cfg, history)
         logger.debug(f"after Save Model")
 
-    # model = model.to(device).eval()
     validate_layers(model, cfg)
 
     X_test , y_pred, y_true , idx_test = evaluate_model( model,test_loader_cnn ,device)
